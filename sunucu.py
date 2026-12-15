@@ -259,7 +259,7 @@ select,input{width:100%;padding:11px;border-radius:11px;border:1px solid #475569
   <div class="card" style="border-color:rgba(245,158,11,0.55)">
     <h3 style="margin:0 0 12px;color:#fde047">💱 Canlı Döviz & Altın Piyasası + Çevirici</h3>
     <div class="kur-kutular" id="kurKutular"></div>
-🇺🇸 <div class="doviz-box"><input type="number" id="miktarInput" value="100"><select id="birimSec"><option value="USD">Amerikan Doları ($)</option><option value="EUR">Euro (€)</option><option value="GBP">İngiliz Sterlini (£)</option><option value="GA">Gram Altın</option><option value="CA">Çeyrek Altın</option></select><div id="cevirSonuc" style="background:#1e293b;padding:11px;border-radius:11px;font-weight:900;color:#34d399;text-align:center">0.00 ₺</div></div></div></div><div class="alt-panel"><div class="radyo-bar"><div style="display:flex;align-items:center;gap:8px"><span style="font-weight:800;color:#38bdf8">📻 CANLI RADYO:</span><select id="radyoSec" style="width:190px;padding:7px"><option value="0">1. PowerTürk FM</option><option value="1">2. Power Pop</option><option value="2">3. Power FM</option><option value="3">4. Radyo Fenomen</option><option value="4">5. Fenomen Türk</option><option value="5">6. Süper FM</option><option value="6">7. JoyTürk</option><option value="7">8. Metro FM</option><option value="8">9. Virgin Radio</option><option value="9">10. Best FM</option><option value="10">11. Show Radyo</option></select><button id="radyoBtn" class="btn" style="padding:7px 16px">▶ Radyoyu Çal</button></div><div id="radyoDurum" style="font-size:12px;color:#7dd3fc">Kanal seçip Radyoyu Çal butonuna basın</div></div><div class="spiker-bar"><div id="anonsAlani" style="font-size:13px;color:#fde047;flex:1;min-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🎙️ Spiker hazır (Ekrana çift tıkla = Ses değiştir)</div><div style="display:flex;align-items:center;gap:8px"><button id="spikerBtn" class="btn btn-blue" style="padding:7px 12px;font-size:12px">🎙️ Yeni Esprili Anons</button><button id="sesDegisBtn" class="btn" style="padding:7px 12px;font-size:12px;background:linear-gradient(90deg,#8b5cf6,#ec4899)">🎭 Ses Değiştir (Çift Tık)</button><label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="otoSpiker" checked style="width:auto"> Sürekli Konuş</label></div></div><audio id="radyoAudio"></audio></div><script>
+🇺🇸 <div class="doviz-box"><input type="number" id="miktarInput" value="100"><select id="birimSec"><option value="USD">Amerikan Doları ($)</option><option value="EUR">Euro (€)</option><option value="GBP">İngiliz Sterlini (£)</option><option value="GA">Gram Altın</option><option value="CA">Çeyrek Altın</option></select><div id="cevirSonuc" style="background:#1e293b;padding:11px;border-radius:11px;font-weight:900;color:#34d399;text-align:center">0.00 ₺</div></div></div></div><div class="alt-panel"><div class="radyo-bar"><div style="display:flex;align-items:center;gap:8px"><span style="font-weight:800;color:#38bdf8">📻 CANLI RADYO:</span><select id="radyoSec" style="width:190px;padding:7px"><option value="0">1. PowerTürk FM</option><option value="1">2. Power Pop</option><option value="2">3. Power FM</option><option value="3">4. Radyo Fenomen</option><option value="4">5. Fenomen Türk</option><option value="5">6. Süper FM</option><option value="6">7. JoyTürk</option><option value="7">8. Metro FM</option><option value="8">9. Virgin Radio</option><option value="9">10. Best FM</option><option value="10">11. Show Radyo</option></select><button id="radyoBtn" class="btn" style="padding:7px 16px">▶ Radyoyu Çal</button></div><div style="display:flex;align-items:center;gap:6px"><span style="font-size:12px;color:#7dd3fc">🔊 Müzik:</span><input type="range" id="radyoVol" min="0" max="100" value="80" style="width:95px;padding:0;cursor:pointer"><span id="radyoVolTxt" style="font-size:12px;color:#fde047;width:34px">%80</span></div><div id="radyoDurum" style="font-size:12px;color:#7dd3fc">Hazır</div></div><div class="spiker-bar"><div id="anonsAlani" style="font-size:13px;color:#fde047;flex:1;min-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🎙️ Spiker hazır (Ekrana çift tıkla = Ses değiştir)</div><div style="display:flex;align-items:center;gap:8px"><button id="spikerBtn" class="btn btn-blue" style="padding:7px 12px;font-size:12px">🎙️ Yeni Esprili Anons</button><button id="sesDegisBtn" class="btn" style="padding:7px 12px;font-size:12px;background:linear-gradient(90deg,#8b5cf6,#ec4899)">🎭 Ses Değiştir (Çift Tık)</button><label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="otoSpiker" checked style="width:auto"> Sürekli Konuş</label></div></div><audio id="radyoAudio"></audio></div><script>
 const WP_BASE = "https://wa.me";
 for (let i = 1; i <= 6; i++) {
   const el = document.getElementById("wp" + i);
@@ -343,27 +343,49 @@ function sesYumusakGecis(hedefSes) {
 }
 let sonrakiTimer = null;
 const spikerAudio = new Audio();
+let kullaniciSes = 0.80;
+
+function sesYumusakGecis(hedefOran) {
+  const audio = document.getElementById("radyoAudio");
+  if (!audio || audio.paused) return;
+  const hedef = kullaniciSes * hedefOran;
+  clearInterval(window._sesTimer);
+  window._sesTimer = setInterval(() => {
+    const fark = hedef - audio.volume;
+    if (Math.abs(fark) < 0.03) {
+      audio.volume = Math.max(0, Math.min(1, hedef));
+      clearInterval(window._sesTimer);
+    } else {
+      audio.volume = Math.max(0, Math.min(1, audio.volume + fark * 0.25));
+    }
+  }, 50);
+}
+
 function spikerKonus() {
   clearTimeout(sonrakiTimer);
   const cumle = siradakiAnons();
   const alan = document.getElementById("anonsAlani");
-  if (alan) alan.textContent = "🎙️ " + cumle;
+  const mod = SES_MODLARI[sesModu % SES_MODLARI.length];
+  if (alan) alan.textContent = "🎙️ [" + mod.ad + "] " + cumle;
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   spikerAudio.pause();
-  const audio = document.getElementById("radyoAudio");
-  sesYumusakGecis(0.32);
+  sesYumusakGecis(0.35);
+
   spikerAudio.src = "/spiker-ses?metin=" + encodeURIComponent(cumle) + "&t=" + Date.now();
-  spikerAudio.onended = () => {
+  const isErkek = (sesModu % 2 === 1);
+  if ("preservesPitch" in spikerAudio) spikerAudio.preservesPitch = false;
+  if ("mozPreservesPitch" in spikerAudio) spikerAudio.mozPreservesPitch = false;
+  if ("webkitPreservesPitch" in spikerAudio) spikerAudio.webkitPreservesPitch = false;
+  spikerAudio.playbackRate = isErkek ? 0.84 : 1.03;
+
+  const devam = () => {
     sesYumusakGecis(1.0);
     const oto = document.getElementById("otoSpiker");
-    if (oto && oto.checked) sonrakiTimer = setTimeout(spikerKonus, 6000);
+    if (oto && oto.checked) sonrakiTimer = setTimeout(spikerKonus, 6500);
   };
-  spikerAudio.onerror = () => {
-    sesYumusakGecis(1.0);
-  };
-  spikerAudio.play().catch(() => {
-    sesYumusakGecis(1.0);
-  });
+  spikerAudio.onended = devam;
+  spikerAudio.onerror = () => { sesYumusakGecis(1.0); };
+  spikerAudio.play().catch(() => { sesYumusakGecis(1.0); });
 }
 
 function hesapla() {
@@ -511,7 +533,7 @@ async function baslat() {
     "https://" + "bestfm." + "https://turkhosted.com",
     "https://" + "windows." + "showradyo.com.tr/;stream.mp3"
   ];
-  const rDurum = document.getElementById("radyoDurum");
+  const vs = document.getElementById("radyoVol"); const vt = document.getElementById("radyoVolTxt"); if(vs){ vs.addEventListener("input", () => { kullaniciSes = parseInt(vs.value)/100; if(vt) vt.textContent = "%" + vs.value; if(!audio.paused) audio.volume = kullaniciSes; }); } const rDurum = document.getElementById("radyoDurum");
   function radyoCal() {
     const sel = document.getElementById("radyoSec");
     const id = parseInt(sel.value) || 0;
@@ -519,7 +541,7 @@ async function baslat() {
     rBtn.textContent = "⏳ Bağlanıyor...";
     if (rDurum) rDurum.textContent = "📡 " + ad + " yayınına bağlanılıyor...";
     audio.src = DIREKT_URL[id];
-    audio.volume = 1.0;
+    audio.volume = kullaniciSes;
     audio.play().then(() => {
       rBtn.textContent = "⏸ Radyoyu Durdur";
       if (rDurum) rDurum.textContent = "🎶 Şu an çalıyor: " + ad;
