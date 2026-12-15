@@ -59,6 +59,21 @@ class Handler(BaseHTTPRequestHandler):
             self.gonder("self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('fetch',e=>{});", "application/javascript; charset=utf-8")
         elif yol == "/icon.svg":
             self.gonder('<svg xmlns="http://' + 'www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0f172a"/><circle cx="256" cy="256" r="190" fill="#f59e0b"/><text x="256" y="310" font-size="190" text-anchor="middle" fill="#0f172a" font-family="Arial" font-weight="bold">₺</text></svg>', "image/svg+xml")
+        elif yol == "/urun-img":
+            ad = qs.get("ad", ["elma"])[0]
+            renkler = {
+                "domates": ("#dc2626", "#7f1d1d", "🍅"),
+                "salatalik": ("#16a34a", "#14532d", "🥒"),
+                "biber": ("#22c55e", "#166534", "🫑"),
+                "patates": ("#d97706", "#78350f", "🥔"),
+                "sogan": ("#a855f7", "#581c87", "🧅"),
+                "elma": ("#ef4444", "#991b1b", "🍎"),
+                "muz": ("#eab308", "#854d0e", "🍌"),
+                "portakal": ("#f97316", "#9a3412", "🍊")
+            }
+            c1, c2, emo = renkler.get(ad, ("#10b981", "#064e3b", "🥬"))
+            svg = f'<svg xmlns="http://w3.org" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="{c1}"/><stop offset="100%" stop-color="{c2}"/></linearGradient></defs><rect width="120" height="120" rx="24" fill="url(#g)"/><text x="60" y="78" font-size="64" text-anchor="middle">{emo}</text></svg>'
+            self.gonder(svg, "image/svg+xml")
         elif yol == "/api/veri":
             il = qs.get("il", ["Bursa"])[0]
             ilce = qs.get("ilce", ["İnegöl"])[0]
@@ -325,6 +340,13 @@ function siradakiAnons() {
   return ANONSLAR[havuz.pop()];
 }
 
+let sesModu = 0;
+const SES_MODLARI = [
+  {ad: "Neşeli Kadın Spiker", pitch: 1.28, rate: 1.04},
+  {ad: "Tok Erkek Spiker", pitch: 0.78, rate: 0.98},
+  {ad: "Enerjik Radyocu", pitch: 1.12, rate: 1.12},
+  {ad: "Sakin Gece Sunucusu", pitch: 0.88, rate: 0.92}
+];
 let sonrakiTimer = null;
 function spikerKonus() {
   clearTimeout(sonrakiTimer);
@@ -337,8 +359,8 @@ function spikerKonus() {
     u.lang = "tr-TR";
     const sesler = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().includes("tr"));
     if (sesler.length > 0) u.voice = sesler[Math.floor(Math.random() * sesler.length)];
-    u.pitch = Math.random() > 0.5 ? 1.15 : 0.92;
-    u.rate = 1.03;
+    const mod = SES_MODLARI[sesModu % SES_MODLARI.length]; u.pitch = mod.pitch;
+    u.rate = mod.rate;
     const audio = document.getElementById("radyoAudio");
     if (audio && !audio.paused) audio.volume = 0.25;
     const devam = () => {
@@ -470,17 +492,17 @@ async function baslat() {
   const audio = document.getElementById("radyoAudio");
   const rBtn = document.getElementById("radyoBtn");
   const DIREKT_URL = [
-    "https://listen." + "powerapp.com.tr/powerturk/mpeg/icecast.audio",
-    "https://listen." + "powerapp.com.tr/powerpop/mpeg/icecast.audio",
-    "https://listen." + "powerapp.com.tr/powerfm/mpeg/icecast.audio",
-    "https://listen." + "radyofenomen.com",
-    "https://listen." + "radyofenomen.com",
-    "https://playerservices." + "streamtheworld.com",
-    "https://playerservices." + "streamtheworld.com",
-    "https://playerservices." + "streamtheworld.com",
-    "https://playerservices." + "streamtheworld.com",
-    "https://bestfm." + "turkhosted.com",
-    "https://windows." + "showradyo.com.tr/;stream.mp3"
+    "https://powerapp.com.tr",
+    "https://powerapp.com.tr",
+    "https://powerapp.com.tr",
+    "https://radyofenomen.com",
+    "https://radyofenomen.com",
+    "https://streamtheworld.com",
+    "https://streamtheworld.com",
+    "https://streamtheworld.com",
+    "https://streamtheworld.com",
+    "https://turkhosted.com",
+    "https://showradyo.com.tr"
   ];
   let yedek = false;
   function radyoCal() {
@@ -506,7 +528,7 @@ async function baslat() {
     else { audio.pause(); rBtn.textContent = "▶ Çal"; }
   });
   document.getElementById("radyoSec").addEventListener("change", () => { radyoCal(); });
-  document.getElementById("spikerBtn").addEventListener("click", spikerKonus);
+  document.getElementById("spikerBtn").addEventListener("click", spikerKonus); const sdBtn = document.getElementById("sesDegisBtn"); if (sdBtn) sdBtn.addEventListener("click", () => { sesModu++; sdBtn.textContent = "🎭 " + SES_MODLARI[sesModu % SES_MODLARI.length].ad; spikerKonus(); });
 
   let ilkDokunus = false;
   document.addEventListener("pointerdown", () => {
