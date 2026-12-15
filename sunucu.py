@@ -272,6 +272,17 @@ c1TitleBox.appendChild(el("h1", "", "font-size:22px;margin:0;color:#fde047", "Ca
 c1TitleBox.appendChild(el("small", "", "color:#94a3b8", "81 İl & 973 İlçe Anlık Takip • Canlı Radyo & Esprili Spiker"));
 c1Top.appendChild(c1TitleBox);
 c1Top.appendChild(el("span", "badge-live", "", "● CANLI YAYIN AKTİF"));
+const modWrap = el("div", "", "display:flex;align-items:center;gap:8px;flex-wrap:wrap");
+const modSec = el("select", "", "width:auto;padding:5px 10px;font-size:12px;border-radius:14px;border:1px solid #f59e0b;background:#090d16;color:#fde047;font-weight:800");
+modSec.id = "yagmurModSec";
+[["meyve","🍎 Meyve & Sebze"],["altin","💰 Altın & Döviz"],["kis","❄️ Kış & Kar"],["bocek","🐞 Böcek Yakala"],["yakit","⛽ Sürücü & Yakıt"],["kapali","🚫 Yağmur Kapalı"]].forEach(m => {
+  const o = el("option", "", "", m[1]); o.value = m[0]; modSec.appendChild(o);
+});
+const skorBadge = el("span", "badge-live", "border-color:#f59e0b;color:#fde047;background:rgba(245,158,11,0.15)", "🎯 Skor: 0");
+skorBadge.id = "patlatSkor";
+modWrap.appendChild(modSec);
+modWrap.appendChild(skorBadge);
+c1Top.appendChild(modWrap);
 c1.appendChild(c1Top);
 const g2 = el("div", "grid-2");
 const dIl = el("div"); dIl.appendChild(el("label", "", "font-size:12px;color:#94a3b8", "İl Seçiniz (81 İl)"));
@@ -656,26 +667,39 @@ async function baslat() {
 }
 
 (function(){
-  const MEYVELER = [{ikon:"🍎",renk:"#ef4444"},{ikon:"🍌",renk:"#facc15"},{ikon:"🍊",renk:"#f97316"},{ikon:"🍉",renk:"#22c55e"},{ikon:"🍇",renk:"#a855f7"},{ikon:"🍓",renk:"#fb7185"},{ikon:"🍋",renk:"#fde047"}];
+  let skor = 0;
+  const MODLAR = {
+    meyve: [{ikon:"🍎",renk:"#ef4444"},{ikon:"🍌",renk:"#facc15"},{ikon:"🍊",renk:"#f97316"},{ikon:"🍉",renk:"#22c55e"},{ikon:"🍇",renk:"#a855f7"},{ikon:"🍓",renk:"#fb7185"},{ikon:"🍅",renk:"#dc2626"}],
+    altin: [{ikon:"🪙",renk:"#facc15"},{ikon:"💵",renk:"#22c55e"},{ikon:"💶",renk:"#38bdf8"},{ikon:"💎",renk:"#60a5fa"},{ikon:"💰",renk:"#f59e0b"},{ikon:"👑",renk:"#fde047"}],
+    kis: [{ikon:"❄️",renk:"#7dd3fc"},{ikon:"☃️",renk:"#ffffff"},{ikon:"✨",renk:"#fde047"},{ikon:"🎁",renk:"#f43f5e"},{ikon:"🧊",renk:"#38bdf8"}],
+    bocek: [{ikon:"🐞",renk:"#ef4444"},{ikon:"🐝",renk:"#facc15"},{ikon:"🦋",renk:"#38bdf8"},{ikon:"🕷️",renk:"#a855f7"},{ikon:"🦗",renk:"#22c55e"}],
+    yakit: [{ikon:"⛽",renk:"#f59e0b"},{ikon:"🏎️",renk:"#ef4444"},{ikon:"🔥",renk:"#f97316"},{ikon:"💧",renk:"#38bdf8"},{ikon:"⚡",renk:"#fde047"}]
+  };
   setInterval(() => {
-    if (document.hidden || document.querySelectorAll(".meyve-item").length >= 6) return;
-    const m = MEYVELER[Math.floor(Math.random()*MEYVELER.length)];
+    const sel = document.getElementById("yagmurModSec");
+    const aktifMod = sel ? sel.value : "meyve";
+    if (aktifMod === "kapali" || document.hidden || document.querySelectorAll(".meyve-item").length >= 7) return;
+    const liste = MODLAR[aktifMod] || MODLAR.meyve;
+    const m = liste[Math.floor(Math.random()*liste.length)];
     const f = el("div", "meyve-item", "left:" + (4 + Math.random()*90) + "vw", m.ikon);
     document.body.appendChild(f);
-    const anim = f.animate([{transform:"translateY(0)"},{transform:"translateY(" + (window.innerHeight+90) + "px)"}],{duration:6500,easing:"linear"});
+    const anim = f.animate([{transform:"translateY(0) rotate(0deg)"},{transform:"translateY(" + (window.innerHeight+90) + "px) rotate(360deg)"}],{duration:6200,easing:"linear"});
     anim.onfinish = () => f.remove();
     f.addEventListener("pointerdown", (ev) => {
       ev.stopPropagation();
+      skor++;
+      const sb = document.getElementById("patlatSkor");
+      if (sb) sb.textContent = "🎯 Skor: " + skor;
       const r = f.getBoundingClientRect();
-      for(let i=0;i<14;i++){
-const p = el("div", "parcacik", "left:"+(r.left+16)+"px;top:"+(r.top+16)+"px;background:"+m.renk);
-document.body.appendChild(p);
-const a = (Math.PI*2*i)/14, h = 45+Math.random()*55;
-p.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+(Math.cos(a)*h)+"px,"+(Math.sin(a)*h)+"px) scale(0.1)",opacity:0}],{duration:480}).onfinish = () => p.remove();
-}
-f.remove();
-});
-}, 2200);
+      for(let i=0;i<16;i++){
+        const p = el("div", "parcacik", "left:"+(r.left+16)+"px;top:"+(r.top+16)+"px;background:"+m.renk+";box-shadow:0 0 8px "+m.renk);
+        document.body.appendChild(p);
+        const a = (Math.PI*2*i)/16, h = 45+Math.random()*60;
+        p.animate([{transform:"translate(0,0) scale(1.1)",opacity:1},{transform:"translate("+(Math.cos(a)*h)+"px,"+(Math.sin(a)*h)+"px) scale(0.1)",opacity:0}],{duration:500}).onfinish = () => p.remove();
+      }
+      f.remove();
+    });
+  }, 1900);
 })();
 
 baslat();
