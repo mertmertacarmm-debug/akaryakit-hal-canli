@@ -270,6 +270,10 @@ let ILLER = [];
 let KURLAR = {USD:38.45, EUR:41.80, GBP:49.50, GA:3435, CA:5630};
 
 const ANONSLAR = [
+  "Eyvah eyvah benzin fiyatını görünce tansiyonum düştü, bayılıyorum, doktor yok mu doktooor, yetişin!",
+  "Aman Allah'ım çeyrek altın yine uçmuş, kalbime iniyor, doktor yok mu doktooor, bir bardak su getirin!",
+  "Stüdyoda tansiyonum sıfıra indi, gözlerim kararıyor, doktor yok mu doktooor, lütfeen yetişin!",
+  "Pompa ekranına bakınca dizlerimin bağı çözüldü, gidiyorum galiba, doktor yok mu doktooor!",
   "Depoyu fulleyenlerin yüzü gülüyor, ibre sona vurunca keyifler yerinde!",
   "Dolar mı yükseldi, domates mi kızardı? Biz hepsini sizin için takip ediyoruz!",
   "Yola çıkmadan lastik havasını, cebinize bakmadan döviz kurunu kontrol edin!",
