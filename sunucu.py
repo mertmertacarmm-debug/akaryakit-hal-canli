@@ -272,17 +272,7 @@ c1TitleBox.appendChild(el("h1", "", "font-size:22px;margin:0;color:#fde047", "Ca
 c1TitleBox.appendChild(el("small", "", "color:#94a3b8", "81 İl & 973 İlçe Anlık Takip • Canlı Radyo & Esprili Spiker"));
 c1Top.appendChild(c1TitleBox);
 c1Top.appendChild(el("span", "badge-live", "", "● CANLI YAYIN AKTİF"));
-const modWrap = el("div", "", "display:flex;align-items:center;gap:8px;flex-wrap:wrap");
-const modSec = el("select", "", "width:auto;padding:5px 10px;font-size:12px;border-radius:14px;border:1px solid #f59e0b;background:#090d16;color:#fde047;font-weight:800");
-modSec.id = "yagmurModSec";
-[["meyve","🍎 Meyve & Sebze"],["altin","💰 Altın & Döviz"],["kis","❄️ Kış & Kar"],["bocek","🐞 Böcek Yakala"],["yakit","⛽ Sürücü & Yakıt"],["kapali","🚫 Yağmur Kapalı"]].forEach(m => {
-  const o = el("option", "", "", m[1]); o.value = m[0]; modSec.appendChild(o);
-});
-const skorBadge = el("span", "badge-live", "border-color:#f59e0b;color:#fde047;background:rgba(245,158,11,0.15)", "🎯 Skor: 0");
-skorBadge.id = "patlatSkor";
-modWrap.appendChild(modSec);
-modWrap.appendChild(skorBadge);
-c1Top.appendChild(modWrap);
+
 c1.appendChild(c1Top);
 const g2 = el("div", "grid-2");
 const dIl = el("div"); dIl.appendChild(el("label", "", "font-size:12px;color:#94a3b8", "İl Seçiniz (81 İl)"));
@@ -667,39 +657,47 @@ async function baslat() {
 }
 
 (function(){
-  let skor = 0;
-  const MODLAR = {
-    meyve: [{ikon:"🍎",renk:"#ef4444"},{ikon:"🍌",renk:"#facc15"},{ikon:"🍊",renk:"#f97316"},{ikon:"🍉",renk:"#22c55e"},{ikon:"🍇",renk:"#a855f7"},{ikon:"🍓",renk:"#fb7185"},{ikon:"🍅",renk:"#dc2626"}],
-    altin: [{ikon:"🪙",renk:"#facc15"},{ikon:"💵",renk:"#22c55e"},{ikon:"💶",renk:"#38bdf8"},{ikon:"💎",renk:"#60a5fa"},{ikon:"💰",renk:"#f59e0b"},{ikon:"👑",renk:"#fde047"}],
-    kis: [{ikon:"❄️",renk:"#7dd3fc"},{ikon:"☃️",renk:"#ffffff"},{ikon:"✨",renk:"#fde047"},{ikon:"🎁",renk:"#f43f5e"},{ikon:"🧊",renk:"#38bdf8"}],
-    bocek: [{ikon:"🐞",renk:"#ef4444"},{ikon:"🐝",renk:"#facc15"},{ikon:"🦋",renk:"#38bdf8"},{ikon:"🕷️",renk:"#a855f7"},{ikon:"🦗",renk:"#22c55e"}],
-    yakit: [{ikon:"⛽",renk:"#f59e0b"},{ikon:"🏎️",renk:"#ef4444"},{ikon:"🔥",renk:"#f97316"},{ikon:"💧",renk:"#38bdf8"},{ikon:"⚡",renk:"#fde047"}]
-  };
-  setInterval(() => {
-    const sel = document.getElementById("yagmurModSec");
-    const aktifMod = sel ? sel.value : "meyve";
-    if (aktifMod === "kapali" || document.hidden || document.querySelectorAll(".meyve-item").length >= 7) return;
-    const liste = MODLAR[aktifMod] || MODLAR.meyve;
-    const m = liste[Math.floor(Math.random()*liste.length)];
-    const f = el("div", "meyve-item", "left:" + (4 + Math.random()*90) + "vw", m.ikon);
-    document.body.appendChild(f);
-    const anim = f.animate([{transform:"translateY(0) rotate(0deg)"},{transform:"translateY(" + (window.innerHeight+90) + "px) rotate(360deg)"}],{duration:6200,easing:"linear"});
-    anim.onfinish = () => f.remove();
-    f.addEventListener("pointerdown", (ev) => {
-      ev.stopPropagation();
-      skor++;
-      const sb = document.getElementById("patlatSkor");
-      if (sb) sb.textContent = "🎯 Skor: " + skor;
-      const r = f.getBoundingClientRect();
-      for(let i=0;i<16;i++){
-        const p = el("div", "parcacik", "left:"+(r.left+16)+"px;top:"+(r.top+16)+"px;background:"+m.renk+";box-shadow:0 0 8px "+m.renk);
-        document.body.appendChild(p);
-        const a = (Math.PI*2*i)/16, h = 45+Math.random()*60;
-        p.animate([{transform:"translate(0,0) scale(1.1)",opacity:1},{transform:"translate("+(Math.cos(a)*h)+"px,"+(Math.sin(a)*h)+"px) scale(0.1)",opacity:0}],{duration:500}).onfinish = () => p.remove();
-      }
-      f.remove();
+  const cv = document.createElement("canvas");
+  cv.style.cssText = "position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:1;opacity:0.45";
+  document.body.insertBefore(cv, document.body.firstChild);
+  const ctx = cv.getContext("2d");
+  let w, h, damlalar = [];
+  function boyut() {
+    w = cv.width = window.innerWidth;
+    h = cv.height = window.innerHeight;
+  }
+  boyut();
+  window.addEventListener("resize", boyut);
+  for (let i = 0; i < 85; i++) {
+    damlalar.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      uzunluk: 12 + Math.random() * 18,
+      hiz: 5 + Math.random() * 6,
+      kalinlik: 1 + Math.random() * 1.1
     });
-  }, 1900);
+  }
+  function ciz() {
+    if (!document.hidden) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.55)";
+      ctx.lineCap = "round";
+      for (let i = 0; i < damlalar.length; i++) {
+        const d = damlalar[i];
+        ctx.lineWidth = d.kalinlik;
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - 1.8, d.y + d.uzunluk);
+        ctx.stroke();
+        d.x -= 1.2;
+        d.y += d.hiz;
+        if (d.y > h) { d.y = -20; d.x = Math.random() * (w + 60); }
+        if (d.x < -10) { d.x = w + 10; }
+      }
+    }
+    requestAnimationFrame(ciz);
+  }
+  ciz();
 })();
 
 baslat();
