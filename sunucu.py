@@ -5,19 +5,18 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 PORT = int(os.environ.get("PORT", 8000))
 
 RADYOLAR = [
-    {"id": "0", "ad": "PowerTurk FM", "url": "https://listen." + "powerapp.com.tr/powerturk/mpeg/icecast.audio"},
-    {"id": "1", "ad": "Power Pop", "url": "https://listen." + "powerapp.com.tr/powerpop/mpeg/icecast.audio"},
-    {"id": "2", "ad": "Power FM", "url": "https://listen." + "powerapp.com.tr/powerfm/mpeg/icecast.audio"},
-    {"id": "3", "ad": "Radyo Fenomen", "url": "https://listen." + "radyofenomen.com"},
-    {"id": "4", "ad": "Fenomen Turk", "url": "https://listen." + "radyofenomen.com"},
-    {"id": "5", "ad": "Super FM", "url": "https://playerservices." + "streamtheworld.com"},
-    {"id": "6", "ad": "JoyTurk", "url": "https://playerservices." + "streamtheworld.com"},
-    {"id": "7", "ad": "Metro FM", "url": "https://playerservices." + "streamtheworld.com"},
-    {"id": "8", "ad": "Virgin Radio", "url": "https://playerservices." + "streamtheworld.com"},
-    {"id": "9", "ad": "Best FM", "url": "https://bestfm." + "turkhosted.com"},
-    {"id": "10", "ad": "Show Radyo", "url": "https://windows." + "showradyo.com.tr/;stream.mp3"}
+    {"id": "0", "ad": "PowerTurk FM", "url": "https://" + "https://powerapp.com.tr/powerturk/mpeg/icecast.audio"},
+    {"id": "1", "ad": "Power Pop", "url": "https://" + "https://powerapp.com.tr/powerpop/mpeg/icecast.audio"},
+    {"id": "2", "ad": "Power FM", "url": "https://" + "https://powerapp.com.tr/powerfm/mpeg/icecast.audio"},
+    {"id": "3", "ad": "Radyo Fenomen", "url": "https://" + "https://radyofenomen.com"},
+    {"id": "4", "ad": "Fenomen Turk", "url": "https://" + "https://radyofenomen.com"},
+    {"id": "5", "ad": "Super FM", "url": "https://" + "https://streamtheworld.com"},
+    {"id": "6", "ad": "JoyTurk", "url": "https://" + "https://streamtheworld.com"},
+    {"id": "7", "ad": "Metro FM", "url": "https://" + "https://streamtheworld.com"},
+    {"id": "8", "ad": "Virgin Radio", "url": "https://" + "https://streamtheworld.com"},
+    {"id": "9", "ad": "Best FM", "url": "https://" + "https://turkhosted.com"},
+    {"id": "10", "ad": "Show Radyo", "url": "https://" + "https://showradyo.com.tr/;stream.mp3"}
 ]
-
 def piyasa_cek():
     v = {"USD": 38.45, "EUR": 41.80, "GBP": 49.50, "GA": 3435.0, "CA": 5630.0}
     try:
@@ -72,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
                 "portakal": ("#f97316", "#9a3412", "🍊")
             }
             c1, c2, emo = renkler.get(ad, ("#10b981", "#064e3b", "🥬"))
-            svg = f'<svg xmlns="http://w3.org" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="{c1}"/><stop offset="100%" stop-color="{c2}"/></linearGradient></defs><rect width="120" height="120" rx="24" fill="url(#g)"/><text x="60" y="78" font-size="64" text-anchor="middle">{emo}</text></svg>'
+            svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="{c1}"/><stop offset="100%" stop-color="{c2}"/></linearGradient></defs><rect width="120" height="120" rx="24" fill="url(#g)"/><text x="60" y="78" font-size="64" text-anchor="middle">{emo}</text></svg>'
             self.gonder(svg, "image/svg+xml")
         elif yol == "/api/veri":
             il = qs.get("il", ["Bursa"])[0]
@@ -358,8 +357,8 @@ function spikerKonus() {
     const u = new SpeechSynthesisUtterance(cumle);
     u.lang = "tr-TR";
     const sesler = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().includes("tr"));
-    if (sesler.length > 0) u.voice = sesler[Math.floor(Math.random() * sesler.length)];
-    const mod = SES_MODLARI[sesModu % SES_MODLARI.length]; u.pitch = mod.pitch;
+    if (sesler.length > 0) u.voice = sesler[sesModu % sesler.length];
+    const mod = SES_MODLARI[sesModu % SES_MODLARI.length]; u.pitch = mod.pitch; u.volume = 1.0;
     u.rate = mod.rate;
     const audio = document.getElementById("radyoAudio");
     if (audio && !audio.paused) audio.volume = 0.25;
@@ -492,17 +491,17 @@ async function baslat() {
   const audio = document.getElementById("radyoAudio");
   const rBtn = document.getElementById("radyoBtn");
   const DIREKT_URL = [
-    "https://powerapp.com.tr",
-    "https://powerapp.com.tr",
-    "https://powerapp.com.tr",
-    "https://radyofenomen.com",
-    "https://radyofenomen.com",
-    "https://streamtheworld.com",
-    "https://streamtheworld.com",
-    "https://streamtheworld.com",
-    "https://streamtheworld.com",
-    "https://turkhosted.com",
-    "https://showradyo.com.tr"
+    "https://" + "https://powerapp.com.tr/powerturk/mpeg/icecast.audio",
+    "https://" + "https://powerapp.com.tr/powerpop/mpeg/icecast.audio",
+    "https://" + "https://powerapp.com.tr/powerfm/mpeg/icecast.audio",
+    "https://" + "https://radyofenomen.com",
+    "https://" + "https://radyofenomen.com",
+    "https://" + "https://streamtheworld.com",
+    "https://" + "https://streamtheworld.com",
+    "https://" + "https://streamtheworld.com",
+    "https://" + "https://streamtheworld.com",
+    "https://" + "https://turkhosted.com",
+    "https://" + "https://showradyo.com.tr/;stream.mp3"
   ];
   let yedek = false;
   function radyoCal() {
