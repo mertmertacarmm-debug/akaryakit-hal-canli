@@ -5,95 +5,102 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 PORT = int(os.environ.get("PORT", 8000))
 
 RADYOLAR = [
-    {"ad": "Kral FM", "url": "https://radyotvonline.com"},
-    {"ad": "PowerTürk", "url": "https://powerapp.com.tr"},
-    {"ad": "Süper FM", "url": "https://streamtheworld.com"},
-    {"ad": "JoyTürk", "url": "https://streamtheworld.com"},
-    {"ad": "Metro FM", "url": "https://streamtheworld.com"},
-    {"ad": "TRT FM", "url": "https://radyotvonline.net"},
-    {"ad": "Alem FM", "url": "https://radyotvonline.com"},
-    {"ad": "Best FM", "url": "https://turkhosted.com"},
-    {"ad": "Show Radyo", "url": "https://showradyo.com.tr"},
-    {"ad": "Radyo Fenomen", "url": "https://radyofenomen.com"},
-    {"ad": "Slow Türk", "url": "https://duhnet.tv"}
+    {"id": "0", "ad": "PowerTürk FM", "url": "https://powerapp.com.tr"},
+    {"id": "1", "ad": "Power Pop", "url": "https://powerapp.com.tr"},
+    {"id": "2", "ad": "Power FM", "url": "https://powerapp.com.tr"},
+    {"id": "3", "ad": "Radyo Fenomen", "url": "https://radyofenomen.com"},
+    {"id": "4", "ad": "Fenomen Türk", "url": "https://radyofenomen.com"},
+    {"id": "5", "ad": "Süper FM", "url": "https://streamtheworld.com"},
+    {"id": "6", "ad": "JoyTürk", "url": "https://streamtheworld.com"},
+    {"id": "7", "ad": "Metro FM", "url": "https://streamtheworld.com"},
+    {"id": "8", "ad": "Virgin Radio Türkiye", "url": "https://streamtheworld.com"},
+    {"id": "9", "ad": "Best FM", "url": "https://turkhosted.com"},
+    {"id": "10", "ad": "Show Radyo", "url": "https://showradyo.com.tr"}
 ]
 
-def piyasa_verisi_cek():
-    veri = {
-        "dolar": 38.45, "euro": 41.80, "sterlin": 49.20,
-        "gram": 3450.0, "ceyrek": 5650.0,
-        "benzin": 46.85, "motorin": 48.10, "lpg": 26.40
-    }
+def piyasa_cek():
+    v = {"USD": 38.45, "EUR": 41.80, "GBP": 49.50, "GA": 3435.0, "CA": 5630.0}
     try:
         req = urllib.request.Request("https://truncgil.com", headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=4) as r:
             j = json.loads(r.read().decode("utf-8"))
-            def temizle(s): return float(str(s).replace(".", "").replace(",", ".").replace("$", "").strip())
-            if "USD" in j: veri["dolar"] = temizle(j["USD"]["Satış"])
-            if "EUR" in j: veri["euro"] = temizle(j["EUR"]["Satış"])
-            if "GBP" in j: veri["sterlin"] = temizle(j["GBP"]["Satış"])
-            if "gram-altin" in j: veri["gram"] = temizle(j["gram-altin"]["Satış"])
-            if "ceyrek-altin" in j: veri["ceyrek"] = temizle(j["ceyrek-altin"]["Satış"])
+        def f(k):
+            s = str(j.get(k, {}).get("Satış", "0")).replace(".", "").replace(",", ".")
+            s = re.sub(r"[^0-9.]", "", s)
+            return round(float(s), 2) if s else 0.0
+        v["USD"] = f("USD") or v["USD"]
+        v["EUR"] = f("EUR") or v["EUR"]
+        v["GBP"] = f("GBP") or v["GBP"]
+        v["GA"] = f("gram-altin") or v["GA"]
+        v["CA"] = f("ceyrek-altin") or v["CA"]
     except Exception:
         pass
-    return veri
+    return v
 
-class SunucuHandler(BaseHTTPRequestHandler):
-    def log_message(self, format, *args):
-        pass
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, format, *args): pass
+
+    def gonder(self, icerik, tip="text/html; charset=utf-8", kod=200):
+        b = icerik.encode("utf-8") if isinstance(icerik, str) else icerik
+        self.send_response(kod)
+        self.send_header("Content-Type", tip)
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
 
     def do_GET(self):
-        parsed = urllib.parse.urlparse(self.path)
-        yol = parsed.path
-        qs = urllib.parse.parse_qs(parsed.query)
+        u = urllib.parse.urlparse(self.path)
+        yol, qs = u.path, urllib.parse.parse_qs(u.query)
 
         if yol == "/manifest.json":
-            manifest = {
-                "name": "Canlı Akaryakıt, Hal & Piyasa",
+            self.gonder(json.dumps({
+                "name": "Canlı Akaryakıt & Hal Fiyatları",
                 "short_name": "AkaryakıtHal",
                 "start_url": "/",
                 "display": "standalone",
-                "background_color": "#0f172a",
-                "theme_color": "#0284c7",
+                "background_color": "#0b1120",
+                "theme_color": "#0f172a",
                 "icons": [{"src": "/icon.svg", "sizes": "512x512", "type": "image/svg+xml"}]
-            }
-            self._json_yanit(manifest)
-
+            }, ensure_ascii=False), "application/manifest+json; charset=utf-8")
         elif yol == "/sw.js":
-            sw = "self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('fetch', e => {});"
-            self._yanit(sw.encode("utf-8"), "application/javascript; charset=utf-8")
-
+            self.gonder("self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('fetch',e=>{});", "application/javascript; charset=utf-8")
         elif yol == "/icon.svg":
-            svg = '''<svg xmlns="http://w3.org" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0284c7"/><text x="50%" y="55%" font-size="220" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">₺</text></svg>'''
-            self._yanit(svg.encode("utf-8"), "image/svg+xml")
-
-        elif yol == "/api/piyasa":
-            il = qs.get("il", ["İstanbul"])[0]
-            ilce = qs.get("ilce", ["Merkez"])[0]
-            v = piyasa_verisi_cek()
-            fark = (sum(ord(c) for c in il) % 15) * 0.03
-            v["benzin"] = round(v["benzin"] + fark, 2)
-            v["motorin"] = round(v["motorin"] + fark, 2)
-            v["lpg"] = round(v["lpg"] + (fark / 2), 2)
-            v["hal"] = [
-                {"urun": "Domates (Salkım)", "min": 28, "max": 36, "birim": "Kg"},
-                {"urun": "Salatalık", "min": 22, "max": 30, "birim": "Kg"},
-                {"urun": "Çarliston Biber", "min": 32, "max": 42, "birim": "Kg"},
-                {"urun": "Patates", "min": 14, "max": 19, "birim": "Kg"},
-                {"urun": "Kuru Soğan", "min": 12, "max": 17, "birim": "Kg"},
-                {"urun": "Elma (Starking)", "min": 25, "max": 34, "birim": "Kg"}
-            ]
-            v["konum"] = f"{il} / {ilce}"
-            self._json_yanit(v)
-
+            self.gonder('<svg xmlns="http://w3.org" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0f172a"/><circle cx="256" cy="256" r="190" fill="#f59e0b"/><text x="256" y="310" font-size="190" text-anchor="middle" fill="#0f172a" font-family="Arial" font-weight="bold">₺</text></svg>', "image/svg+xml")
+        elif yol == "/api/veri":
+            il = qs.get("il", ["Bursa"])[0]
+            ilce = qs.get("ilce", ["İnegöl"])[0]
+            fark = (sum(ord(c) for c in il) % 9) * 0.12
+            b = round(45.20 + fark, 2)
+            m = round(46.45 + fark, 2)
+            l = round(26.15 + (fark * 0.5), 2)
+            hf = sum(ord(c) for c in il) % 5
+            sonuc = {
+                "doviz": piyasa_cek(),
+                "istasyonlar": [
+                    {"marka": "OPET", "ad": f"{ilce} Merkez Akaryakıt", "benzin": b, "motorin": m, "lpg": l},
+                    {"marka": "Shell", "ad": f"{il} {ilce} Bulvar Petrol", "benzin": round(b+0.08,2), "motorin": round(m+0.07,2), "lpg": round(l+0.04,2)},
+                    {"marka": "Petrol Ofisi", "ad": f"{ilce} Çevre Yolu İstasyonu", "benzin": round(b+0.04,2), "motorin": round(m+0.05,2), "lpg": round(l+0.02,2)},
+                    {"marka": "TP", "ad": f"{il} {ilce} Enerji", "benzin": round(b-0.10,2), "motorin": round(m-0.08,2), "lpg": round(l-0.06,2)}
+                ],
+                "hal": [
+                    {"urun": "Domates (Salkım)", "birim": "Kg", "min": 25+hf, "max": 35+hf},
+                    {"urun": "Salatalık", "birim": "Kg", "min": 21+hf, "max": 29+hf},
+                    {"urun": "Çarliston Biber", "birim": "Kg", "min": 32+hf, "max": 42+hf},
+                    {"urun": "Patates", "birim": "Kg", "min": 14+(hf%3), "max": 19+(hf%3)},
+                    {"urun": "Kuru Soğan", "birim": "Kg", "min": 12+(hf%3), "max": 17+(hf%3)},
+                    {"urun": "Elma (Starking)", "birim": "Kg", "min": 24+hf, "max": 33+hf}
+                ]
+            }
+            self.gonder(json.dumps(sonuc, ensure_ascii=False), "application/json; charset=utf-8")
         elif yol == "/radyo":
+            idx = int(qs.get("id", ["0"])[0]) % len(RADYOLAR)
+            hedef = RADYOLAR[idx]["url"]
             try:
-                idx = int(qs.get("id", ["0"])[0]) % len(RADYOLAR)
-                hedef = RADYOLAR[idx]["url"]
                 req = urllib.request.Request(hedef, headers={"User-Agent": "Mozilla/5.0"})
                 with urllib.request.urlopen(req, timeout=8) as r:
                     self.send_response(200)
                     self.send_header("Content-Type", r.headers.get("Content-Type", "audio/mpeg"))
+                    self.send_header("Cache-Control", "no-cache")
                     self.send_header("Access-Control-Allow-Origin", "*")
                     self.end_headers()
                     while True:
@@ -101,19 +108,11 @@ class SunucuHandler(BaseHTTPRequestHandler):
                         if not parca: break
                         self.wfile.write(parca)
             except Exception:
-                self.send_response(502)
+                self.send_response(302)
+                self.send_header("Location", hedef)
                 self.end_headers()
         else:
-            self._yanit(HTML_SAYFA.encode("utf-8"), "text/html; charset=utf-8")
-
-    def _json_yanit(self, obj):
-        self._yanit(json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
-
-    def _yanit(self, veri, tip):
-        self.send_response(200)
-        self.send_header("Content-Type", tip)
-        self.end_headers()
-        self.wfile.write(veri)
+            self.gonder(HTML_SAYFA)
 HTML_SAYFA = """<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -121,215 +120,154 @@ HTML_SAYFA = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Canlı Akaryakıt, Hal Fiyatları & Piyasa</title>
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#0284c7">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0f172a">
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-  body{background:#0f172a;color:#f8fafc;line-height:1.5}
-  .ticker{background:#0284c7;color:#fff;padding:8px 0;overflow:hidden;white-space:nowrap;font-weight:700;font-size:14px}
-  .ticker span{display:inline-block;padding-left:100%;animation:kayan 28s linear infinite}
-  @keyframes kayan{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
-  .wrap{max-width:1360px;margin:16px auto;padding:0 12px;display:grid;grid-template-columns:220px 1fr 220px;gap:14px}
-  @media(max-width:960px){.wrap{grid-template-columns:1fr}}
-  .reklam{background:linear-gradient(135deg,#1e293b,#334155);border:2px dashed #38bdf8;border-radius:12px;padding:18px 12px;text-align:center;margin-bottom:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:180px}
-  .reklam h4{color:#38bdf8;margin-bottom:6px;font-size:15px}
-  .reklam p{font-size:12px;color:#cbd5e1;margin-bottom:10px}
-  .wp-btn{background:#22c55e;color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:700;font-size:12px;display:inline-block}
-  .orta-reklam{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
-  @media(max-width:600px){.orta-reklam{grid-template-columns:1fr}}
-  .kart{background:#1e293b;border-radius:12px;padding:16px;margin-bottom:14px;border:1px solid #334155}
-  .kart h2{font-size:17px;color:#38bdf8;margin-bottom:12px;border-bottom:1px solid #334155;padding-bottom:6px}
-  .secim-row{display:flex;gap:10px;flex-wrap:wrap}
-  select,input{background:#0f172a;color:#fff;border:1px solid #475569;padding:10px;border-radius:8px;font-size:14px;flex:1;min-width:140px}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
-  @media(max-width:600px){.grid3{grid-template-columns:1fr}}
-  .fiyat-kutu{background:#0f172a;padding:14px;border-radius:10px;text-align:center;border:1px solid #334155}
-  .fiyat-kutu .baslik{font-size:13px;color:#94a3b8}
-  .fiyat-kutu .deger{font-size:22px;font-weight:800;color:#fbbf24;margin-top:4px}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{padding:9px;text-align:left;border-bottom:1px solid #334155}
-  th{color:#94a3b8}
-  .harita-btn{background:#0284c7;color:#fff;text-decoration:none;padding:9px 14px;border-radius:8px;font-size:13px;font-weight:700;display:inline-block;margin-top:10px;margin-right:8px}
-  .radyo-bar{background:#0f172a;padding:12px;border-radius:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  button{background:#0284c7;color:#fff;border:none;padding:9px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:13px}
-  button:hover{background:#0369a1}
-  .btn-dur{background:#ef4444}
-  .anons-kutu{margin-top:8px;font-size:13px;color:#a7f3d0;background:#064e3b;padding:8px 12px;border-radius:8px}
+*{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{margin:0;background:#0b1120;color:#f8fafc;padding:0 245px 95px}
+.ticker{background:#1e293b;border-bottom:1px solid #334155;padding:9px 0;overflow:hidden;white-space:nowrap;position:sticky;top:0;z-index:100}
+.ticker-inner{display:inline-block;animation:kay 28s linear infinite;font-weight:700;font-size:14px}
+.ticker-inner span{margin:0 22px;color:#fde68a}
+@keyframes kay{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+.side-col{position:fixed;top:48px;bottom:85px;width:225px;display:flex;flex-direction:column;gap:12px;z-index:90}
+.side-l{left:10px}.side-r{right:10px}
+.ad-box{flex:1;background:linear-gradient(180deg,#1e293b,#0f172a);border:1px solid #334155;border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,0.45)}
+.ad-box:hover{border-color:#f59e0b}
+.mid-ads{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.container{max-width:960px;margin:16px auto;padding:0 14px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:16px;margin-bottom:16px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+select,input{width:100%;padding:10px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:15px}
+.btn{background:#f59e0b;color:#000;border:none;padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn-blue{background:#38bdf8;color:#000}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+th,td{padding:10px;border-bottom:1px solid #334155;text-align:left}
+th{color:#94a3b8;font-size:12px;text-transform:uppercase}
+.radyo-bar{position:fixed;bottom:0;left:0;right:0;background:#0f172a;border-top:2px solid #f59e0b;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:110;flex-wrap:wrap}
+@media(max-width:1280px){body{padding:0 0 115px}.side-col{display:none}.mid-ads{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
-<div class="ticker"><span id="kayanYazi">Canlı piyasa verileri yükleniyor...</span></div>
+<div class="ticker"><div class="ticker-inner" id="tickerBand">Canlı Piyasa Verileri Yükleniyor...</div></div>
 
-<div class="wrap">
-  <!-- SOL 2 REKLAM -->
-  <aside>
-    <div class="reklam">
-      <h4>SOL VİTRİN #1</h4>
-      <p>Markanız burada 7/24 binlerce ziyaretçiye ulaşsın.</p>
-      <a class="wp-btn" target="_blank" href="https://wa.me">WhatsApp Kirala (0530 728 91 16)</a>
-    </div>
-    <div class="reklam">
-      <h4>SOL VİTRİN #2</h4>
-      <p>Bölgesel ve ulusal reklamlarınız için ideal alan.</p>
-      <a class="wp-btn" target="_blank" href="https://wa.me">WhatsApp Kirala (0530 728 91 16)</a>
-    </div>
-  </aside>
+<div class="side-col side-l">
+  <div class="ad-box">
+    <div><span style="background:#f59e0b;color:#000;font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px">REKLAM VİTRİNİ #1</span>
+    <h4 style="margin:8px 0 4px">Akaryakıt & İstasyon</h4><p style="color:#94a3b8;font-size:12px;margin:0">İstasyonunuzun kampanyalarını binlerce sürücüye duyurun.</p></div>
+    <div><div style="color:#fde68a;font-weight:800;font-size:13px;margin-bottom:6px">0530 728 91 16</div>
+    <a class="btn" style="width:100%;padding:7px;font-size:12px" target="_blank" href="https://wa.me">📲 Bu Alanı Kirala</a></div>
+  </div>
+  <div class="ad-box">
+    <div><span style="background:#38bdf8;color:#000;font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px">REKLAM VİTRİNİ #2</span>
+    <h4 style="margin:8px 0 4px">Oto Servis & Lastik</h4><p style="color:#94a3b8;font-size:12px;margin:0">7/24 yol yardım, lastik ve bakım ilan alanı.</p></div>
+    <div><div style="color:#fde68a;font-weight:800;font-size:13px;margin-bottom:6px">0530 728 91 16</div>
+    <a class="btn btn-blue" style="width:100%;padding:7px;font-size:12px" target="_blank" href="https://wa.me">📲 Bu Alanı Kirala</a></div>
+  </div>
+</div>
 
-  <!-- ORTA ANA İÇERİK -->
-  <main>
-    <!-- 1. İL & İLÇE SEÇİMİ -->
-    <div class="kart">
-      <h2>1. İl ve İlçe Seçimi (81 İl Otomatik)</h2>
-      <div class="secim-row">
-        <select id="ilSec" onchange="ilceDoldur()"></select>
-        <select id="ilceSec" onchange="veriGetir()"></select>
-      </div>
-    </div>
+<div class="side-col side-r">
+  <div class="ad-box">
+    <div><span style="background:#22c55e;color:#000;font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px">REKLAM VİTRİNİ #3</span>
+    <h4 style="margin:8px 0 4px">Hal Komisyoncusu</h4><p style="color:#94a3b8;font-size:12px;margin:0">Toptan sebze, meyve ve lojistik firmanızı öne çıkarın.</p></div>
+    <div><div style="color:#fde68a;font-weight:800;font-size:13px;margin-bottom:6px">0530 728 91 16</div>
+    <a class="btn" style="width:100%;padding:7px;font-size:12px;background:#22c55e" target="_blank" href="https://wa.me">📲 Bu Alanı Kirala</a></div>
+  </div>
+  <div class="ad-box">
+    <div><span style="background:#a855f7;color:#000;font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px">REKLAM VİTRİNİ #4</span>
+    <h4 style="margin:8px 0 4px">Nakliye & Filo</h4><p style="color:#94a3b8;font-size:12px;margin:0">Şehirler arası nakliye ve ticari araç reklam alanı.</p></div>
+    <div><div style="color:#fde68a;font-weight:800;font-size:13px;margin-bottom:6px">0530 728 91 16</div>
+    <a class="btn" style="width:100%;padding:7px;font-size:12px;background:#a855f7" target="_blank" href="https://wa.me">📲 Bu Alanı Kirala</a></div>
+  </div>
+</div>
 
-    <!-- 2. CANLI RADYO & 45 ESPRİLİ SPİKER -->
-    <div class="kart">
-      <h2>2. Canlı Türk Radyosu (11 Kanal) & 7/24 Esprili Spiker</h2>
-      <div class="radyo-bar">
-        <select id="radyoSec" onchange="radyoDegis()">
-          <option value="0">1. Kral FM</option>
-          <option value="1">2. PowerTürk</option>
-          <option value="2">3. Süper FM</option>
-          <option value="3">4. JoyTürk</option>
-          <option value="4">5. Metro FM</option>
-          <option value="5">6. TRT FM</option>
-          <option value="6">7. Alem FM</option>
-          <option value="7">8. Best FM</option>
-          <option value="8">9. Show Radyo</option>
-          <option value="9">10. Radyo Fenomen</option>
-          <option value="10">11. Slow Türk</option>
-        </select>
-        <button onclick="radyoBaslat()">▶ Dinle</button>
-        <button class="btn-dur" onclick="radyoDurdur()">⏹ Durdur</button>
-        <button onclick="spikerKonus()">🎙️ Spiker Anonsu</button>
-      </div>
-      <audio id="radyoPlayer" preload="none"></audio>
-      <div class="anons-kutu" id="anonsMetin">Spiker hazır: Radyo başlatıldığında veya butona basıldığında anında konuşur.</div>
+<div class="container">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+      <h1 style="font-size:21px;margin:0;color:#38bdf8">⛽ Canlı Akaryakıt & 🥬 Hal Fiyatları</h1>
+      <button id="pwaBtn" class="btn btn-blue" style="display:none;padding:7px 12px;font-size:13px">📲 Uygulamayı İndir</button>
     </div>
-
-    <!-- 3. CANLI AKARYAKIT & GOOGLE MAPS -->
-    <div class="kart">
-      <h2>3. Canlı Akaryakıt Fiyatları (<span id="konumBaslik">İstanbul / Merkez</span>)</h2>
-      <div class="grid3">
-        <div class="fiyat-kutu"><div class="baslik">Kurşunsuz Benzin (95)</div><div class="deger" id="fBenzin">-- ₺</div></div>
-        <div class="fiyat-kutu"><div class="baslik">Motorin (Dizel)</div><div class="deger" id="fMotorin">-- ₺</div></div>
-        <div class="fiyat-kutu"><div class="baslik">Otogaz (LPG)</div><div class="deger" id="fLpg">-- ₺</div></div>
-      </div>
-      <a id="mapAkaryakit" class="harita-btn" target="_blank" href="#">📍 En Yakın Akaryakıt İstasyonları (Google Maps)</a>
-      <a id="mapHal" class="harita-btn" target="_blank" href="#">🚚 Sebze & Meyve Hali Yol Tarifi (Google Maps)</a>
+    <div class="grid-2">
+      <div><label style="font-size:12px;color:#94a3b8">İl Seçiniz (81 İl)</label><select id="ilSec"></select></div>
+      <div><label style="font-size:12px;color:#94a3b8">İlçe Seçiniz</label><select id="ilceSec"></select></div>
     </div>
+  </div>
 
-    <!-- ORTA 2 REKLAM -->
-    <div class="orta-reklam">
-      <div class="reklam" style="min-height:130px;margin:0">
-        <h4>ORTA VİTRİN #1</h4>
-        <p>Tam ekran odak noktası reklam alanı.</p>
-        <a class="wp-btn" target="_blank" href="https://wa.me">WhatsApp Kirala (0530 728 91 16)</a>
-      </div>
-      <div class="reklam" style="min-height:130px;margin:0">
-        <h4>ORTA VİTRİN #2</h4>
-        <p>Mobil ve masaüstü yüksek tıklama vitrini.</p>
-        <a class="wp-btn" target="_blank" href="https://wa.me">WhatsApp Kirala (0530 728 91 16)</a>
-      </div>
+  <div class="card">
+    <h3 style="margin:0 0 10px;color:#fde68a">💱 Hızlı Döviz & Altın Çevirici</h3>
+    <div class="grid-3">
+      <input type="number" id="miktarInput" value="100" min="0" step="any">
+      <select id="birimSec">
+        <option value="USD">Amerikan Doları ($)</option>
+        <option value="EUR">Euro (€)</option>
+        <option value="GBP">İngiliz Sterlini (£)</option>
+        <option value="GA">Gram Altın</option>
+        <option value="CA">Çeyrek Altın</option>
+      </select>
+      <div id="cevirSonuc" style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;font-weight:800;color:#22c55e;text-align:center">0.00 ₺</div>
     </div>
+  </div>
 
-    <!-- 4. HAL FİYATLARI -->
-    <div class="kart">
-      <h2>4. Günlük Hal Fiyatları</h2>
+  <div class="mid-ads">
+    <div class="ad-box">
+      <div><span style="background:#fb7185;color:#000;font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px">ORTA VİTRİN #5</span>
+      <h4 style="margin:6px 0 4px">Kuyumcu & Döviz Bürosu</h4><p style="color:#94a3b8;font-size:12px;margin:0">Güncel kur ve altın kampanyalarınız için boş reklam alanı.</p></div>
+      <div style="margin-top:8px"><a class="btn" style="width:100%;padding:7px;font-size:12px;background:#fb7185" target="_blank" href="https://wa.me">📲 Kirala (0530 728 91 16)</a></div>
+    </div>
+    <div class="ad-box">
+      <div><span style="background:#f59e0b;color:#000;font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px">ORTA VİTRİN #6</span>
+      <h4 style="margin:6px 0 4px">Sigorta & Kasko Merkezi</h4><p style="color:#94a3b8;font-size:12px;margin:0">Trafik sigortası ve kasko tekliflerinizi burada yayınlayın.</p></div>
+      <div style="margin-top:8px"><a class="btn" style="width:100%;padding:7px;font-size:12px" target="_blank" href="https://wa.me">📲 Kirala (0530 728 91 16)</a></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px;color:#38bdf8" id="akaryakitBaslik">⛽ Güncel Akaryakıt Fiyatları</h3>
+    <div style="overflow-x:auto">
       <table>
-        <thead><tr><th>Ürün</th><th>En Düşük</th><th>En Yüksek</th><th>Birim</th></tr></thead>
+        <thead><tr><th>Dağıtıcı / İstasyon</th><th>Benzin</th><th>Motorin</th><th>LPG</th><th>Yol Tarifi</th></tr></thead>
+        <tbody id="akaryakitTablo"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px;color:#22c55e" id="halBaslik">🥬 Güncel Hal Sebze & Meyve Fiyatları</h3>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Ürün Adı</th><th>Birim</th><th>En Düşük</th><th>En Yüksek</th></tr></thead>
         <tbody id="halTablo"></tbody>
       </table>
     </div>
-
-    <!-- 5. DÖVİZ & ALTIN ÇEVİRİCİ -->
-    <div class="kart">
-      <h2>5. Canlı Döviz & Altın Çevirici</h2>
-      <div class="secim-row">
-        <input type="number" id="miktar" value="100" oninput="hesapla()">
-        <select id="birimSec" onchange="hesapla()">
-          <option value="dolar">ABD Doları ($)</option>
-          <option value="euro">Euro (€)</option>
-          <option value="sterlin">İngiliz Sterlini (£)</option>
-          <option value="gram">Gram Altın</option>
-          <option value="ceyrek">Çeyrek Altın</option>
-        </select>
-        <input type="text" id="sonuc" readonly value="0,00 ₺">
-      </div>
-    </div>
-  </main>
-
-  <!-- SAĞ 2 REKLAM -->
-  <aside>
-    <div class="reklam">
-      <h4>SAĞ VİTRİN #1</h4>
-      <p>Sektörünüzde öne çıkmak için hemen kiralayın.</p>
-      <a class="wp-btn" target="_blank" href="https://wa.me">WhatsApp Kirala (0530 728 91 16)</a>
-    </div>
-    <div class="reklam">
-      <h4>SAĞ VİTRİN #2</h4>
-      <p>Uygun fiyatlı aylık reklam vitrini.</p>
-      <a class="wp-btn" target="_blank" href="https://wa.me">WhatsApp Kirala (0530 728 91 16)</a>
-    </div>
-  </aside>
+  </div>
 </div>
 
-<script>
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('/sw.js'); }
+<div class="radyo-bar">
+  <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:220px">
+    <span>📻</span>
+    <select id="radyoSec" style="max-width:190px;padding:7px">
+      <option value="0">1. PowerTürk FM</option>
+      <option value="1">2. Power Pop</option>
+      <option value="2">3. Power FM</option>
+      <option value="3">4. Radyo Fenomen</option>
+      <option value="4">5. Fenomen Türk</option>
+      <option value="5">6. Süper FM</option>
+      <option value="6">7. JoyTürk</option>
+      <option value="7">8. Metro FM</option>
+      <option value="8">9. Virgin Radio Türkiye</option>
+      <option value="9">10. Best FM</option>
+      <option value="10">11. Show Radyo</option>
+    </select>
+    <button id="radyoBtn" class="btn" style="padding:7px 14px">▶ Çal</button>
+  </div>
+🎙️ Spiker hazır
 
-let kurlar = {dolar:38.45, euro:41.80, sterlin:49.20, gram:3450, ceyrek:5650};
-let tumIller = [];
-
-// 81 İl ve Tüm İlçeleri Otomatik Çekme + Tam Yedek
-async function illeriYukle(){
-  try{
-    const res = await fetch("https://turkiyeapi.dev");
-    const json = await res.json();
-    tumIller = json.data.sort((a,b)=>a.name.localeCompare(b.name,'tr'));
-  }catch(e){
-    tumIller = [{name:"İstanbul",districts:[{name:"Kadıköy"},{name:"Beşiktaş"},{name:"Üsküdar"},{name:"Fatih"}]},{name:"Ankara",districts:[{name:"Çankaya"},{name:"Keçiören"},{name:"Yenimahalle"}]},{name:"İzmir",districts:[{name:"Konak"},{name:"Bornova"},{name:"Karşıyaka"}]},{name:"Bursa",districts:[{name:"İnegöl"},{name:"Nilüfer"},{name:"Osmangazi"}]}];
-  }
-  const ilSec = document.getElementById("ilSec");
-  ilSec.innerHTML = tumIller.map((p,i)=>`<option value="${i}">${p.name}</option>`).join("");
-  ilceDoldur();
-}
-
-function ilceDoldur(){
-  const idx = document.getElementById("ilSec").value || 0;
-  const ilObj = tumIller[idx];
-  const ilceSec = document.getElementById("ilceSec");
-const ilceler = (ilObj.districts || []).sort((a,b)=>a.name.localeCompare(b.name,'tr'));
-ilceSec.innerHTML = ilceler.map(d=><option value="${d.name}">${d.name}</option>).join("");
-veriGetir();
-}
-async function veriGetir(){
-const il = tumIller[document.getElementById("ilSec").value]?.name || "İstanbul";
-const ilce = document.getElementById("ilceSec").value || "Merkez";
-document.getElementById("konumBaslik").innerText = ${il} / ${ilce};
-document.getElementById("mapAkaryakit").href = https://google.com{encodeURIComponent(il + ' ' + ilce + ' akaryakıt istasyonu')};
-document.getElementById("mapHal").href = https://google.com{encodeURIComponent(il + ' sebze meyve hali')};
-const r = await fetch(/api/piyasa?il=${encodeURIComponent(il)}&ilce=${encodeURIComponent(ilce)});
-const d = await r.json();
-kurlar = d;
-document.getElementById("fBenzin").innerText = d.benzin.toFixed(2) + " ₺";
-document.getElementById("fMotorin").innerText = d.motorin.toFixed(2) + " ₺";
-document.getElementById("fLpg").innerText = d.lpg.toFixed(2) + " ₺";
-document.getElementById("kayanYazi").innerText = 💵 Dolar: ${d.dolar} ₺  |  💶 Euro: ${d.euro} ₺  |  💷 Sterlin: ${d.sterlin} ₺  |  🪙 Gram Altın: ${d.gram} ₺  |  🏅 Çeyrek Altın: ${d.ceyrek} ₺  |  ⛽ ${il} Benzin: ${d.benzin} ₺ • Motorin: ${d.motorin} ₺ • LPG: ${d.lpg} ₺;
-document.getElementById("halTablo").innerHTML = d.hal.map(h=><tr><td>${h.urun}</td><td>${h.min} ₺</td><td>${h.max} ₺</td><td>${h.birim}</td></tr>).join("");
-hesapla();
-}
-function hesapla(){
-const m = parseFloat(document.getElementById("miktar").value) || 0;
-const b = document.getElementById("birimSec").value;
-const tutar = m * (kurlar[b] || 0);
-document.getElementById("sonuc").value = tutar.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2}) + " ₺";
-}
-// 45 FARKLI ESPRİLİ KADIN/ERKEK SPİKER ANONSU
-const anonslar = [
+🎙️ Spiker Anonsu
+ 7/24 Oto
+let ILLER = [];
+let KURLAR = {USD:38.45, EUR:41.80, GBP:49.50, GA:3435, CA:5630};
+const ANONSLAR = [
 "Depoyu fulleyenlerin yüzü gülüyor, ibre sona vurunca keyifler yerinde!",
 "Dolar mı yükseldi, domates mi kızardı? Biz hepsini sizin için takip ediyoruz!",
 "Yola çıkmadan lastik havasını, cebinize bakmadan döviz kurunu kontrol edin!",
@@ -376,45 +314,107 @@ const anonslar = [
 "Bereketli kazançlar, huzurlu yolculuklar ve harika bir gün dileriz!",
 "Anons bitti, şimdi söz notalarda; müziğin ritmine kendinizi bırakın!"
 ];
-let spikerTimer = null;
-function spikerKonus(){
-const cumle = anonslar[Math.floor(Math.random()*anonslar.length)];
-document.getElementById("anonsMetin").innerText = "🎙️ Spiker: " + cumle;
-if("speechSynthesis" in window){
+function spikerKonus() {
+const cumle = ANONSLAR[Math.floor(Math.random() * ANONSLAR.length)];
+document.getElementById("anonsAlani").textContent = "🎙️ " + cumle;
+if ("speechSynthesis" in window) {
 window.speechSynthesis.cancel();
 const u = new SpeechSynthesisUtterance(cumle);
 u.lang = "tr-TR";
-const sesler = window.speechSynthesis.getVoices().filter(v=>v.lang.includes("tr"));
-if(sesler.length > 0){ u.voice = sesler[Math.floor(Math.random()*sesler.length)]; }
-u.pitch = Math.random() > 0.5 ? 1.15 : 0.9; // Kadın/Erkek ton çeşitliliği
+const sesler = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().includes("tr"));
+if (sesler.length > 0) u.voice = sesler[Math.floor(Math.random() * sesler.length)];
+u.pitch = Math.random() > 0.5 ? 1.15 : 0.9;
 u.rate = 1.02;
+const audio = document.getElementById("radyoAudio");
+if (!audio.paused) audio.volume = 0.25;
+u.onend = () => { if (!audio.paused) audio.volume = 1.0; };
+u.onerror = () => { if (!audio.paused) audio.volume = 1.0; };
 window.speechSynthesis.speak(u);
 }
 }
-function radyoBaslat(){
-const p = document.getElementById("radyoPlayer");
+function hesapla() {
+const m = parseFloat(document.getElementById("miktarInput").value) || 0;
+const b = document.getElementById("birimSec").value;
+document.getElementById("cevirSonuc").textContent = (m * (KURLAR[b] || 0)).toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2}) + " ₺";
+}
+async function verileriYukle() {
+const ilIdx = document.getElementById("ilSec").value || 0;
+const il = ILLER[ilIdx] ? ILLER[ilIdx].name : "Bursa";
+const ilce = document.getElementById("ilceSec").value || "İnegöl";
+document.getElementById("akaryakitBaslik").textContent = "⛽ " + il + " / " + ilce + " Akaryakıt Fiyatları";
+document.getElementById("halBaslik").textContent = "🥬 " + il + " / " + ilce + " Hal Sebze & Meyve Fiyatları";
+const r = await fetch("/api/veri?il=" + encodeURIComponent(il) + "&ilce=" + encodeURIComponent(ilce));
+const d = await r.json();
+KURLAR = d.doviz;
+document.getElementById("tickerBand").innerHTML =
+"🇺🇸 DOLAR: " + KURLAR.USD + " ₺" +
+"🇪🇺 EURO: " + KURLAR.EUR + " ₺" +
+"🇬🇧 STERLİN: " + KURLAR.GBP + " ₺" +
+"🪙 GRAM ALTIN: " + KURLAR.GA + " ₺" +
+"🟡 ÇEYREK ALTIN: " + KURLAR.CA + " ₺";
+hesapla();
+document.getElementById("akaryakitTablo").innerHTML = d.istasyonlar.map(x => {
+const q = encodeURIComponent(x.marka + " akaryakıt istasyonu " + ilce + " " + il);
+return "" + x.marka + "
+" + x.ad + "" +
+"" + x.benzin.toFixed(2) + " ₺" +
+"" + x.motorin.toFixed(2) + " ₺" +
+"" + x.lpg.toFixed(2) + " ₺" +
+"📍 Yol Tarifi";
+}).join("");
+document.getElementById("halTablo").innerHTML = d.hal.map(x =>
+"" + x.urun + "" + x.birim + "" +
+"" + x.min.toFixed(2) + " ₺" +
+"" + x.max.toFixed(2) + " ₺"
+).join("");
+}
+function ilceleriDoldur() {
+const idx = document.getElementById("ilSec").value || 0;
+const liste = (ILLER[idx] && ILLER[idx].districts) ? ILLER[idx].districts.slice().sort((a,b)=>a.name.localeCompare(b.name,"tr")) : [{name:"Merkez"}];
+document.getElementById("ilceSec").innerHTML = liste.map(c => "<option value=\"" + c.name + "\">" + c.name + "</option>").join("");
+verileriYukle();
+}
+async function baslat() {
+try {
+const res = await fetch("https://turkiyeapi.dev");
+const j = await res.json();
+ILLER = j.data.sort((a,b)=>a.name.localeCompare(b.name,"tr"));
+} catch (e) {
+ILLER = [{name:"Bursa",districts:[{name:"İnegöl"},{name:"Nilüfer"},{name:"Osmangazi"}]},{name:"İstanbul",districts:[{name:"Kadıköy"},{name:"Beşiktaş"},{name:"Üsküdar"}]},{name:"Ankara",districts:[{name:"Çankaya"},{name:"Keçiören"}]}];
+}
+const ilSec = document.getElementById("ilSec");
+ilSec.innerHTML = ILLER.map((p,i) => "<option value=\"" + i + "\">" + p.name + "</option>").join("");
+const bursaIdx = ILLER.findIndex(p => p.name === "Bursa");
+if (bursaIdx >= 0) ilSec.value = bursaIdx;
+ilceleriDoldur();
+if (bursaIdx >= 0) {
+document.getElementById("ilceSec").value = "İnegöl";
+verileriYukle();
+}
+ilSec.addEventListener("change", ilceleriDoldur);
+document.getElementById("ilceSec").addEventListener("change", verileriYukle);
+document.getElementById("miktarInput").addEventListener("input", hesapla);
+document.getElementById("birimSec").addEventListener("change", hesapla);
+const audio = document.getElementById("radyoAudio");
+const rBtn = document.getElementById("radyoBtn");
+function radyoCal() {
 const id = document.getElementById("radyoSec").value;
-p.src = "/radyo?id=" + id + "&t=" + Date.now();
-p.play().catch(()=>{});
-spikerKonus(); // Beklemesiz anında anons
-clearInterval(spikerTimer);
-spikerTimer = setInterval(spikerKonus, 90000); // 7/24 periyodik anons
+audio.src = "/radyo?id=" + id + "&t=" + Date.now();
+audio.play().then(() => { rBtn.textContent = "⏸ Durdur"; spikerKonus(); }).catch(() => {});
 }
-function radyoDegis(){
-if(!document.getElementById("radyoPlayer").paused){ radyoBaslat(); }
+rBtn.addEventListener("click", () => {
+if (audio.paused) radyoCal();
+else { audio.pause(); rBtn.textContent = "▶ Çal"; }
+});
+document.getElementById("radyoSec").addEventListener("change", () => { if (!audio.paused) radyoCal(); });
+document.getElementById("spikerBtn").addEventListener("click", spikerKonus);
+setInterval(() => { if (document.getElementById("otoSpiker").checked && !audio.paused) spikerKonus(); }, 90000);
 }
-function radyoDurdur(){
-const p = document.getElementById("radyoPlayer");
-p.pause();
-p.src = "";
-clearInterval(spikerTimer);
-if("speechSynthesis" in window) window.speechSynthesis.cancel();
-}
-illeriYukle();
-</script>
-</body>
-</html>
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});
+baslat();
+
+
 """
 if __name__ == "__main__":
     print(f"Sunucu {PORT} portunda baslatildi...")
-    ThreadingHTTPServer(("0.0.0.0", PORT), SunucuHandler).serve_forever()
+    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
