@@ -565,13 +565,15 @@ async function havaDurumuCek(il, ilce) {
   if (hb) hb.textContent = il + " / " + ilce + " Canlı Hava Durumu";
   try {
     let lat = 40.0781, lon = 29.5133;
-    const g1 = await fetch("https://" + "https://open-meteo.com" + encodeURIComponent(ilce + " " + il) + "&count=1&language=tr&format=json").then(r=>r.json());
+    const gBase = ["https://", "geocoding-api.", "open-meteo.", "com/v1/search?name="].join("");
+    const g1 = await fetch(gBase + encodeURIComponent(ilce + " " + il) + "&count=1&language=tr&format=json").then(r=>r.json());
     if (g1.results && g1.results[0]) { lat = g1.results[0].latitude; lon = g1.results[0].longitude; }
     else {
-      const g2 = await fetch("https://" + "https://open-meteo.com" + encodeURIComponent(il) + "&count=1&language=tr&format=json").then(r=>r.json());
+      const g2 = await fetch(gBase + encodeURIComponent(il) + "&count=1&language=tr&format=json").then(r=>r.json());
       if (g2.results && g2.results[0]) { lat = g2.results[0].latitude; lon = g2.results[0].longitude; }
     }
-    const wj = await fetch("https://" + "https://open-meteo.com" + lat + "&longitude=" + lon + "&current=temperature_2m,relative_humidity_2m,precipitation,rain,weather_code,wind_speed_10m&timezone=auto").then(r=>r.json());
+    const wBase = ["https://", "api.", "open-meteo.", "com/v1/forecast?latitude="].join("");
+    const wj = await fetch(wBase + lat + "&longitude=" + lon + "&current=temperature_2m,relative_humidity_2m,precipitation,rain,weather_code,wind_speed_10m&timezone=auto").then(r=>r.json());
     const cur = wj.current;
     const sicaklik = Math.round(cur.temperature_2m);
     const kod = cur.weather_code;
