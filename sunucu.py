@@ -414,7 +414,7 @@ function tarayiciYedekSes(cumle, id, bitir) {
     u.lang = "tr-TR";
     u.volume = spikerSes;
     u.pitch = (sesModu % 2 === 1) ? 0.90 : 1.06;
-    u.rate = 0.98;
+    u.rate = 0.84;
     u.onend = () => { if (id === aktifKonusmaId) bitir(); };
     u.onerror = () => { if (id === aktifKonusmaId) bitir(); };
     window.speechSynthesis.speak(u);
@@ -451,7 +451,7 @@ function spikerKonus() {
   const ham = cumle.split(", ");
   const parcalar = [];
   for (let i = 0; i < ham.length; i++) {
-    if (parcalar.length === 0 || (parcalar[parcalar.length - 1] + ", " + ham[i]).length > 110) {
+    if (parcalar.length === 0 || (parcalar[parcalar.length - 1] + ", " + ham[i]).length > 75) {
       parcalar.push(ham[i]);
     } else {
       parcalar[parcalar.length - 1] += ", " + ham[i];
@@ -463,18 +463,22 @@ function spikerKonus() {
     if (buId !== aktifKonusmaId) return;
     if (pIdx >= parcalar.length) { bitir(); return; }
     const metinParca = parcalar[pIdx++];
+    const hedefHiz = isErkek ? 0.78 : 0.83;
     spikerAudio.src = "/spiker-ses?metin=" + encodeURIComponent(metinParca) + "&t=" + Date.now();
-    if ("preservesPitch" in spikerAudio) spikerAudio.preservesPitch = false;
-    if ("mozPreservesPitch" in spikerAudio) spikerAudio.mozPreservesPitch = false;
-    if ("webkitPreservesPitch" in spikerAudio) spikerAudio.webkitPreservesPitch = false;
-    spikerAudio.volume = spikerSes;
-    spikerAudio.playbackRate = isErkek ? 0.85 : 0.90;
+    spikerAudio.onloadedmetadata = () => {
+      if ("preservesPitch" in spikerAudio) spikerAudio.preservesPitch = false;
+      spikerAudio.playbackRate = hedefHiz;
+      spikerAudio.volume = spikerSes;
+    };
     spikerAudio.onended = () => {
       if (buId !== aktifKonusmaId) return;
-      setTimeout(parcaOku, 650);
+      setTimeout(parcaOku, 900);
     };
     spikerAudio.onerror = () => tarayiciYedekSes(cumle, buId, bitir);
-    spikerAudio.play().catch(() => tarayiciYedekSes(cumle, buId, bitir));
+    spikerAudio.play().then(() => {
+      if ("preservesPitch" in spikerAudio) spikerAudio.preservesPitch = false;
+      spikerAudio.playbackRate = hedefHiz;
+    }).catch(() => tarayiciYedekSes(cumle, buId, bitir));
   }
   parcaOku();
 }
