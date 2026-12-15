@@ -158,12 +158,10 @@ class Handler(BaseHTTPRequestHandler):
             self.gonder(svg, "image/svg+xml")
         elif yol == "/spiker-ses":
             metin = qs.get("metin", ["Merhaba"])[0][:180]
-            q = urllib.parse.quote(metin)
-            host = "translate." + "googleapis.com"
-            yol_param = "/translate_tts?ie=UTF-8&tl=tr&client=tw-ob&q=" + q
-            tts_url = "https://" + host + yol_param
+            params = urllib.parse.urlencode({"ie": "UTF-8", "tl": "tr", "client": "tw-ob", "q": metin})
+            tts_url = "https://" + "https://googleapis.com?" + params
             try:
-                req = urllib.request.Request(tts_url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+                req = urllib.request.Request(tts_url, headers={"User-Agent": "Mozilla/5.0"})
                 with urllib.request.urlopen(req, timeout=8) as r:
                     veri = r.read()
                 self.gonder(veri, "audio/mpeg")
@@ -460,8 +458,8 @@ function sesYumusakGecis(hedefOran) {
 }
 
 function spikerKonus(zorla) {
-  if (anonsKilit && !zorla) return;
-  anonsKilit = true;
+  
+  
   clearTimeout(sonrakiTimer);
   clearTimeout(emniyetTimer);
   spikerAudio.pause();
