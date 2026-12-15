@@ -220,6 +220,20 @@ class Handler(BaseHTTPRequestHandler):
             self.gonder(svg, "image/svg+xml")
         elif yol == "/api/iller":
             self.gonder(json.dumps(ILLER_TAM, ensure_ascii=False), "application/json; charset=utf-8")
+        elif yol == "/spiker-ses":
+            metin = qs.get("metin", ["Merhaba"])[0][:160]
+            params = urllib.parse.urlencode({"ie": "UTF-8", "tl": "tr", "client": "tw-ob", "q": metin})
+            tts_url = "".join(["https://","translate.","googleapis.","com/translate_tts?", params])
+            try:
+                req = urllib.request.Request(tts_url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=8) as r:
+                    veri = r.read()
+                if len(veri) > 400:
+                    self.gonder(veri, "audio/mpeg")
+                else:
+                    self.gonder(b"", "audio/mpeg", 204)
+            except Exception:
+                self.gonder(b"", "audio/mpeg", 204)
         elif yol == "/api/veri":
             il = qs.get("il", ["Bursa"])[0]
             ilce = qs.get("ilce", ["İnegöl"])[0]
@@ -232,7 +246,7 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.gonder(HTML_SAYFA)
 
-HTML_SAYFA = """<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Pro Max Akaryakıt, Hal Fiyatları & Piyasa</title><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg" type="image/svg+xml"><style>*{box-sizing:border-box;font-family:Segoe UI,sans-serif}body{margin:0;background:linear-gradient(-45deg,#041322,#064e3b,#1e1b4b,#3b0764,#0f172a);background-size:400% 400%;animation:renkAkisi 18s ease infinite;color:#f8fafc;padding:0 245px 130px}@keyframes renkAkisi{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}.ticker{background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a);border-bottom:2px solid #f59e0b;padding:10px 0;overflow:hidden;white-space:nowrap;position:sticky;top:0;z-index:100}.ticker-inner{display:inline-block;animation:kay 26s linear infinite;font-weight:800;font-size:14px;color:#fde047}@keyframes kay{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}.side-col{position:fixed;top:52px;bottom:105px;width:225px;display:flex;flex-direction:column;gap:14px;z-index:90}.side-l{left:10px}.side-r{right:10px}.ad-box{flex:1;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.45);border-radius:20px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;text-align:center}.ad-box.pink{border-color:rgba(244,63,94,0.55)}.ad-box.green{border-color:rgba(16,185,129,0.55)}.ad-box.amber{border-color:rgba(245,158,11,0.55)}.mid-ads{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.container{max-width:980px;margin:18px auto;padding:0 14px}.card{background:rgba(15,23,42,0.85);border:1px solid rgba(245,158,11,0.3);border-radius:22px;padding:20px;margin-bottom:18px}.badge-live{background:rgba(16,185,129,0.18);color:#34d399;border:1px solid #10b981;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800}.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid-4{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:12px}select,input{width:100%;padding:11px;border-radius:12px;border:1px solid #334155;background:#060913;color:#fff;font-size:15px}.btn{background:linear-gradient(90deg,#f59e0b,#d97706);color:#000;border:none;padding:10px 14px;border-radius:12px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}.btn-blue{background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff}.btn-green{background:linear-gradient(90deg,#10b981,#059669);color:#fff}.ist-card{background:#090d16;border:1px solid #1e293b;border-top:3px solid #f59e0b;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}.ist-prices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.p-pill{background:#1e293b;padding:8px 4px;border-radius:10px}.p-pill span{display:block;font-size:11px;color:#94a3b8}.p-pill b{font-size:15px;color:#fde047}.hal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}.hal-item{background:#090d16;border:1px solid #1e293b;border-bottom:3px solid #10b981;border-radius:16px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.hal-left{display:flex;align-items:center;gap:12px}.kur-kutular{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}.kur-kutu{background:linear-gradient(160deg,#090d16 0%,#1e1b4b 100%);border:1px solid rgba(251,191,36,0.35);border-top:3px solid #f59e0b;border-radius:18px;padding:14px 8px;text-align:center;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,0.4);transition:transform .15s}.kur-kutu:hover{transform:translateY(-3px);border-color:#fde047}.kur-kutu small{display:block;color:#94a3b8;font-size:11px;font-weight:800;letter-spacing:.5px;margin-bottom:5px}.kur-kutu b{color:#fde047;font-size:17px;display:block}.kur-canli{font-size:9px;color:#34d399;font-weight:800;margin-top:4px;display:block}.hizli-btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.hizli-btn{background:linear-gradient(180deg,#1e293b,#0f172a);color:#fde047;border:1px solid rgba(245,158,11,0.45);padding:6px 13px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer}.hizli-btn:hover{background:#f59e0b;color:#000}.doviz-box{display:grid;grid-template-columns:1fr 1.2fr auto 1.4fr;gap:10px;align-items:center;background:linear-gradient(145deg,#04070f,#0f172a);padding:16px;border-radius:18px;border:1px solid rgba(16,185,129,0.45)}.alt-panel{position:fixed;bottom:0;left:0;right:0;z-index:110;display:grid;grid-template-columns:1fr 1fr;background:#060913;border-top:2px solid #f59e0b}.radyo-bar{background:#0f172a;border-right:1px solid #334155;padding:9px 14px;display:flex;flex-direction:column;gap:5px}.alt-ad-bar{background:#064e3b;border-right:1px solid #334155;padding:9px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:5px;text-align:center}.spiker-bar{background:#1e1b4b;padding:9px 14px;display:flex;flex-direction:column;gap:5px}.meyve-item{position:fixed;top:-55px;font-size:32px;cursor:pointer;user-select:none;z-index:9999}.parcacik{position:fixed;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:10000}@media(max-width:1280px){body{padding:0 0 180px}.side-col{display:none}.mid-ads,.grid-4,.hal-grid,.doviz-box,.grid-3{grid-template-columns:1fr}.kur-kutular{grid-template-columns:repeat(3,1fr)}.alt-panel{grid-template-columns:1fr}}.hava-sahne{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:0;overflow:hidden;transition:all 1.2s ease}
+HTML_SAYFA = """<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Pro Max Akaryakıt, Hal Fiyatları & Piyasa</title><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg" type="image/svg+xml"><style>*{box-sizing:border-box;font-family:Segoe UI,sans-serif}body{margin:0;background:linear-gradient(-45deg,#041322,#064e3b,#1e1b4b,#3b0764,#0f172a);background-size:400% 400%;animation:renkAkisi 18s ease infinite;color:#f8fafc;padding:0 245px 130px}@keyframes renkAkisi{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}.ticker{background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a);border-bottom:2px solid #f59e0b;padding:10px 0;overflow:hidden;white-space:nowrap;position:sticky;top:0;z-index:100}.ticker-inner{display:inline-block;animation:kay 26s linear infinite;font-weight:800;font-size:14px;color:#fde047}@keyframes kay{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}.side-col{position:fixed;top:52px;bottom:105px;width:225px;display:flex;flex-direction:column;gap:14px;z-index:90}.side-l{left:10px}.side-r{right:10px}.ad-box{flex:1;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.45);border-radius:20px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;text-align:center}.ad-box.pink{border-color:rgba(244,63,94,0.55)}.ad-box.green{border-color:rgba(16,185,129,0.55)}.ad-box.amber{border-color:rgba(245,158,11,0.55)}.mid-ads{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:18px 0}.container{max-width:980px;margin:18px auto;padding:0 14px}.card{background:rgba(15,23,42,0.85);border:1px solid rgba(245,158,11,0.3);border-radius:22px;padding:20px;margin-bottom:18px}.badge-live{background:rgba(16,185,129,0.18);color:#34d399;border:1px solid #10b981;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800}.grid-2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid-4{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:12px}select,input{width:100%;padding:11px;border-radius:12px;border:1px solid #334155;background:#060913;color:#fff;font-size:15px}.btn{background:linear-gradient(90deg,#f59e0b,#d97706);color:#000;border:none;padding:10px 14px;border-radius:12px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}.btn-blue{background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff}.btn-green{background:linear-gradient(90deg,#10b981,#059669);color:#fff}.ist-card{background:#090d16;border:1px solid #1e293b;border-top:3px solid #f59e0b;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}.ist-prices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.p-pill{background:#1e293b;padding:8px 4px;border-radius:10px}.p-pill span{display:block;font-size:11px;color:#94a3b8}.p-pill b{font-size:15px;color:#fde047}.hal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}.hal-item{background:#090d16;border:1px solid #1e293b;border-bottom:3px solid #10b981;border-radius:16px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.hal-left{display:flex;align-items:center;gap:12px}.kur-kutular{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}.kur-kutu{background:linear-gradient(160deg,#090d16 0%,#1e1b4b 100%);border:1px solid rgba(251,191,36,0.35);border-top:3px solid #f59e0b;border-radius:18px;padding:14px 8px;text-align:center;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,0.4);transition:transform .15s}.kur-kutu:hover{transform:translateY(-3px);border-color:#fde047}.kur-kutu small{display:block;color:#94a3b8;font-size:11px;font-weight:800;letter-spacing:.5px;margin-bottom:5px}.kur-kutu b{color:#fde047;font-size:17px;display:block}.kur-canli{font-size:9px;color:#34d399;font-weight:800;margin-top:4px;display:block}.hizli-btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.hizli-btn{background:linear-gradient(180deg,#1e293b,#0f172a);color:#fde047;border:1px solid rgba(245,158,11,0.45);padding:6px 13px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer}.hizli-btn:hover{background:#f59e0b;color:#000}.doviz-box{display:grid;grid-template-columns:1fr 1.2fr auto 1.4fr;gap:10px;align-items:center;background:linear-gradient(145deg,#04070f,#0f172a);padding:16px;border-radius:18px;border:1px solid rgba(16,185,129,0.45)}.alt-panel{position:fixed;bottom:0;left:0;right:0;z-index:110;display:grid;grid-template-columns:1fr 1fr 1fr;background:#060913;border-top:2px solid #f59e0b}.radyo-bar{background:#0f172a;border-right:1px solid #334155;padding:9px 14px;display:flex;flex-direction:column;gap:5px}.alt-ad-bar{background:#064e3b;border-right:1px solid #334155;padding:9px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:5px;text-align:center}.spiker-bar{background:#1e1b4b;padding:9px 14px;display:flex;flex-direction:column;gap:5px}.meyve-item{position:fixed;top:-55px;font-size:32px;cursor:pointer;user-select:none;z-index:9999}.parcacik{position:fixed;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:10000}@media(max-width:1280px){body{padding:0 0 180px}.side-col{display:none}.mid-ads,.grid-4,.hal-grid,.doviz-box,.grid-3{grid-template-columns:1fr}.kur-kutular{grid-template-columns:repeat(3,1fr)}.alt-panel{grid-template-columns:1fr}}.hava-sahne{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:0;overflow:hidden;transition:all 1.2s ease}
 .gunes-efekt{position:absolute;top:-60px;right:8%;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(253,224,71,0.55) 0%,rgba(245,158,11,0.22) 45%,transparent 72%);box-shadow:0 0 90px rgba(251,191,36,0.45);animation:gunesNabiz 6s ease-in-out infinite}
 @keyframes gunesNabiz{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 .bulut-efekt{position:absolute;font-size:110px;opacity:0.16;filter:blur(2px);animation:bulutGez 35s linear infinite}
@@ -526,7 +540,117 @@ function tarayiciYedekSes(cumle, id, bitir) {
   }
 }
 
-function spikerKonus(){}
+const katSec = el("select", "", "padding:4px 6px;font-size:11px;width:auto;border-radius:8px");
+katSec.id = "spikerKatSec";
+[["hepsi","🎲 Karışık"],["espri","😂 Espri & Şaka"],["ask","💔 Aşk & Drama"],["kamyon","🚛 Kamyon Arkası"],["siir","📜 Şiir"],["doktor","🚑 Doktor Yok Mu"]].forEach(k => {
+  const o = el("option", "", "", k[1]); o.value = k[0]; katSec.appendChild(o);
+});
+sMid.insertBefore(katSec, sBtn);
+altPanel.appendChild(sBar);
+
+const REPLIK_HAVUZU = {
+  espri: [
+    "Arabayla adres ararken müziğin sesini kısınca yolu daha iyi göreceğini sananlara selam olsun!",
+    "Buzdolabını açıp hiçbir şey almadan kapatan ve beş dakika sonra tekrar açan gizli ajanlar buradaysa ses versin!",
+    "Pompacıya bin liralık at deyip ibrenin milim oynamasını hüzünle izleyen sürücülerimize selamlar!",
+    "Karpuza vurup hiçbir şey anlamadığı halde uzman gibi kafasını sallayan babalar baş tacımızdır!",
+    "Kumandanın pili bitince tuşlara daha sert basınca çalışacağını sanan bilim insanlarına selam olsun!",
+    "Trafikte korna basınca önündeki arabanın ışınlanacağını sanan sabırsız kaptanlar, sakin olalım!"
+  ],
+  ask: [
+    "Seninle bir depoyu değil, bir ömrü yarı yolda kalmadan bitirmek isterdim be güzelim.",
+    "Bizim aşkımız benzin ibresi gibiydi, tam yükseldi derken yine kırmızı ışık yaktı.",
+    "Gidişin motor arıza lambası gibiydi, sebebini hiç anlamadım ama içimi yaktı.",
+    "Sen bana kırmızı ışıkta geçmek kadar yasaktın, ben ise sana radar cezası kadar mecburdum.",
+    "Kalbimde yerin hep rezerveydi ama sen gittin en uzak istasyonda mola verdin."
+  ],
+  kamyon: [
+    "Hatalıysam ara, ama benzin fiyatını duyduysan hiç arama ikimiz de ağlarız!",
+    "Rampaların ustasıyım, gözlerinin hastasıyım, mazotun ise sadece bakıcısıyım!",
+    "O şimdi asker değil, o şimdi pompa başında fişe bakıp derin derin düşünüyor!",
+    "Tek rakibim Türk Hava Yollarıydı, şimdi o da yakıt fiyatından dolayı yerden kalkamıyor!",
+    "Yollar gidişime, kızlar duruşuma, benzin istasyonları ise cüzdanıma hasta!"
+  ],
+  siir: [
+    "Bir depo yakıt doldurdum gece yarısı, yıldızlar şahit oldu cüzdanımın ağlamasına.",
+    "Yollar uzar gider gecenin karanlığında, bir şarkı çalar radyoda seni hatırlatır bana.",
+    "Ne altın ne döviz tutar sevdanın yerini, bir gülüşün yeter unutmaya dünyanın derdini.",
+    "Rüzgar eser saçlarında uzun yollarda, gönlüm hep seninle her bir kilometrede."
+  ],
+  doktor: [
+    "Eyvah eyvah stüdyoya dev gibi hamam böceği girdi, doktor yok mu doktooor lü lü lüü yetişin!",
+    "Benzin tabelasını görünce tansiyonum sıfıra indi, bayılıyorum, doktor yok mu doktooor lü lü lüü!",
+    "Aynen kanka aynen, kesin ucuzlamıştır! Ben şok, ben iptal, doktor yok mu doktooor lü lü lüü!",
+    "Kardeşim helikopter! Rakamlar pervane gibi dönüyor, başım döndü, doktor yok mu doktooor lü lü lüü!",
+    "Cüzdanım kalp krizi geçiriyor, acil kalp masajı lazım, doktor yok mu doktooor lü lü lüü!"
+  ]
+};
+
+let sonCumle = "";
+let spikerCalisiyor = false;
+let spikerZamanlayici = null;
+let spikerEmniyet = null;
+const tekSpikerAudio = new Audio();
+
+function replikSec() {
+  const kat = katSec ? katSec.value : "hepsi";
+  let liste = [];
+  if (kat === "hepsi") {
+    Object.values(REPLIK_HAVUZU).forEach(arr => { liste = liste.concat(arr); });
+  } else {
+    liste = REPLIK_HAVUZU[kat] || REPLIK_HAVUZU.espri;
+  }
+  const filtreli = liste.filter(x => x !== sonCumle);
+  const havuz = filtreli.length > 0 ? filtreli : liste;
+  sonCumle = havuz[Math.floor(Math.random() * havuz.length)];
+  return sonCumle;
+}
+
+function spikerKonus() {
+  clearTimeout(spikerZamanlayici);
+  clearTimeout(spikerEmniyet);
+  tekSpikerAudio.onended = null;
+  tekSpikerAudio.onerror = null;
+  tekSpikerAudio.pause();
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
+  const cumle = replikSec();
+  const isErkek = (sesModu % 2 === 1);
+  anonsAlani.textContent = "[" + (isErkek ? "Erkek" : "Kadın") + "] " + cumle;
+  sesYumusakGecis(0.30);
+
+  const tamamlaninca = () => {
+    clearTimeout(spikerEmniyet);
+    sesYumusakGecis(1.0);
+    clearTimeout(spikerZamanlayici);
+    if (otoChk.checked) {
+      spikerZamanlayici = setTimeout(spikerKonus, 4000);
+    }
+  };
+
+  spikerEmniyet = setTimeout(tamamlaninca, 15000);
+  tekSpikerAudio.src = "/spiker-ses?metin=" + encodeURIComponent(cumle) + "&t=" + Date.now();
+  if ("preservesPitch" in tekSpikerAudio) tekSpikerAudio.preservesPitch = false;
+  if ("mozPreservesPitch" in tekSpikerAudio) tekSpikerAudio.mozPreservesPitch = false;
+  if ("webkitPreservesPitch" in tekSpikerAudio) tekSpikerAudio.webkitPreservesPitch = false;
+  tekSpikerAudio.volume = spikerSes;
+  tekSpikerAudio.playbackRate = isErkek ? 0.90 : 0.98;
+  tekSpikerAudio.onended = tamamlaninca;
+  tekSpikerAudio.onerror = () => {
+    if ("speechSynthesis" in window) {
+      const u = new SpeechSynthesisUtterance(cumle);
+      u.lang = "tr-TR";
+      u.volume = spikerSes;
+      u.rate = 0.95;
+      u.onend = tamamlaninca;
+      u.onerror = tamamlaninca;
+      window.speechSynthesis.speak(u);
+    } else {
+      tamamlaninca();
+    }
+  };
+  tekSpikerAudio.play().catch(() => { if (tekSpikerAudio.onerror) tekSpikerAudio.onerror(); });
+}
 function yakitHesapla() {
   const km = parseFloat(kmInp.value) || 0;
   const parcalar = yTipSec.value.split("|");
@@ -730,7 +854,7 @@ async function baslat() {
   yonBtn.addEventListener("click", () => { tersCeviri = !tersCeviri; yonBtn.textContent = tersCeviri ? "TL -> Döviz" : "Döviz -> TL"; hesapla(); });
 
   rVol.addEventListener("input", () => { kullaniciSes = parseInt(rVol.value)/100; rVolTxt.textContent = "%" + rVol.value; if (!rAudio.paused) rAudio.volume = kullaniciSes; });
-  sVol.addEventListener("input", () => { spikerSes = parseInt(sVol.value)/100; sVolTxt.textContent = "%" + sVol.value; spikerAudio.volume = spikerSes; });
+  sVol.addEventListener("input", () => { spikerSes = parseInt(sVol.value)/100; sVolTxt.textContent = "%" + sVol.value; tekSpikerAudio.volume = spikerSes; });
   sBtn.addEventListener("click", spikerKonus);
   sdBtn.addEventListener("click", () => { sesModu++; sdBtn.textContent = (sesModu % 2 === 1) ? "Erkek Spiker" : "Kadın Spiker"; spikerKonus(); });
 
@@ -763,7 +887,7 @@ async function baslat() {
   rSec.addEventListener("change", radyoCal);
 
   let ilkDokunus = false;
-  document.addEventListener("pointerdown", () => { if (!ilkDokunus) { ilkDokunus = true;  } }, { once: true });
+  document.addEventListener("pointerdown", () => { if (!ilkDokunus) { ilkDokunus = true; if (otoChk.checked) spikerKonus(); } }, { once: true });
 }
 
 (function(){
