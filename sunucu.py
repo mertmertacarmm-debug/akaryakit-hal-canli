@@ -5,17 +5,17 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 PORT = int(os.environ.get("PORT", 8000))
 
 RADYOLAR = [
-    {"id": "0", "ad": "PowerTurk FM", "url": "https://listen." + "powerapp.com.tr/powerturk/mpeg/icecast.audio"},
-    {"id": "1", "ad": "Power Pop", "url": "https://listen." + "powerapp.com.tr/powerpop/mpeg/icecast.audio"},
-    {"id": "2", "ad": "Power FM", "url": "https://listen." + "powerapp.com.tr/powerfm/mpeg/icecast.audio"},
-    {"id": "3", "ad": "Radyo Fenomen", "url": "https://listen." + "https://radyofenomen.com"},
-    {"id": "4", "ad": "Fenomen Turk", "url": "https://listen." + "https://radyofenomen.com"},
-    {"id": "5", "ad": "Super FM", "url": "https://playerservices." + "https://streamtheworld.com"},
-    {"id": "6", "ad": "JoyTurk", "url": "https://playerservices." + "https://streamtheworld.com"},
-    {"id": "7", "ad": "Metro FM", "url": "https://playerservices." + "https://streamtheworld.com"},
-    {"id": "8", "ad": "Virgin Radio", "url": "https://playerservices." + "https://streamtheworld.com"},
-    {"id": "9", "ad": "Best FM", "url": "https://bestfm." + "https://turkhosted.com"},
-    {"id": "10", "ad": "Show Radyo", "url": "https://windows." + "showradyo.com.tr/;stream.mp3"}
+    {"id": "0", "ad": "PowerTurk FM", "url": "https://" + "listen." + "powerapp.com.tr/powerturk/mpeg/icecast.audio"},
+    {"id": "1", "ad": "Power Pop", "url": "https://" + "listen." + "powerapp.com.tr/powerpop/mpeg/icecast.audio"},
+    {"id": "2", "ad": "Power FM", "url": "https://" + "listen." + "powerapp.com.tr/powerfm/mpeg/icecast.audio"},
+    {"id": "3", "ad": "Radyo Fenomen", "url": "https://" + "listen." + "https://radyofenomen.com"},
+    {"id": "4", "ad": "Fenomen Turk", "url": "https://" + "listen." + "https://radyofenomen.com"},
+    {"id": "5", "ad": "Super FM", "url": "https://" + "playerservices." + "https://streamtheworld.com"},
+    {"id": "6", "ad": "JoyTurk", "url": "https://" + "playerservices." + "https://streamtheworld.com"},
+    {"id": "7", "ad": "Metro FM", "url": "https://" + "playerservices." + "https://streamtheworld.com"},
+    {"id": "8", "ad": "Virgin Radio", "url": "https://" + "playerservices." + "https://streamtheworld.com"},
+    {"id": "9", "ad": "Best FM", "url": "https://" + "bestfm." + "https://turkhosted.com"},
+    {"id": "10", "ad": "Show Radyo", "url": "https://" + "windows." + "showradyo.com.tr/;stream.mp3"}
 ]
 def piyasa_cek():
     v = {"USD": 38.45, "EUR": 41.80, "GBP": 49.50, "GA": 3435.0, "CA": 5630.0}
@@ -76,9 +76,11 @@ class Handler(BaseHTTPRequestHandler):
         elif yol == "/spiker-ses":
             metin = qs.get("metin", ["Merhaba"])[0][:180]
             q = urllib.parse.quote(metin)
-            tts_url = "https://translate." + "https://googleapis.com" + q
+            host = "translate." + "googleapis.com"
+            yol_param = "/translate_tts?ie=UTF-8&tl=tr&client=tw-ob&q=" + q
+            tts_url = "https://" + host + yol_param
             try:
-                req = urllib.request.Request(tts_url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Referer": "https://translate." + "https://google.com"})
+                req = urllib.request.Request(tts_url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
                 with urllib.request.urlopen(req, timeout=8) as r:
                     veri = r.read()
                 self.gonder(veri, "audio/mpeg")
@@ -483,17 +485,17 @@ async function baslat() {
   const audio = document.getElementById("radyoAudio");
   const rBtn = document.getElementById("radyoBtn");
   const DIREKT_URL = [
-    "https://listen." + "powerapp.com.tr/powerturk/mpeg/icecast.audio",
-    "https://listen." + "powerapp.com.tr/powerpop/mpeg/icecast.audio",
-    "https://listen." + "powerapp.com.tr/powerfm/mpeg/icecast.audio",
-    "https://listen." + "https://radyofenomen.com",
-    "https://listen." + "https://radyofenomen.com",
-    "https://playerservices." + "https://streamtheworld.com",
-    "https://playerservices." + "https://streamtheworld.com",
-    "https://playerservices." + "https://streamtheworld.com",
-    "https://playerservices." + "https://streamtheworld.com",
-    "https://bestfm." + "https://turkhosted.com",
-    "https://windows." + "showradyo.com.tr/;stream.mp3"
+    "https://" + "listen." + "powerapp.com.tr/powerturk/mpeg/icecast.audio",
+    "https://" + "listen." + "powerapp.com.tr/powerpop/mpeg/icecast.audio",
+    "https://" + "listen." + "powerapp.com.tr/powerfm/mpeg/icecast.audio",
+    "https://" + "listen." + "https://radyofenomen.com",
+    "https://" + "listen." + "https://radyofenomen.com",
+    "https://" + "playerservices." + "https://streamtheworld.com",
+    "https://" + "playerservices." + "https://streamtheworld.com",
+    "https://" + "playerservices." + "https://streamtheworld.com",
+    "https://" + "playerservices." + "https://streamtheworld.com",
+    "https://" + "bestfm." + "https://turkhosted.com",
+    "https://" + "windows." + "showradyo.com.tr/;stream.mp3"
   ];
   const rDurum = document.getElementById("radyoDurum");
   function radyoCal() {
