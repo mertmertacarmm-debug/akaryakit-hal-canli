@@ -133,7 +133,8 @@ WP = "https://wa.me" + "/905307289116"
 MAP_DIR = "https://google.com" + "/maps/dir/?api=1&destination="
 GEO_URL = "https://nominatim." + "openstreetmap.org/reverse?format=json&accept-language=tr"
 
-HTML = """<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Canlı Akaryakıt Karşılaştırma & Günlük Hal Fiyatları</title>
+HTML = """<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#0f172a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Akaryakıt & Hal">
+<title>Canlı Akaryakıt Karşılaştırma & Günlük Hal Fiyatları</title>
 <style>
 @keyframes bg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
@@ -202,7 +203,7 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:10px 6px
 <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px">
 <select id="il" onchange="ilDegisti()" style="width:155px;cursor:pointer">__ILLER_OPT__</select>
 <select id="ilce" onchange="ilceDegisti()" style="width:155px;cursor:pointer"><option value="İnegöl">İnegöl</option><option value="Osmangazi">Osmangazi</option><option value="Nilüfer">Nilüfer</option><option value="Yıldırım">Yıldırım</option><option value="Gemlik">Gemlik</option><option value="Mudanya">Mudanya</option></select>
-<button onclick="yukle()">🔍 Fiyat Getir</button> <button onclick="konum()" style="background:linear-gradient(135deg,#f59e0b,#ea580c)">📍 Konumumu Bul</button> <button onclick="wpPaylas()" style="background:linear-gradient(135deg,#16a34a,#15803d)">🟢 WhatsApp Paylaş</button></div></div>
+<button onclick="yukle()">🔍 Fiyat Getir</button> <button onclick="konum()" style="background:linear-gradient(135deg,#f59e0b,#ea580c)">📍 Konumumu Bul</button> <div style="margin-top:8px"><button id="kurBtn" onclick="uygulamaKur()" style="background:linear-gradient(135deg,#06b6d4,#2563eb);font-size:13px;padding:8px 16px;border-radius:99px">📲 Uygulamayı Telefonuna İndir</button></div> <button onclick="wpPaylas()" style="background:linear-gradient(135deg,#16a34a,#15803d)">🟢 WhatsApp Paylaş</button></div></div>
 <div class="grid">
 <div class="item" style="border-left:4px solid #ef4444"><small>Motorin Beklenti</small><br><b>İNDİRİM BEKLENİYOR (-0,85 ₺)</b></div>
 <div class="item" style="border-left:4px solid #94a3b8"><small>Benzin Beklenti</small><br><b>DEĞİŞİM YOK (0,00 ₺)</b></div>
@@ -381,6 +382,20 @@ function sesliAnons(zorla=false){
  if(!anonsAktif){ anonsAktif=true; btn.textContent='🔇 7/24 Anonsu Sustur'; tekAnonsOku(); }
 }
 document.addEventListener('click', ()=>{if(!anonsAktif)sesliAnons(false);}, {once:true});
+let kurulumOlayi = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+ e.preventDefault();
+ kurulumOlayi = e;
+});
+async function uygulamaKur(){
+ if(kurulumOlayi){
+  kurulumOlayi.prompt();
+  await kurulumOlayi.userChoice;
+  kurulumOlayi = null;
+ } else {
+  alert("📲 Uygulamayı telefonunuza kurmak için:\n\n• Android (Chrome): Sağ üstteki 3 noktaya (⋮) basıp 'Ana ekrana ekle' veya 'Uygulamayı yükle' deyin.\n• iPhone (Safari): Alttaki Paylaş (↑) simgesine basıp 'Ana Ekrana Ekle' seçin.");
+ }
+}
 let sonData=null; const MAP_DIR="__MAP_DIR__";
 function wpPaylas(){
  const il=document.getElementById('il').value||'Bursa', ilce=document.getElementById('ilce').value||'İnegöl';
@@ -505,11 +520,18 @@ class H(http.server.BaseHTTPRequestHandler):
                 self.send_response(200); self.send_header("Content-Type","audio/mpeg"); self.end_headers(); self.wfile.write(data)
             except:
                 self.send_response(404); self.end_headers()
+        elif u.path=="/manifest.json":
+            m = {"name":"Canlı Akaryakıt & Hal Fiyatları","short_name":"Akaryakıt Hal","start_url":"/","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","icons":[{"src":"/icon.svg","sizes":"512x512","type":"image/svg+xml"}]}
+            self.send_response(200); self.send_header("Content-Type","application/manifest+json;charset=utf-8"); self.end_headers(); self.wfile.write(json.dumps(m,ensure_ascii=False).encode("utf-8"))
+        elif u.path=="/icon.svg":
+            svg = '<svg xmlns="http://w3.org" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0f172a"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="270">⛽</text></svg>'
+            self.send_response(200); self.send_header("Content-Type","image/svg+xml"); self.end_headers(); self.wfile.write(svg.encode("utf-8"))
         elif u.path=="/robots.txt": self.send_response(200); self.send_header("Content-Type","text/plain;charset=utf-8"); self.end_headers(); self.wfile.write(b"User-agent: *\nAllow: /\n")
     def log_message(self,*a): pass
 
 socketserver.TCPServer.allow_reuse_address=True
 with socketserver.TCPServer(("0.0.0.0",PORT),H) as s: s.serve_forever()
+
 
 
 
