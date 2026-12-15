@@ -325,9 +325,18 @@ function spikerKonus() {
     const u = new SpeechSynthesisUtterance(cumle);
     u.lang = "tr-TR";
     const sesler = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().includes("tr"));
-    const kadin = sesler.find(v => /emel|ayse|yelda|filiz|female|woman/i.test(v.name)); const erkek = sesler.find(v => /ahmet|tolga|cem|male|man/i.test(v.name)); if (sesModu % 2 === 0 && kadin) u.voice = kadin; else if (sesModu % 2 === 1 && erkek) u.voice = erkek; else if (sesler.length > 0) u.voice = sesler[sesModu % sesler.length];
-    const mod = SES_MODLARI[sesModu % SES_MODLARI.length]; u.pitch = mod.pitch; u.volume = 1.0;
-    u.rate = mod.rate;
+    const kadinSes = sesler.find(v => /emel|ayse|ayşe|yelda|filiz|seda|zeynep|female|woman/i.test(v.name));
+    if (kadinSes) {
+      u.voice = kadinSes;
+      u.pitch = 1.02;
+    } else if (sesler.length > 0) {
+      u.voice = sesler[0];
+      u.pitch = 1.18;
+    } else {
+      u.pitch = 1.18;
+    }
+    u.rate = 0.98;
+    u.volume = 1.0;
     const audio = document.getElementById("radyoAudio");
     if (audio && !audio.paused) audio.volume = 0.06;
     const devam = () => {
