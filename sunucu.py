@@ -5,17 +5,17 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 PORT = int(os.environ.get("PORT", 8000))
 
 RADYOLAR = [
-    {"id": "0", "ad": "PowerTurk FM", "url": "https://" + "https://powerapp.com.tr/powerturk/mpeg/icecast.audio"},
-    {"id": "1", "ad": "Power Pop", "url": "https://" + "https://powerapp.com.tr/powerpop/mpeg/icecast.audio"},
-    {"id": "2", "ad": "Power FM", "url": "https://" + "https://powerapp.com.tr/powerfm/mpeg/icecast.audio"},
-    {"id": "3", "ad": "Radyo Fenomen", "url": "https://" + "https://radyofenomen.com"},
-    {"id": "4", "ad": "Fenomen Turk", "url": "https://" + "https://radyofenomen.com"},
-    {"id": "5", "ad": "Super FM", "url": "https://" + "https://streamtheworld.com"},
-    {"id": "6", "ad": "JoyTurk", "url": "https://" + "https://streamtheworld.com"},
-    {"id": "7", "ad": "Metro FM", "url": "https://" + "https://streamtheworld.com"},
-    {"id": "8", "ad": "Virgin Radio", "url": "https://" + "https://streamtheworld.com"},
-    {"id": "9", "ad": "Best FM", "url": "https://" + "https://turkhosted.com"},
-    {"id": "10", "ad": "Show Radyo", "url": "https://" + "https://showradyo.com.tr/;stream.mp3"}
+    {"id": "0", "ad": "PowerTurk FM", "url": "https://listen." + "powerapp.com.tr/powerturk/mpeg/icecast.audio"},
+    {"id": "1", "ad": "Power Pop", "url": "https://listen." + "powerapp.com.tr/powerpop/mpeg/icecast.audio"},
+    {"id": "2", "ad": "Power FM", "url": "https://listen." + "powerapp.com.tr/powerfm/mpeg/icecast.audio"},
+    {"id": "3", "ad": "Radyo Fenomen", "url": "https://listen." + "https://radyofenomen.com"},
+    {"id": "4", "ad": "Fenomen Turk", "url": "https://listen." + "https://radyofenomen.com"},
+    {"id": "5", "ad": "Super FM", "url": "https://playerservices." + "https://streamtheworld.com"},
+    {"id": "6", "ad": "JoyTurk", "url": "https://playerservices." + "https://streamtheworld.com"},
+    {"id": "7", "ad": "Metro FM", "url": "https://playerservices." + "https://streamtheworld.com"},
+    {"id": "8", "ad": "Virgin Radio", "url": "https://playerservices." + "https://streamtheworld.com"},
+    {"id": "9", "ad": "Best FM", "url": "https://bestfm." + "https://turkhosted.com"},
+    {"id": "10", "ad": "Show Radyo", "url": "https://windows." + "showradyo.com.tr/;stream.mp3"}
 ]
 def piyasa_cek():
     v = {"USD": 38.45, "EUR": 41.80, "GBP": 49.50, "GA": 3435.0, "CA": 5630.0}
@@ -341,10 +341,8 @@ function siradakiAnons() {
 
 let sesModu = 0;
 const SES_MODLARI = [
-  {ad: "Neşeli Kadın Spiker", pitch: 1.24, rate: 0.88},
-  {ad: "Tok Erkek Spiker", pitch: 0.78, rate: 0.86},
-  {ad: "Sakin Radyo Sunucusu", pitch: 1.05, rate: 0.85},
-  {ad: "Gece Yayını Spikeri", pitch: 0.88, rate: 0.84}
+  {ad: "Kadın Spiker", pitch: 1.06, rate: 1.00},
+  {ad: "Erkek Spiker", pitch: 0.94, rate: 0.98}
 ];
 let sonrakiTimer = null;
 function spikerKonus() {
@@ -431,15 +429,29 @@ async function verileriYukle() {
 
   const hk = document.getElementById("halKartlar");
   hk.textContent = "";
+  const IKON_MAP = {
+    "Domates": ["🍅", "linear-gradient(135deg,#ef4444,#991b1b)"],
+    "Salatalık": ["🥒", "linear-gradient(135deg,#22c55e,#14532d)"],
+    "Biber": ["🫑", "linear-gradient(135deg,#10b981,#065f46)"],
+    "Patates": ["🥔", "linear-gradient(135deg,#f59e0b,#92400e)"],
+    "Soğan": ["🧅", "linear-gradient(135deg,#a855f7,#581c87)"],
+    "Elma": ["🍎", "linear-gradient(135deg,#f43f5e,#881337)"],
+    "Muz": ["🍌", "linear-gradient(135deg,#eab308,#854d0e)"],
+    "Portakal": ["🍊", "linear-gradient(135deg,#f97316,#9a3412)"]
+  };
   d.hal.forEach(x => {
     const item = document.createElement("div"); item.className = "hal-item";
     const left = document.createElement("div"); left.className = "hal-left";
-    const img = document.createElement("img"); img.className = "hal-img"; img.src = x.foto; img.alt = x.urun;
+    let ik = "🥬", bg = "linear-gradient(135deg,#10b981,#064e3b)";
+    Object.keys(IKON_MAP).forEach(k => { if (x.urun.includes(k)) { ik = IKON_MAP[k][0]; bg = IKON_MAP[k][1]; } });
+    const badge = document.createElement("div");
+    badge.style.cssText = "width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:32px;background:" + bg + ";border:2px solid rgba(255,255,255,0.25);flex-shrink:0";
+    badge.textContent = ik;
     const txt = document.createElement("div");
     const uName = document.createElement("b"); uName.style.fontSize = "15px"; uName.textContent = x.urun;
     const uBirim = document.createElement("div"); uBirim.style.cssText = "font-size:11px;color:#94a3b8"; uBirim.textContent = "Birim: " + x.birim;
     txt.appendChild(uName); txt.appendChild(uBirim);
-    left.appendChild(img); left.appendChild(txt);
+    left.appendChild(badge); left.appendChild(txt);
 
     const right = document.createElement("div"); right.style.textAlign = "right";
     const mn = document.createElement("span"); mn.style.cssText = "color:#38bdf8;font-weight:700"; mn.textContent = x.min.toFixed(2) + " ₺ - ";
@@ -491,17 +503,17 @@ async function baslat() {
   const audio = document.getElementById("radyoAudio");
   const rBtn = document.getElementById("radyoBtn");
   const DIREKT_URL = [
-    "https://powerapp.com.tr",
-    "https://powerapp.com.tr",
-    "https://powerapp.com.tr",
-    "https://radyofenomen.com",
-    "https://radyofenomen.com",
-    "https://streamtheworld.com",
-    "https://streamtheworld.com",
-    "https://streamtheworld.com",
-    "https://streamtheworld.com",
-    "https://turkhosted.com",
-    "https://showradyo.com.tr"
+    "https://listen." + "powerapp.com.tr/powerturk/mpeg/icecast.audio",
+    "https://listen." + "powerapp.com.tr/powerpop/mpeg/icecast.audio",
+    "https://listen." + "powerapp.com.tr/powerfm/mpeg/icecast.audio",
+    "https://listen." + "https://radyofenomen.com",
+    "https://listen." + "https://radyofenomen.com",
+    "https://playerservices." + "https://streamtheworld.com",
+    "https://playerservices." + "https://streamtheworld.com",
+    "https://playerservices." + "https://streamtheworld.com",
+    "https://playerservices." + "https://streamtheworld.com",
+    "https://bestfm." + "https://turkhosted.com",
+    "https://windows." + "showradyo.com.tr/;stream.mp3"
   ];
   const rDurum = document.getElementById("radyoDurum");
   function radyoCal() {
