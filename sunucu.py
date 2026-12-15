@@ -341,10 +341,10 @@ function siradakiAnons() {
 
 let sesModu = 0;
 const SES_MODLARI = [
-  {ad: "Neşeli Kadın Spiker", pitch: 1.28, rate: 1.04},
-  {ad: "Tok Erkek Spiker", pitch: 0.78, rate: 0.98},
-  {ad: "Enerjik Radyocu", pitch: 1.12, rate: 1.12},
-  {ad: "Sakin Gece Sunucusu", pitch: 0.88, rate: 0.92}
+  {ad: "Neşeli Kadın Spiker", pitch: 1.24, rate: 0.88},
+  {ad: "Tok Erkek Spiker", pitch: 0.78, rate: 0.86},
+  {ad: "Sakin Radyo Sunucusu", pitch: 1.05, rate: 0.85},
+  {ad: "Gece Yayını Spikeri", pitch: 0.88, rate: 0.84}
 ];
 let sonrakiTimer = null;
 function spikerKonus() {
@@ -361,11 +361,11 @@ function spikerKonus() {
     const mod = SES_MODLARI[sesModu % SES_MODLARI.length]; u.pitch = mod.pitch; u.volume = 1.0;
     u.rate = mod.rate;
     const audio = document.getElementById("radyoAudio");
-    if (audio && !audio.paused) audio.volume = 0.25;
+    if (audio && !audio.paused) audio.volume = 0.06;
     const devam = () => {
       if (audio && !audio.paused) audio.volume = 1.0;
       const oto = document.getElementById("otoSpiker");
-      if (oto && oto.checked) sonrakiTimer = setTimeout(spikerKonus, 4000);
+      if (oto && oto.checked) sonrakiTimer = setTimeout(spikerKonus, 7000);
     };
     u.onend = devam;
     u.onerror = devam;
@@ -491,17 +491,17 @@ async function baslat() {
   const audio = document.getElementById("radyoAudio");
   const rBtn = document.getElementById("radyoBtn");
   const DIREKT_URL = [
-    "https://" + "listen." + "powerapp.com.tr/powerturk/mpeg/icecast.audio",
-    "https://" + "listen." + "powerapp.com.tr/powerpop/mpeg/icecast.audio",
-    "https://" + "listen." + "powerapp.com.tr/powerfm/mpeg/icecast.audio",
-    "https://" + "listen." + "https://radyofenomen.com",
-    "https://" + "listen." + "https://radyofenomen.com",
-    "https://" + "playerservices." + "https://streamtheworld.com",
-    "https://" + "playerservices." + "https://streamtheworld.com",
-    "https://" + "playerservices." + "https://streamtheworld.com",
-    "https://" + "playerservices." + "https://streamtheworld.com",
-    "https://" + "bestfm." + "https://turkhosted.com",
-    "https://" + "windows." + "showradyo.com.tr/;stream.mp3"
+    "https://powerapp.com.tr",
+    "https://powerapp.com.tr",
+    "https://powerapp.com.tr",
+    "https://radyofenomen.com",
+    "https://radyofenomen.com",
+    "https://streamtheworld.com",
+    "https://streamtheworld.com",
+    "https://streamtheworld.com",
+    "https://streamtheworld.com",
+    "https://turkhosted.com",
+    "https://showradyo.com.tr"
   ];
   const rDurum = document.getElementById("radyoDurum");
   function radyoCal() {
