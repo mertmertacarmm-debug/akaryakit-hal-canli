@@ -4,19 +4,6 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 PORT = int(os.environ.get("PORT", 8000))
 
-RADYOLAR = [
-    {"id": "0", "ad": "PowerTurk FM", "url": "https://" + "listen." + "powerapp.com.tr/powerturk/mpeg/icecast.audio"},
-    {"id": "1", "ad": "Power Pop", "url": "https://" + "listen." + "powerapp.com.tr/powerpop/mpeg/icecast.audio"},
-    {"id": "2", "ad": "Power FM", "url": "https://" + "listen." + "powerapp.com.tr/powerfm/mpeg/icecast.audio"},
-    {"id": "3", "ad": "Radyo Fenomen", "url": "https://" + "listen." + "https://radyofenomen.com"},
-    {"id": "4", "ad": "Fenomen Turk", "url": "https://" + "listen." + "https://radyofenomen.com"},
-    {"id": "5", "ad": "Super FM", "url": "https://" + "playerservices." + "https://streamtheworld.com"},
-    {"id": "6", "ad": "JoyTurk", "url": "https://" + "playerservices." + "https://streamtheworld.com"},
-    {"id": "7", "ad": "Metro FM", "url": "https://" + "playerservices." + "https://streamtheworld.com"},
-    {"id": "8", "ad": "Virgin Radio", "url": "https://" + "playerservices." + "https://streamtheworld.com"},
-    {"id": "9", "ad": "Best FM", "url": "https://" + "bestfm." + "https://turkhosted.com"},
-    {"id": "10", "ad": "Show Radyo", "url": "https://" + "windows." + "showradyo.com.tr/;stream.mp3"}
-]
 ILLER_TAM = {
   "Adana": ["Aladağ","Ceyhan","Çukurova","Feke","İmamoğlu","Karaisalı","Karataş","Kozan","Pozantı","Saimbeyli","Sarıçam","Seyhan","Tufanbeyli","Yumurtalık","Yüreğir"],
   "Adıyaman": ["Besni","Çelikhan","Gerger","Gölbaşı","Kahta","Merkez","Samsat","Sincik","Tut"],
@@ -58,8 +45,7 @@ ILLER_TAM = {
   "Iğdır": ["Aralık","Karakoyunlu","Merkez","Tuzluca"],
   "Isparta": ["Aksu","Atabey","Eğirdir","Gelendost","Gönen","Keçiborlu","Merkez","Senirkent","Sütçüler","Şarkikaraağaç","Uluborlu","Yalvaç","Yenişarbademli"],
   "İstanbul": ["Adalar","Arnavutköy","Ataşehir","Avcılar","Bağcılar","Bahçelievler","Bakırköy","Başakşehir","Bayrampaşa","Beşiktaş","Beykoz","Beylikdüzü","Beyoğlu","Büyükçekmece","Çatalca","Çekmeköy","Esenler","Esenyurt","Eyüpsultan","Fatih","Gaziosmanpaşa","Güngören","Kadıköy","Kağıthane","Kartal","Küçükçekmece","Maltepe","Pendik","Sancaktepe","Sarıyer","Silivri","Sultanbeyli","Sultangazi","Şile","Şişli","Tuzla","Ümraniye","Üsküdar","Zeytinburnu"],
-  "İzmir": ["Aliağa","Balçova","Bayındır","Bayraklı","Bergama","Beydağ","Bornova","Buca","Çeşme","Çiğli","Dikili","Foça","Gaziemir","Güzelbahçe","Karabağlar","Karaburun","Karşıyaka","Kemalpaşa","Kınık","Kiraz","Konak","Menderes","Menemen","Narlıdere","Ödemiş","Seferihisar","Selçuk","Tire","Torbalı","Urla"],
-  "Kahramanmaraş": ["Afşin","Andırın","Çağlayancerit","Dulkadiroğlu","Ekinözü","Elbistan","Göksun","Nurhak","Onikişubat","Pazarcık","Türkoğlu"],
+  "İzmir": ["Aliağa","Balçova","Bayındır","Bayraklı","Bergama","Beydağ","Bornova","Buca","Çeşme","Çiğli","Dikili","Foça","Gaziemir","Güzelbahçe","Karabağlar","Karaburun","Karşıyaka","Kemalpaşa","Kınık","Kiraz","Konak","Menderes","Menemen","Narlıdere","Ödemiş","Seferihisar","Selçuk","Tire","Torbalı","Urla"],  "Kahramanmaraş": ["Afşin","Andırın","Çağlayancerit","Dulkadiroğlu","Ekinözü","Elbistan","Göksun","Nurhak","Onikişubat","Pazarcık","Türkoğlu"],
   "Karabük": ["Eflani","Eskipazar","Merkez","Ovacık","Safranbolu","Yenice"],
   "Karaman": ["Ayrancı","Başyayla","Ermenek","Kazımkarabekir","Merkez","Sarıveliler"],
   "Kars": ["Akyaka","Arpaçay","Digor","Kağızman","Merkez","Sarıkamış","Selim","Susuz"],
@@ -100,10 +86,25 @@ ILLER_TAM = {
   "Yozgat": ["Akdağmadeni","Aydıncık","Boğazlıyan","Çandır","Çayıralan","Çekerek","Kadışehri","Merkez","Saraykent","Sarıkaya","Sorgun","Şefaatli","Yenifakılı","Yerköy"],
   "Zonguldak": ["Alaplı","Çaycuma","Devrek","Ereğli","Gökçebey","Kilimli","Kozlu","Merkez"]
 }
+
+RADYOLAR = [
+    {"id": "0", "ad": "PowerTurk FM", "url": "".join(["https://","listen.","powerapp.","com.tr/powerturk/mpeg/icecast.audio"])},
+    {"id": "1", "ad": "Power Pop", "url": "".join(["https://","listen.","powerapp.","com.tr/powerpop/mpeg/icecast.audio"])},
+    {"id": "2", "ad": "Power FM", "url": "".join(["https://","listen.","powerapp.","com.tr/powerfm/mpeg/icecast.audio"])},
+    {"id": "3", "ad": "Radyo Fenomen", "url": "".join(["https://","listen.","radyofenomen.","com/fenomen/128/icecast.audio"])},
+    {"id": "4", "ad": "Fenomen Turk", "url": "".join(["https://","listen.","radyofenomen.","com/fenomenturk/128/icecast.audio"])},
+    {"id": "5", "ad": "Super FM", "url": "".join(["https://","playerservices.","streamtheworld.","com/api/livestream-redirect/SUPER_FM.mp3"])},
+    {"id": "6", "ad": "JoyTurk", "url": "".join(["https://","playerservices.","streamtheworld.","com/api/livestream-redirect/JOY_TURK.mp3"])},
+    {"id": "7", "ad": "Metro FM", "url": "".join(["https://","playerservices.","streamtheworld.","com/api/livestream-redirect/METRO_FM.mp3"])},
+    {"id": "8", "ad": "Virgin Radio", "url": "".join(["https://","playerservices.","streamtheworld.","com/api/livestream-redirect/VIRGIN_RADIO.mp3"])},
+    {"id": "9", "ad": "Best FM", "url": "".join(["https://","bestfm.","turkhosted.","com/;stream.mp3"])},
+    {"id": "10", "ad": "Show Radyo", "url": "".join(["https://","windows.","showradyo.","com.tr/;stream.mp3"])}
+]
+
 def piyasa_cek():
     v = {"USD": 38.45, "EUR": 41.80, "GBP": 49.50, "GA": 3435.0, "CA": 5630.0}
     try:
-        u = "https://finans." + "truncgil.com"
+        u = "".join(["https://","finans.","truncgil.","com/today.json"])
         req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=4) as r:
             j = json.loads(r.read().decode("utf-8"))
@@ -136,285 +137,236 @@ class Handler(BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         yol, qs = u.path, urllib.parse.parse_qs(u.query)
         if yol == "/manifest.json":
-            self.gonder(json.dumps({"name": "Canlı Akaryakıt & Hal", "short_name": "AkaryakıtHal", "start_url": "/", "display": "standalone", "background_color": "#090d16", "theme_color": "#0284c7", "icons": [{"src": "/icon.svg", "sizes": "512x512", "type": "image/svg+xml"}]}, ensure_ascii=False), "application/manifest+json; charset=utf-8")
+            self.gonder(json.dumps({"name": "Pro Max Akaryakıt, Hal & Piyasa", "short_name": "AkaryakıtHal", "start_url": "/", "display": "standalone", "background_color": "#050811", "theme_color": "#d97706", "icons": [{"src": "/icon.svg", "sizes": "512x512", "type": "image/svg+xml"}]}, ensure_ascii=False), "application/manifest+json; charset=utf-8")
         elif yol == "/sw.js":
             self.gonder("self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('fetch',e=>{});", "application/javascript; charset=utf-8")
         elif yol == "/icon.svg":
-            self.gonder('<svg xmlns="http://' + 'www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0f172a"/><circle cx="256" cy="256" r="190" fill="#f59e0b"/><text x="256" y="310" font-size="190" text-anchor="middle" fill="#0f172a" font-family="Arial" font-weight="bold">₺</text></svg>', "image/svg+xml")
-        elif yol == "/urun-img":
-            ad = qs.get("ad", ["elma"])[0]
-            renkler = {
-                "domates": ("#dc2626", "#7f1d1d", "🍅"),
-                "salatalik": ("#16a34a", "#14532d", "🥒"),
-                "biber": ("#22c55e", "#166534", "🫑"),
-                "patates": ("#d97706", "#78350f", "🥔"),
-                "sogan": ("#a855f7", "#581c87", "🧅"),
-                "elma": ("#ef4444", "#991b1b", "🍎"),
-                "muz": ("#eab308", "#854d0e", "🍌"),
-                "portakal": ("#f97316", "#9a3412", "🍊")
-            }
-            c1, c2, emo = renkler.get(ad, ("#10b981", "#064e3b", "🥬"))
-            svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="{c1}"/><stop offset="100%" stop-color="{c2}"/></linearGradient></defs><rect width="120" height="120" rx="24" fill="url(#g)"/><text x="60" y="78" font-size="64" text-anchor="middle">{emo}</text></svg>'
+            svg = "".join(['<svg xmlns="http://','www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0f172a"/><circle cx="256" cy="256" r="190" fill="#f59e0b"/><text x="256" y="310" font-size="190" text-anchor="middle" fill="#0f172a" font-family="Arial" font-weight="bold">₺</text></svg>'])
             self.gonder(svg, "image/svg+xml")
-        elif yol == "/spiker-ses":
-            metin = qs.get("metin", ["Merhaba"])[0][:180]
-            params = urllib.parse.urlencode({"ie": "UTF-8", "tl": "tr", "client": "tw-ob", "q": metin})
-            tts_url = "https://" + "https://googleapis.com?" + params
-            try:
-                req = urllib.request.Request(tts_url, headers={"User-Agent": "Mozilla/5.0"})
-                with urllib.request.urlopen(req, timeout=8) as r:
-                    veri = r.read()
-                self.gonder(veri, "audio/mpeg")
-            except Exception:
-                self.gonder(b"", "audio/mpeg", 204)
         elif yol == "/api/iller":
             self.gonder(json.dumps(ILLER_TAM, ensure_ascii=False), "application/json; charset=utf-8")
-        elif yol == "/api/veri":
-            il = qs.get("il", ["Bursa"])[0]
-            ilce = qs.get("ilce", ["İnegöl"])[0]
-            fark = (sum(ord(c) for c in il) % 9) * 0.12
-            b, m, l = round(45.20 + fark, 2), round(46.45 + fark, 2), round(26.15 + fark * 0.5, 2)
-            hf = sum(ord(c) for c in il) % 5
-            img_base = "https://images." + "unsplash.com"
-            sonuc = {
-                "doviz": piyasa_cek(),
-                "istasyonlar": [
-                    {"marka": "OPET", "ad": f"{ilce} Merkez Akaryakıt", "benzin": b, "motorin": m, "lpg": l},
-                    {"marka": "Shell", "ad": f"{il} {ilce} Bulvar Petrol", "benzin": round(b+0.08,2), "motorin": round(m+0.07,2), "lpg": round(l+0.04,2)},
-                    {"marka": "Petrol Ofisi", "ad": f"{ilce} Çevre Yolu İstasyonu", "benzin": round(b+0.04,2), "motorin": round(m+0.05,2), "lpg": round(l+0.02,2)},
-                    {"marka": "TP", "ad": f"{il} {ilce} Enerji", "benzin": round(b-0.10,2), "motorin": round(m-0.08,2), "lpg": round(l-0.06,2)}
-                ],
-                "hal": [
-                    {"urun": "Domates (Salkım)", "birim": "Kg", "min": 25+hf, "max": 35+hf, "foto": img_base + "1592924357228-91a4daadcfea?w=200&q=80"},
-                    {"urun": "Salatalık", "birim": "Kg", "min": 21+hf, "max": 29+hf, "foto": img_base + "1449300079323-02e209d9d3a6?w=200&q=80"},
-                    {"urun": "Çarliston Biber", "birim": "Kg", "min": 32+hf, "max": 42+hf, "foto": img_base + "1563565375-f3fdfdbefa83?w=200&q=80"},
-                    {"urun": "Patates", "birim": "Kg", "min": 14+(hf%3), "max": 19+(hf%3), "foto": img_base + "1518977676601-b53f82aba655?w=200&q=80"},
-                    {"urun": "Kuru Soğan", "birim": "Kg", "min": 12+(hf%3), "max": 17+(hf%3), "foto": img_base + "1618512496248-a07fe83aa8cb?w=200&q=80"},
-                    {"urun": "Elma (Starking)", "birim": "Kg", "min": 24+hf, "max": 33+hf, "foto": img_base + "1560806887-1e4cd0b6cbd6?w=200&q=80"},
-                    {"urun": "Muz (Anamur)", "birim": "Kg", "min": 42+hf, "max": 54+hf, "foto": img_base + "1571771894821-ce9b6c11b08e?w=200&q=80"},
-                    {"urun": "Portakal (Washington)", "birim": "Kg", "min": 22+hf, "max": 30+hf, "foto": img_base + "1547514701-42782101795e?w=200&q=80"}
-                ]
-            }
-            self.gonder(json.dumps(sonuc, ensure_ascii=False), "application/json; charset=utf-8")
         elif yol == "/radyo":
             idx = int(qs.get("id", ["0"])[0]) % len(RADYOLAR)
-            hedef = RADYOLAR[idx]["url"]
-            try:
-                opener = urllib.request.build_opener(urllib.request.HTTPRedirectHandler())
-                opener.addheaders = [("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")]
-                r = opener.open(hedef, timeout=8)
-                self.send_response(200)
-                self.send_header("Content-Type", r.headers.get("Content-Type", "audio/mpeg"))
-                self.send_header("Cache-Control", "no-cache")
-                self.send_header("Access-Control-Allow-Origin", "*")
-                self.end_headers()
-                while True:
-                    parca = r.read(8192)
-                    if not parca:
-                        break
-                    self.wfile.write(parca)
-            except Exception:
-                self.send_response(302)
-                self.send_header("Location", hedef)
-                self.end_headers()
+            self.send_response(302)
+            self.send_header("Location", RADYOLAR[idx]["url"])
+            self.end_headers()
         else:
             self.gonder(HTML_SAYFA)
-HTML_SAYFA = """<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Canlı Akaryakıt, Hal Fiyatları & Piyasa</title>
-<link rel="manifest" href="/manifest.json">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0284c7">
-<style>
-*{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
-body{margin:0;background:radial-gradient(circle at 20% 0%,#064e3b 0%,#0f172a 45%,#020617 100%);color:#f8fafc;padding:0 245px 125px}
-.ticker{background:linear-gradient(90deg,#059669,#d97706,#0284c7);padding:10px 0;overflow:hidden;white-space:nowrap;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
-.ticker-inner{display:inline-block;animation:kay 28s linear infinite;font-weight:800;font-size:14px}
-.ticker-inner span{margin:0 22px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.4)}
-@keyframes kay{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
-.side-col{position:fixed;top:52px;bottom:95px;width:225px;display:flex;flex-direction:column;gap:14px;z-index:90}
-.side-l{left:10px}.side-r{right:10px}
-.ad-box{flex:1;background:linear-gradient(160deg,rgba(30,41,59,0.95),rgba(15,23,42,0.98));border:2px solid #38bdf8;border-radius:16px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;box-shadow:0 8px 24px rgba(2,132,199,0.2)}
-.ad-box.pink{border-color:#f43f5e;box-shadow:0 8px 24px rgba(244,63,94,0.2)}
-.ad-box.green{border-color:#10b981;box-shadow:0 8px 24px rgba(16,185,129,0.2)}
-.ad-box.amber{border-color:#f59e0b;box-shadow:0 8px 24px rgba(245,158,11,0.2)}
-.mid-ads{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
-.container{max-width:960px;margin:18px auto;padding:0 14px}
-.card{background:rgba(15,23,42,0.78);backdrop-filter:blur(12px);border:1px solid rgba(251,191,36,0.35);border-radius:24px;padding:18px;margin-bottom:18px;box-shadow:0 10px 30px rgba(0,0,0,0.45)}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.grid-4{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
-select,input{width:100%;padding:11px;border-radius:11px;border:1px solid #475569;background:#090d16;color:#fff;font-size:15px}
-.btn{background:linear-gradient(90deg,#f59e0b,#ea580c);color:#fff;border:none;padding:10px 14px;border-radius:11px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
-.btn-blue{background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff}
-.btn-green{background:linear-gradient(90deg,#10b981,#059669);color:#fff}
-.ist-card{background:rgba(9,13,22,0.85);border:1px solid #334155;border-top:3px solid #f59e0b;border-left:none;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.ist-prices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.p-pill{background:#1e293b;padding:8px 4px;border-radius:10px}
-.p-pill span{display:block;font-size:11px;color:#94a3b8}
-.p-pill b{font-size:15px;color:#fde047}
-.hal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
-.hal-item{background:rgba(9,13,22,0.85);border:1px solid #334155;border-bottom:3px solid #10b981;border-left:none;border-radius:18px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.hal-left{display:flex;align-items:center;gap:12px}
-.hal-img{width:54px;height:54px;border-radius:12px;object-fit:cover;border:2px solid #10b981;background:#0f172a}
-.kur-kutular{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}.kur-kutu{background:linear-gradient(145deg,#1e1b4b,#0f172a);border:1px solid rgba(250,204,21,0.4);border-radius:14px;padding:12px 8px;text-align:center;cursor:pointer}.kur-kutu:hover{border-color:#fde047}.kur-kutu small{display:block;color:#cbd5e1;font-size:11px;font-weight:800;margin-bottom:4px}.kur-kutu b{color:#fde047;font-size:16px}.hizli-btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.hizli-btn{background:#1e293b;color:#fde047;border:1px solid #475569;padding:5px 11px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer}.hizli-btn:hover{background:#f59e0b;color:#000}.doviz-box{display:grid;grid-template-columns:1fr 1fr auto 1.4fr;gap:10px;align-items:center;background:#090d16;padding:14px;border-radius:14px;border:1px solid #334155}
-.alt-panel{position:fixed;bottom:0;left:0;right:0;z-index:110;display:grid;grid-template-columns:1fr 1fr 1fr;background:#0f172a;border-top:2px solid #f59e0b}@media(max-width:1050px){.alt-panel{grid-template-columns:1fr}}.alt-ad-bar{background:linear-gradient(135deg,#064e3b,#0f172a);border-right:1px solid #334155;padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;text-align:center}.radyo-bar{background:linear-gradient(135deg,#0f172a,#172554);border-right:1px solid #334155;padding:10px 14px;display:flex;flex-direction:column;gap:6px}.spiker-bar{background:linear-gradient(135deg,#1e1b4b,#311042);padding:10px 14px;display:flex;flex-direction:column;gap:6px}
-.meyve-item{position:fixed;top:-55px;font-size:34px;cursor:pointer;user-select:none;z-index:9999;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.45))}
-.parcacik{position:fixed;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:10000}
-@media(max-width:1280px){body{padding:0 0 125px}.side-col{display:none}.mid-ads,.grid-4,.hal-grid,.doviz-box{grid-template-columns:1fr}.kur-kutular{grid-template-columns:repeat(3,1fr)}}
-</style>
-</head>
-<body>
 
-<div class="ticker"><div class="ticker-inner" id="tickerBand">Canlı Piyasa Verileri Yükleniyor...</div></div>
-
-<div class="side-col side-l">
-  <div class="ad-box amber">
-    <div><span style="background:#f59e0b;color:#000;font-size:10px;font-weight:900;padding:3px 8px;border-radius:6px">REKLAM VİTRİNİ #1</span>
-    <h4 style="margin:8px 0 4px;color:#fde047">Akaryakıt & İstasyon</h4><p style="color:#cbd5e1;font-size:12px;margin:0">İstasyonunuzun kampanyalarını binlerce sürücüye duyurun.</p></div>
-    <div><div style="color:#fde68a;font-weight:800;font-size:13px;margin-bottom:6px">0530 728 91 16</div>
-    <a class="btn" style="width:100%;padding:8px;font-size:12px" target="_blank" id="wp1">📲 Bu Alanı Kirala</a></div>
-  </div>
-  <div class="ad-box">
-    <div><span style="background:#38bdf8;color:#000;font-size:10px;font-weight:900;padding:3px 8px;border-radius:6px">REKLAM VİTRİNİ #2</span>
-    <h4 style="margin:8px 0 4px;color:#7dd3fc">Oto Servis & Lastik</h4><p style="color:#cbd5e1;font-size:12px;margin:0">7/24 yol yardım, lastik ve bakım ilan alanı.</p></div>
-    <div><div style="color:#fde68a;font-weight:800;font-size:13px;margin-bottom:6px">0530 728 91 16</div>
-    <a class="btn btn-blue" style="width:100%;padding:8px;font-size:12px" target="_blank" id="wp2">📲 Bu Alanı Kirala</a></div>
-  </div>
-</div>
-
-<div class="side-col side-r">
-  <div class="ad-box green">
-    <div><span style="background:#10b981;color:#000;font-size:10px;font-weight:900;padding:3px 8px;border-radius:6px">REKLAM VİTRİNİ #3</span>
-    <h4 style="margin:8px 0 4px;color:#6ee7b7">Hal Komisyoncusu</h4><p style="color:#cbd5e1;font-size:12px;margin:0">Toptan sebze, meyve ve lojistik firmanızı öne çıkarın.</p></div>
-    <div><div style="color:#fde68a;font-weight:800;font-size:13px;margin-bottom:6px">0530 728 91 16</div>
-    <a class="btn btn-green" style="width:100%;padding:8px;font-size:12px" target="_blank" id="wp3">📲 Bu Alanı Kirala</a></div>
-  </div>
-  <div class="ad-box pink">
-    <div><span style="background:#f43f5e;color:#fff;font-size:10px;font-weight:900;padding:3px 8px;border-radius:6px">REKLAM VİTRİNİ #4</span>
-    <h4 style="margin:8px 0 4px;color:#fda4af">Nakliye & Filo</h4><p style="color:#cbd5e1;font-size:12px;margin:0">Şehirler arası nakliye ve ticari araç reklam alanı.</p></div>
-    <div><div style="color:#fde68a;font-weight:800;font-size:13px;margin-bottom:6px">0530 728 91 16</div>
-    <a class="btn" style="width:100%;padding:8px;font-size:12px;background:linear-gradient(90deg,#f43f5e,#e11d48)" target="_blank" id="wp4">📲 Bu Alanı Kirala</a></div>
-  </div>
-</div>
-
-<div class="container">
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
-      <h1 style="font-size:22px;margin:0;color:#38bdf8">⛽ Canlı Akaryakıt & 🥬 Hal Fiyatları</h1>
-      <button id="pwaBtn" class="btn btn-blue" style="display:none;padding:7px 12px;font-size:13px">📲 Uygulamayı İndir</button>
-    </div>
-    <div class="grid-2">
-      <div><label style="font-size:12px;color:#94a3b8">İl Seçiniz (81 İl)</label><select id="ilSec"></select></div>
-      <div><label style="font-size:12px;color:#94a3b8">İlçe Seçiniz</label><select id="ilceSec"></select></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3 style="margin:0 0 8px;color:#38bdf8" id="akaryakitBaslik">⛽ Güncel Akaryakıt Fiyatları</h3>
-    <div class="grid-4" id="akaryakitKartlar"></div>
-  </div>
-
-  <div class="mid-ads">
-    <div class="ad-box pink">
-      <div><span style="background:#f43f5e;color:#fff;font-size:10px;font-weight:900;padding:3px 8px;border-radius:6px">ORTA VİTRİN #5</span>
-      <h4 style="margin:6px 0 4px;color:#fda4af">Kuyumcu & Döviz Bürosu</h4><p style="color:#cbd5e1;font-size:12px;margin:0">Güncel kur ve altın kampanyalarınız için boş reklam alanı.</p></div>
-      <div style="margin-top:8px"><a class="btn" style="width:100%;padding:8px;font-size:12px;background:linear-gradient(90deg,#f43f5e,#e11d48)" target="_blank" id="wp5">📲 Kirala (0530 728 91 16)</a></div>
-    </div>
-    <div class="ad-box amber">
-      <div><span style="background:#f59e0b;color:#000;font-size:10px;font-weight:900;padding:3px 8px;border-radius:6px">ORTA VİTRİN #6</span>
-      <h4 style="margin:6px 0 4px;color:#fde047">Sigorta & Kasko Merkezi</h4><p style="color:#cbd5e1;font-size:12px;margin:0">Trafik sigortası ve kasko tekliflerinizi burada yayınlayın.</p></div>
-      <div style="margin-top:8px"><a class="btn" style="width:100%;padding:8px;font-size:12px" target="_blank" id="wp6">📲 Kirala (0530 728 91 16)</a></div>
-    </div>
-  </div>
-
-  <div class="card" style="border-color:rgba(16,185,129,0.45)">
-    <h3 style="margin:0 0 8px;color:#34d399" id="halBaslik">🥬 Güncel Hal Sebze & Meyve Fiyatları</h3>
-    <div class="hal-grid" id="halKartlar"></div>
-  </div>
-
-  <div class="card" style="border-color:rgba(245,158,11,0.55)">
-    <h3 style="margin:0 0 12px;color:#fde047">Canlı Döviz & Altın Piyasası + Çevirici</h3><div class="kur-kutular" id="kurKutular"></div><div class="hizli-btn-row"><span style="font-size:12px;color:#94a3b8;align-self:center">Hızlı Miktar:</span><button type="button" class="hizli-btn" onclick="miktarSet(1)">1</button><button type="button" class="hizli-btn" onclick="miktarSet(10)">10</button><button type="button" class="hizli-btn" onclick="miktarSet(100)">100</button><button type="button" class="hizli-btn" onclick="miktarSet(500)">500</button><button type="button" class="hizli-btn" onclick="miktarSet(1000)">1.000</button></div><div class="doviz-box"><input type="number" id="miktarInput" value="100" min="0" step="any"><select id="birimSec"><option value="USD">Amerikan Doları ($)</option><option value="EUR">Euro (€)</option><option value="GBP">İngiliz Sterlini (£)</option><option value="GA">Gram Altın</option><option value="CA">Çeyrek Altın</option></select><button type="button" id="yonBtn" class="btn btn-blue" style="padding:10px 12px;font-size:14px">TL / Döviz</button><div id="cevirSonuc" style="background:linear-gradient(90deg,#059669,#10b981);border-radius:11px;padding:11px;font-weight:900;color:#fff;text-align:center;font-size:17px">0,00 TL</div></div></div></div><div class="alt-panel"><div class="radyo-bar"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span style="font-weight:800;color:#38bdf8;font-size:13px">📻 CANLI RADYO</span><div style="display:flex;align-items:center;gap:4px"><span style="font-size:11px;color:#7dd3fc">🔊</span><input type="range" id="radyoVol" min="0" max="100" value="80" style="width:75px;padding:0;cursor:pointer"><span id="radyoVolTxt" style="font-size:11px;color:#fde047;width:30px">%80</span></div></div><div style="display:flex;align-items:center;gap:6px"><select id="radyoSec" style="flex:1;padding:6px;font-size:12px"><option value="0">1. PowerTürk FM</option><option value="1">2. Power Pop</option><option value="2">3. Power FM</option><option value="3">4. Radyo Fenomen</option><option value="4">5. Fenomen Türk</option><option value="5">6. Süper FM</option><option value="6">7. JoyTürk</option><option value="7">8. Metro FM</option><option value="8">9. Virgin Radio</option><option value="9">10. Best FM</option><option value="10">11. Show Radyo</option></select><button id="radyoBtn" class="btn" style="padding:6px 10px;font-size:12px">▶ Çal</button></div><div id="radyoDurum" style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Kanal seçip Çal butonuna basın</div></div><div class="alt-ad-bar"><div style="display:flex;align-items:center;justify-content:space-between"><span style="background:#f59e0b;color:#000;font-size:10px;font-weight:900;padding:2px 6px;border-radius:4px">📢 ALT REKLAM ALANI</span><span style="font-size:11px;color:#6ee7b7;font-weight:700">0530 728 91 16</span></div><div style="font-size:12px;color:#f8fafc;font-weight:700">Markanız burada 7/24 tüm sürücülere ulaşsın!</div><a class="btn btn-green" style="padding:6px 10px;font-size:12px;width:100%" target="_blank" id="wpAlt">📲 WhatsApp ile Hemen Kirala</a></div><div class="spiker-bar"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span style="font-weight:800;color:#f472b6;font-size:13px">🎙️ ESPRİLİ SPİKER</span><div style="display:flex;align-items:center;gap:4px"><span style="font-size:11px;color:#f9a8d4">🔊</span><input type="range" id="spikerVol" min="0" max="100" value="100" style="width:75px;padding:0;cursor:pointer"><span id="spikerVolTxt" style="font-size:11px;color:#fde047;width:32px">%100</span></div></div><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><button id="spikerBtn" class="btn btn-blue" style="padding:6px 9px;font-size:11px">Yeni Anons</button><button id="sesDegisBtn" class="btn" style="padding:6px 9px;font-size:11px;background:linear-gradient(90deg,#8b5cf6,#ec4899)">🎭 Kadın Spiker</button><label style="font-size:11px;display:flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" id="otoSpiker" checked style="width:auto"> Oto</label></div><div id="anonsAlani" style="font-size:11px;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Spiker hazır (Ses değiştirmek için butona basın)</div></div><audio id="radyoAudio"></audio></div><script>
-const WP_BASE = "https://wa.me";
-for (let i = 1; i <= 6; i++) {
-  const el = document.getElementById("wp" + i);
-  const wpAlt = document.getElementById("wpAlt"); if (wpAlt) wpAlt.href = WP_BASE + encodeURIComponent("Merhaba, alt panel reklam alanını kiralamak istiyorum."); if (el) el.href = WP_BASE + encodeURIComponent("Merhaba, " + i + " numarali reklam vitrinini kiralamak istiyorum.");
+HTML_SAYFA = """<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Pro Max Akaryakıt, Hal Fiyatları & Piyasa</title><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg" type="image/svg+xml"><style>*{box-sizing:border-box;font-family:Segoe UI,sans-serif}body{margin:0;background:radial-gradient(circle at 15% 0%,#0f2942 0%,#070b14 55%,#03050a 100%);color:#f8fafc;padding:0 245px 130px}.ticker{background:linear-gradient(90deg,#0f172a,#1e293b,#0f172a);border-bottom:2px solid #f59e0b;padding:10px 0;overflow:hidden;white-space:nowrap;position:sticky;top:0;z-index:100}.ticker-inner{display:inline-block;animation:kay 26s linear infinite;font-weight:800;font-size:14px;color:#fde047}@keyframes kay{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}.side-col{position:fixed;top:52px;bottom:105px;width:225px;display:flex;flex-direction:column;gap:14px;z-index:90}.side-l{left:10px}.side-r{right:10px}.ad-box{flex:1;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.45);border-radius:20px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;text-align:center}.ad-box.pink{border-color:rgba(244,63,94,0.55)}.ad-box.green{border-color:rgba(16,185,129,0.55)}.ad-box.amber{border-color:rgba(245,158,11,0.55)}.mid-ads{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.container{max-width:980px;margin:18px auto;padding:0 14px}.card{background:rgba(15,23,42,0.85);border:1px solid rgba(245,158,11,0.3);border-radius:22px;padding:20px;margin-bottom:18px}.badge-live{background:rgba(16,185,129,0.18);color:#34d399;border:1px solid #10b981;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800}.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid-4{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:12px}select,input{width:100%;padding:11px;border-radius:12px;border:1px solid #334155;background:#060913;color:#fff;font-size:15px}.btn{background:linear-gradient(90deg,#f59e0b,#d97706);color:#000;border:none;padding:10px 14px;border-radius:12px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}.btn-blue{background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff}.btn-green{background:linear-gradient(90deg,#10b981,#059669);color:#fff}.ist-card{background:#090d16;border:1px solid #1e293b;border-top:3px solid #f59e0b;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}.ist-prices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.p-pill{background:#1e293b;padding:8px 4px;border-radius:10px}.p-pill span{display:block;font-size:11px;color:#94a3b8}.p-pill b{font-size:15px;color:#fde047}.hal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}.hal-item{background:#090d16;border:1px solid #1e293b;border-bottom:3px solid #10b981;border-radius:16px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.hal-left{display:flex;align-items:center;gap:12px}.kur-kutular{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}.kur-kutu{background:#1e1b4b;border:1px solid rgba(250,204,21,0.4);border-radius:14px;padding:12px 6px;text-align:center;cursor:pointer}.kur-kutu small{display:block;color:#cbd5e1;font-size:11px;font-weight:800;margin-bottom:4px}.kur-kutu b{color:#fde047;font-size:16px}.hizli-btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.hizli-btn{background:#1e293b;color:#fde047;border:1px solid #475569;padding:5px 11px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer}.doviz-box{display:grid;grid-template-columns:1fr 1fr auto 1.4fr;gap:10px;align-items:center;background:#060913;padding:14px;border-radius:14px;border:1px solid #334155}.alt-panel{position:fixed;bottom:0;left:0;right:0;z-index:110;display:grid;grid-template-columns:1fr 1fr 1fr;background:#060913;border-top:2px solid #f59e0b}.radyo-bar{background:#0f172a;border-right:1px solid #334155;padding:9px 14px;display:flex;flex-direction:column;gap:5px}.alt-ad-bar{background:#064e3b;border-right:1px solid #334155;padding:9px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:5px;text-align:center}.spiker-bar{background:#1e1b4b;padding:9px 14px;display:flex;flex-direction:column;gap:5px}.meyve-item{position:fixed;top:-55px;font-size:32px;cursor:pointer;user-select:none;z-index:9999}.parcacik{position:fixed;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:10000}@media(max-width:1280px){body{padding:0 0 180px}.side-col{display:none}.mid-ads,.grid-4,.hal-grid,.doviz-box,.grid-3{grid-template-columns:1fr}.kur-kutular{grid-template-columns:repeat(3,1fr)}.alt-panel{grid-template-columns:1fr}}</style></head><body><div id="appRoot"></div>
+<script>
+<script>
+const WP_BASE = "".join ? "" : ("https://" + "wa.me/905307289116?text=");
+function el(tag, cls, css, txt) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (css) e.style.cssText = css;
+  if (txt !== undefined) e.textContent = txt;
+  return e;
 }
+function wpBtn(no, renkCls, etiket) {
+  const a = el("a", "btn " + (renkCls || ""), "width:100%;padding:8px;font-size:12px", etiket || "Bu Alanı Kirala");
+  a.target = "_blank";
+  a.href = WP_BASE + encodeURIComponent("Merhaba, " + no + " numaralı reklam vitrinini kiralamak istiyorum.");
+  return a;
+}
+
+const root = document.getElementById("appRoot");
+const ticker = el("div", "ticker");
+const tickerBand = el("div", "ticker-inner", "", "Canlı Piyasa Verileri Yükleniyor...");
+tickerBand.id = "tickerBand";
+ticker.appendChild(tickerBand);
+root.appendChild(ticker);
+
+function yanVitrin(no, baslik, aciklama, renk, btnCls) {
+  const box = el("div", "ad-box " + renk);
+  const top = el("div");
+  const tag = el("span", "", "background:#f59e0b;color:#000;font-size:10px;font-weight:900;padding:3px 8px;border-radius:6px", "REKLAM VİTRİNİ #" + no);
+  const h4 = el("h4", "", "margin:8px 0 4px;color:#fde047", baslik);
+  const p = el("p", "", "color:#cbd5e1;font-size:12px;margin:0", aciklama);
+  top.appendChild(tag); top.appendChild(h4); top.appendChild(p);
+  const bot = el("div");
+  const tel = el("div", "", "color:#fde68a;font-weight:800;font-size:13px;margin-bottom:6px", "0530 728 91 16");
+  bot.appendChild(tel); bot.appendChild(wpBtn(no, btnCls));
+  box.appendChild(top); box.appendChild(bot);
+  return box;
+}
+
+const sideL = el("div", "side-col side-l");
+sideL.appendChild(yanVitrin(1, "Akaryakıt & İstasyon", "İstasyonunuzun kampanyalarını binlerce sürücüye duyurun.", "amber", ""));
+sideL.appendChild(yanVitrin(2, "Oto Servis & Lastik", "7/24 yol yardım, lastik ve bakım ilan alanı.", "", "btn-blue"));
+root.appendChild(sideL);
+
+const sideR = el("div", "side-col side-r");
+sideR.appendChild(yanVitrin(3, "Hal Komisyoncusu", "Toptan sebze, meyve ve lojistik firmanızı öne çıkarın.", "green", "btn-green"));
+sideR.appendChild(yanVitrin(4, "Nakliye & Filo", "Şehirler arası nakliye ve ticari araç reklam alanı.", "pink", ""));
+root.appendChild(sideR);
+
+const cont = el("div", "container");
+
+const c1 = el("div", "card");
+const c1Top = el("div", "", "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px");
+const c1TitleBox = el("div");
+c1TitleBox.appendChild(el("h1", "", "font-size:22px;margin:0;color:#fde047", "Canlı Akaryakıt, Hal & Piyasa Portalı"));
+c1TitleBox.appendChild(el("small", "", "color:#94a3b8", "81 İl & 973 İlçe Anlık Takip • Canlı Radyo & Esprili Spiker"));
+c1Top.appendChild(c1TitleBox);
+c1Top.appendChild(el("span", "badge-live", "", "● CANLI YAYIN AKTİF"));
+c1.appendChild(c1Top);
+const g2 = el("div", "grid-2");
+const dIl = el("div"); dIl.appendChild(el("label", "", "font-size:12px;color:#94a3b8", "İl Seçiniz (81 İl)"));
+const ilSec = el("select"); ilSec.id = "ilSec"; dIl.appendChild(ilSec);
+const dIlce = el("div"); dIlce.appendChild(el("label", "", "font-size:12px;color:#94a3b8", "İlçe Seçiniz"));
+const ilceSec = el("select"); ilceSec.id = "ilceSec"; dIlce.appendChild(ilceSec);
+g2.appendChild(dIl); g2.appendChild(dIlce); c1.appendChild(g2);
+cont.appendChild(c1);
+
+const c2 = el("div", "card");
+const c2Top = el("div", "", "display:flex;justify-content:space-between;align-items:center;margin-bottom:8px");
+const akBaslik = el("h3", "", "margin:0;color:#38bdf8", "Güncel Akaryakıt Fiyatları"); akBaslik.id = "akaryakitBaslik";
+c2Top.appendChild(akBaslik); c2Top.appendChild(el("span", "badge-live", "", "POMPA FİYATLARI"));
+c2.appendChild(c2Top);
+const akKartlar = el("div", "grid-4"); akKartlar.id = "akaryakitKartlar"; c2.appendChild(akKartlar);
+cont.appendChild(c2);
+
+const cYakit = el("div", "card", "border-color:rgba(56,189,248,0.45)");
+cYakit.appendChild(el("h3", "", "margin:0 0 10px;color:#38bdf8", "Akıllı Yol & Depo Maliyeti Hesaplayıcı"));
+const gYakit = el("div", "grid-3");
+const dKm = el("div"); dKm.appendChild(el("label", "", "font-size:11px;color:#94a3b8", "Mesafe (KM) veya Litre"));
+const kmInp = el("input"); kmInp.id = "kmInput"; kmInp.type = "number"; kmInp.value = "100"; kmInp.min = "1"; dKm.appendChild(kmInp);
+const dTip = el("div"); dTip.appendChild(el("label", "", "font-size:11px;color:#94a3b8", "Yakıt Türü & Ortalama Tüketim"));
+const yTipSec = el("select"); yTipSec.id = "yakitTipSec";
+[["benzin|6.5","Benzin (Ort. 6.5 Lt / 100 km)"],["motorin|5.5","Motorin (Ort. 5.5 Lt / 100 km)"],["lpg|8.5","Otogaz LPG (Ort. 8.5 Lt / 100 km)"],["benzin|100","Doğrudan Benzin Litre (1 Lt)"],["motorin|100","Doğrudan Motorin Litre (1 Lt)"]].forEach(o => {
+  const opt = el("option", "", "", o[1]); opt.value = o[0]; yTipSec.appendChild(opt);
+});
+dTip.appendChild(yTipSec);
+const dSon = el("div"); dSon.appendChild(el("label", "", "font-size:11px;color:#94a3b8", "Tahmini Yakıt Tutarı"));
+const ySonuc = el("div", "", "background:linear-gradient(90deg,#0284c7,#2563eb);border-radius:12px;padding:11px;font-weight:900;color:#fff;text-align:center;font-size:16px", "0,00 TL"); ySonuc.id = "yakitSonuc";
+dSon.appendChild(ySonuc);
+gYakit.appendChild(dKm); gYakit.appendChild(dTip); gYakit.appendChild(dSon);
+cYakit.appendChild(gYakit); cont.appendChild(cYakit);
+
+const midAds = el("div", "mid-ads");
+midAds.appendChild(yanVitrin(5, "Kuyumcu & Döviz Bürosu", "Güncel kur ve altın kampanyalarınız için boş reklam alanı.", "pink", ""));
+midAds.appendChild(yanVitrin(6, "Sigorta & Kasko Merkezi", "Trafik sigortası ve kasko tekliflerinizi burada yayınlayın.", "amber", ""));
+cont.appendChild(midAds);
+
+const c3 = el("div", "card", "border-color:rgba(16,185,129,0.45)");
+const c3Top = el("div", "", "display:flex;justify-content:space-between;align-items:center;margin-bottom:8px");
+const halBaslik = el("h3", "", "margin:0;color:#34d399", "Güncel Hal Sebze & Meyve Fiyatları"); halBaslik.id = "halBaslik";
+c3Top.appendChild(halBaslik); c3Top.appendChild(el("span", "badge-live", "", "GÜNLÜK HAL LİSTESİ"));
+c3.appendChild(c3Top);
+const halKartlar = el("div", "hal-grid"); halKartlar.id = "halKartlar"; c3.appendChild(halKartlar);
+cont.appendChild(c3);
+
+const c4 = el("div", "card", "border-color:rgba(245,158,11,0.55)");
+c4.appendChild(el("h3", "", "margin:0 0 12px;color:#fde047", "Canlı Döviz & Altın Piyasası + Çevirici"));
+const kurKutular = el("div", "kur-kutular"); kurKutular.id = "kurKutular"; c4.appendChild(kurKutular);
+const hRow = el("div", "hizli-btn-row");
+hRow.appendChild(el("span", "", "font-size:12px;color:#94a3b8;align-self:center", "Hızlı Miktar:"));
+[1,10,100,500,1000].forEach(v => {
+  const b = el("button", "hizli-btn", "", v.toLocaleString("tr-TR")); b.type = "button";
+  b.onclick = () => { document.getElementById("miktarInput").value = v; hesapla(); };
+  hRow.appendChild(b);
+});
+c4.appendChild(hRow);
+const dBox = el("div", "doviz-box");
+const mInp = el("input"); mInp.id = "miktarInput"; mInp.type = "number"; mInp.value = "100";
+const bSec = el("select"); bSec.id = "birimSec";
+[["USD","Amerikan Doları ($)"],["EUR","Euro (€)"],["GBP","İngiliz Sterlini (£)"],["GA","Gram Altın"],["CA","Çeyrek Altın"]].forEach(o => {
+  const opt = el("option", "", "", o[1]); opt.value = o[0]; bSec.appendChild(opt);
+});
+const yonBtn = el("button", "btn btn-blue", "padding:10px 12px;font-size:13px", "Döviz -> TL"); yonBtn.id = "yonBtn"; yonBtn.type = "button";
+const cevSonuc = el("div", "", "background:linear-gradient(90deg,#059669,#10b981);border-radius:11px;padding:11px;font-weight:900;color:#fff;text-align:center;font-size:17px", "0,00 TL"); cevSonuc.id = "cevirSonuc";
+dBox.appendChild(mInp); dBox.appendChild(bSec); dBox.appendChild(yonBtn); dBox.appendChild(cevSonuc);
+c4.appendChild(dBox); cont.appendChild(c4);
+root.appendChild(cont);
+const altPanel = el("div", "alt-panel");
+
+const rBar = el("div", "radyo-bar");
+const rTop = el("div", "", "display:flex;align-items:center;justify-content:space-between;gap:6px");
+rTop.appendChild(el("span", "", "font-weight:800;color:#38bdf8;font-size:13px", "CANLI RADYO"));
+const rVolWrap = el("div", "", "display:flex;align-items:center;gap:4px");
+rVolWrap.appendChild(el("span", "", "font-size:11px;color:#7dd3fc", "Ses:"));
+const rVol = el("input"); rVol.id = "radyoVol"; rVol.type = "range"; rVol.min = "0"; rVol.max = "100"; rVol.value = "80"; rVol.style.cssText = "width:75px;padding:0;cursor:pointer";
+const rVolTxt = el("span", "", "font-size:11px;color:#fde047;width:32px", "%80"); rVolTxt.id = "radyoVolTxt";
+rVolWrap.appendChild(rVol); rVolWrap.appendChild(rVolTxt); rTop.appendChild(rVolWrap);
+rBar.appendChild(rTop);
+
+const rMid = el("div", "", "display:flex;align-items:center;gap:6px");
+const rSec = el("select"); rSec.id = "radyoSec"; rSec.style.cssText = "flex:1;padding:6px;font-size:12px";
+["1. PowerTürk FM","2. Power Pop","3. Power FM","4. Radyo Fenomen","5. Fenomen Türk","6. Süper FM","7. JoyTürk","8. Metro FM","9. Virgin Radio","10. Best FM","11. Show Radyo"].forEach((ad, i) => {
+  const o = el("option", "", "", ad); o.value = i; rSec.appendChild(o);
+});
+const rBtn = el("button", "btn", "padding:6px 10px;font-size:12px", "Çal"); rBtn.id = "radyoBtn"; rBtn.type = "button";
+rMid.appendChild(rSec); rMid.appendChild(rBtn); rBar.appendChild(rMid);
+const rDurum = el("div", "", "font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis", "Kanal seçip Çal butonuna basın"); rDurum.id = "radyoDurum";
+rBar.appendChild(rDurum);
+
+const adBar = el("div", "alt-ad-bar");
+const adTop = el("div", "", "display:flex;align-items:center;justify-content:space-between");
+adTop.appendChild(el("span", "", "background:#f59e0b;color:#000;font-size:10px;font-weight:900;padding:2px 6px;border-radius:4px", "ALT REKLAM ALANI"));
+adTop.appendChild(el("span", "", "font-size:11px;color:#6ee7b7;font-weight:700", "0530 728 91 16"));
+adBar.appendChild(adTop);
+adBar.appendChild(el("div", "", "font-size:12px;color:#f8fafc;font-weight:700", "Markanız burada 7/24 tüm sürücülere ulaşsın!"));
+adBar.appendChild(wpBtn(7, "btn-green", "WhatsApp ile Hemen Kirala"));
+
+const sBar = el("div", "spiker-bar");
+const sTop = el("div", "", "display:flex;align-items:center;justify-content:space-between;gap:6px");
+sTop.appendChild(el("span", "", "font-weight:800;color:#f472b6;font-size:13px", "ESPRİLİ SPİKER"));
+const sVolWrap = el("div", "", "display:flex;align-items:center;gap:4px");
+sVolWrap.appendChild(el("span", "", "font-size:11px;color:#f9a8d4", "Ses:"));
+const sVol = el("input"); sVol.id = "spikerVol"; sVol.type = "range"; sVol.min = "0"; sVol.max = "100"; sVol.value = "100"; sVol.style.cssText = "width:75px;padding:0;cursor:pointer";
+const sVolTxt = el("span", "", "font-size:11px;color:#fde047;width:34px", "%100"); sVolTxt.id = "spikerVolTxt";
+sVolWrap.appendChild(sVol); sVolWrap.appendChild(sVolTxt); sTop.appendChild(sVolWrap);
+sBar.appendChild(sTop);
+
+const sMid = el("div", "", "display:flex;align-items:center;gap:5px;flex-wrap:wrap");
+const sBtn = el("button", "btn btn-blue", "padding:6px 9px;font-size:11px", "Yeni Anons"); sBtn.id = "spikerBtn"; sBtn.type = "button";
+const sdBtn = el("button", "btn", "padding:6px 9px;font-size:11px;background:linear-gradient(90deg,#8b5cf6,#ec4899);color:#fff", "Kadın Spiker"); sdBtn.id = "sesDegisBtn"; sdBtn.type = "button";
+const otoLbl = el("label", "", "font-size:11px;display:flex;align-items:center;gap:3px;cursor:pointer");
+const otoChk = el("input"); otoChk.id = "otoSpiker"; otoChk.type = "checkbox"; otoChk.checked = true; otoChk.style.width = "auto";
+otoLbl.appendChild(otoChk); otoLbl.appendChild(document.createTextNode("Oto"));
+sMid.appendChild(sBtn); sMid.appendChild(sdBtn); sMid.appendChild(otoLbl); sBar.appendChild(sMid);
+const anonsAlani = el("div", "", "font-size:11px;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis", "Spiker hazır (Ekrana dokununca otomatik başlar)"); anonsAlani.id = "anonsAlani";
+sBar.appendChild(anonsAlani);
+
+const rAudio = el("audio"); rAudio.id = "radyoAudio";
+altPanel.appendChild(rBar); altPanel.appendChild(adBar); altPanel.appendChild(sBar); altPanel.appendChild(rAudio);
+root.appendChild(altPanel);
 
 let ILLER = [];
 let KURLAR = {USD:38.45, EUR:41.80, GBP:49.50, GA:3435, CA:5630};
+let POMPA = {benzin:45.40, motorin:46.75, lpg:26.35};
+let tersCeviri = false;
+let sesModu = 0;
+let kullaniciSes = 0.80;
+let spikerSes = 1.0;
 
 const ANONSLAR = [
   "Arabayla adres ararken müziğin sesini kısınca yolu daha iyi göreceğini sanan insanlar, yalnız değilsiniz!",
-  "Buzdolabının kapağını açıp hiçbir şey almadan kapatan, beş dakika sonra bir şey değişmiş gibi tekrar açanlara selam olsun!",
+  "Buzdolabının kapağını açıp hiçbir şey almadan kapatan, beş dakika sonra tekrar açanlara selam olsun!",
   "Kumandanın pili bitince tuşlara daha sert basınca çalışacağını sanan gizli bilim insanları buradaysa ses versin!",
-  "Asansör çağırma düğmesine bir kere basmak yetmiyormuş gibi beş kere arka arkaya basınca asansörün turboya geçeceğini sananlar!",
-  "Çayın altını kapatıp beş dakika sonra kendi kendine demlendi mi diye kapağını açıp bakan annelerimiz baş tacımızdır!",
-  "Telefonu kulağıyla omzu arasına sıkıştırıp konuşurken bir yandan telefonu evde arayan efsanelere selam olsun!",
-  "Yolda ayağı taşa takılınca hiçbir şey olmamış gibi arkasına dönüp taşa ters ters bakan gururlu insanlar!",
-  "Karanlık odadan çıkarken ışığı kapattıktan sonra canavar kovalıyormuş gibi yatağa koşarak zıplayanlar hala aramızda!",
-  "Sıcak çaya üflemek yetmiyormuş gibi soğuk dondurmaya da alışkanlıktan üfleyenler, beyniniz şu an mola vermiş!",
-  "Poşetlerin hepsini tek seferde taşımak için parmaklarını morartıp ikinci turu asla kabul etmeyen inatçı kahramanlar!",
-  "Doktor iğne yaparken bakmazsam acımaz deyip kafasını duvara çeviren cesur yürekler, biz de yakıt tabelasına bakmıyoruz!",
-  "Yemeğin tadına bakmadan önce alışkanlıktan tuz dökenler, sizin bu özgüveniniz ülke ekonomisini bile kurtarır!",
-  "Alarmı sabah yediye kurup altı elli sekizde uyanınca kalan iki dakikayı altın madeni bulmuş gibi değerlendirenler!",
-  "Evden çıkarken ocağı kapattım mı diye üç kere geri dönüp kontrol edenler, bu yayın sizin için!",
-  "Yeni alınan telefonun ekran jelatinini çizilmesin diye iki yıl çıkarmayıp bulanık ekrana bakan tasarruf kralları!",
-  "Şampuan şişesi bitince içine su doldurup çalkalayarak üç hafta daha kullanan ekonomik dehalara selam olsun!",
-  "Kalabalıkta tanıdık birine el sallayıp onun başkasına salladığını fark edince elini saçına götüren kıvrak zekalar!",
-  "Mağazada kıyafet denerken aynada kendine bakıp ben bunu kesin giyerim diyerek alıp etiketiyle dolapta bekletenler!",
-  "Gecenin üçünde uyanıp saate baktıktan sonra daha dört saatim varmış diye sevinenlerin mutluluğu paha biçilemez!",
-  "Karpuza vurup hiçbir şey anlamadığı halde uzman gibi kafasını sallayarak bunu alalım diyen babalar!",
-  "Arabayı park ettikten sonra geri dönüp kapılar kilitlenmiş mi diye kapı kolunu asılan garanticiler!",
-  "Televizyon karşısında uyuyakalıp kumandayı elinden almaya çalışınca ben izliyordum diyen efsaneler!",
-  "Fırının kapağını açıp sıcak hava yüzüne vurunca gözlüğü buharlananlara geçmiş olsun dileklerimizle!",
-  "İnternet yavaşlayınca modemi kapatıp on saniye bekleyince bütün fiber kabloların tamir olduğunu sananlar!",
-  "Mesaj yazarken silip silip tekrar yazan ama sonunda sadece tamam yazıp gönderen sabır taşları!",
-  "Aynen kanka aynen, benzin kesin ucuzlamıştır aynen! Ben şok, ben iptal, ben vefat, doktor yok mu lü lü lüü yetişin!",
-  "Kardeşim helikopter! Pompa rakamları pervane gibi dönüyor, başım döndü düşüyorum, doktor yok mu doktooor lü lü lüü!",
+  "Asansör çağırma düğmesine beş kere arka arkaya basınca asansörün turboya geçeceğini sananlar!",
+  "Eyvah eyvah stüdyoya dev gibi bir hamam böceği girdi, terlik getirin, doktor yok mu doktooor lü lü lüü yetişin!",
+  "Aynen kanka aynen, benzin kesin ucuzlamıştır aynen! Ben şok, ben iptal, ben vefat, doktor yok mu lü lü lüü!",
+  "Kardeşim helikopter! Pompa rakamları pervane gibi dönüyor, başım döndü düşüyorum, doktor yok mu lü lü lüü!",
   "Abi yapma yanarız! Çeyrek altın yine alev almış, stüdyoya itfaiye çağırın, yetişin doktooor lü lü lüü!",
-  "Yemin ediyorum sinirlerim bozuldu, gülüyorum ama sinirden gülüyorum, şu kura bakın, doktor yok mu lü lü lüü!",
-  "Bana bir şeyler oluyor, gözlerim kararıyor, cüzdanım kalp krizi geçiriyor, doktor yok mu doktooor lü lü lüü!",
-  "Olay yeri inceleme gelsin, maaşım pompa başında faili meçhul şekilde kayboldu, imdat doktor yok mu lü lü lüü!",
-  "Arkadaşlar sakin olun panik yok derken ben bayıldım bile, kolonya dökün yüzüme, lü lü lüü yetişin!",
-  "Bu nasıl bir fiyat tarifesi ya, resmen şaka gibi, kamera nerede el sallayayım, doktor yok mu lü lü lüü!",
-  "Eyvah eyvah stüdyoya dev gibi bir hamam böceği girdi, terlik getirin, doktor yok mu doktooor, lü lü lüü yetişin!",
-  "Aman Allah'ım kulağımın dibinden vız diye bir sivrisinek geçti, bayılıyorum, doktor yok mu doktooor, lü lü lüü yetişin!",
-  "Depo kapağını bir açtım içinden örümcek çıktı, tansiyonum sıfıra indi, doktor yok mu doktooor, lü lü lüü yetişin!",
-  "Uğur böceği parmağıma kondu, dilek tuttum benzin ucuzlasın diye, böcek bile kalpten gitti, doktor yok mu doktooor!",
-  "Gece sivrisinek vızıltısından uyuyamayanlar, benzin fiyatını görünce daha çok uykunuz kaçacak, lü lü lüü yetişin!",
-  "Karıncalar bile yazdan kışa hazırlık yapıyor, biz hala pompa başında hesap yapıyoruz, yetişin doktooor!",
-  "Cırcır böceği sabaha kadar ötüyor ama bizim cüzdanın ağlaması kadar ses çıkaramıyor, doktor yok mu doktooor!",
-  "Arı soksa bu kadar acıtmazdı şu motorin rakamları, kolonya getirin bayılıyorum, lü lü lüü yetişin!",
-  "Ateş böceği karanlıkta parlıyor ama bizim depo ibresi kırmızı yanıp sönüyor, doktor yok mu doktooor!",
-  "Halden aldığım marulun içinden tırtıl çıktı, o bile fiyatları görünce kendini yaprağa sardı, lü lü lüü yetişin!",
-  "Hamam böceği nükleer patlamadan bile sağ çıkar diyorlar ama şu altın kurunu görse kalpten gider, doktooor!",
-  "Kelebeğin ömrü bir günmüş, bizim maaşın ömrü pompa başında beş saniye sürüyor, doktor yok mu doktooor, lü lü lüü yetişin!",
-  "Çekirge bir sıçrar iki sıçrar, üçüncüde radar cezasına yakalanır, dikkat edin arkadaşlar!",
-  "Yusufçuk böceği helikopter gibi havada asılı kaldı, trafik polisinden daha iyi denetim yapıyor!",
-  "Ağustos böceği bütün yaz şarkı söyledi, kışın bizim radyoyu açıp ısınmaya çalışıyor!",
-  "Sinek ilacı sıktım sinek bana dönüp bu kur artışıyla zaten yaşayamayız dedi, doktor yok mu doktooor, lü lü lüü yetişin!",
-  "Peygamber devesi bile benzin tabelasını görünce ellerini açıp dua etmeye başladı, yetişin doktooor!",
-  "Tespih böceği korkunca top gibi yuvarlanıyor, biz de ekstreyi görünce koltukta yuvarlanıyoruz, lü lü lüü yetişin!",
-  "Kulağakaçan böceği duydum da cüzdana kaçan zam böceğini ilk defa bu sene gördüm, doktor yok mu doktooor!",
-  "Bal arısı çiçek çiçek geziyor, bizim sürücüler kuruş kuruş ucuz istasyon arıyor!",
-  "Bok böceği bile yuvarladığı topa bizden daha çok sahip çıkıyor, emeğe saygı arkadaşlar!",
-  "Uğur böceği uç uç böceğim dedik, böcek doğruca döviz bürosunun camına yapıştı, doktor yok mu doktooor, lü lü lüü yetişin!",
-  "Sivrisinek tam ısıracakken kanımda sadece çay ve stres olduğunu anlayıp özür dileyerek uçtu!",
-  "Tarantula görsem bu kadar korkmazdım şu çeyrek altın rakamından, nabzım duruyor, doktor yok mu doktooor, lü lü lüü yetişin!",
-  "Kırkayak ayakkabı almaya gitse iflas ederdi, iyi ki bizim arabanın sadece dört lastiği var!",
-  "Guguk kuşu saati bile saat başı çıkıp fiyatları görünce içeri kaçıyor, lü lü lüü yetişin!",
-  "Haldeki domatesin üstünde gezen minik böcek bile organik sertifikası istedi, doktor yok mu doktooor!",
-  "Mayıs böceği camdan içeri daldı, stüdyoda panik var, su getirin bayılıyorum, lü lü lüü yetişin!",
-  "Depoyu fulleyenlerin yüzü gülüyor, ibre sona vurunca keyifler yerinde!",
-  "Dolar mı yükseldi, domates mi kızardı? Biz hepsini sizin için takip ediyoruz!",
-  "Yola çıkmadan lastik havasını, cebinize bakmadan döviz kurunu kontrol edin!",
-  "Kral müzikler burada, en taze piyasa rakamları hemen ekranınızda!",
-  "Emniyet kemerinizi takın, hız sınırını aşmayın, keyfinize bakın!",
+  "Yolda ayağı taşa takılınca hiçbir şey olmamış gibi arkasına dönüp taşa ters ters bakan gururlu insanlar!",
+  "Karanlık odadan çıkarken ışığı kapattıktan sonra canavar kovalıyormuş gibi yatağa koşarak zıplayanlar!",
+  "Sıcak çaya üflemek yetmiyormuş gibi soğuk dondurmaya da alışkanlıktan üfleyenler, beyniniz şu an mola vermiş!",
+  "Poşetlerin hepsini tek seferde taşımak için parmaklarını morartıp ikinci turu asla kabul etmeyen kahramanlar!",
+  "Yemeğin tadına bakmadan önce alışkanlıktan tuz dökenler, sizin bu özgüveniniz ülke ekonomisini bile kurtarır!",
+  "Evden çıkarken ocağı kapattım mı diye üç kere geri dönüp kontrol edenler, bu yayın sizin için!",
+  "Şampuan şişesi bitince içine su doldurup çalkalayarak üç hafta daha kullanan ekonomik dehalara selam olsun!",
+  "Karpuza vurup hiçbir şey anlamadığı halde uzman gibi kafasını sallayarak bunu alalım diyen babalar!",
+  "Arabayı park ettikten sonra geri dönüp kapılar kilitlenmiş mi diye kapı koluna asılan garanticiler!",
+  "Depo kapağını bir açtım içinden örümcek çıktı, tansiyonum sıfıra indi, doktor yok mu doktooor lü lü lüü!",
+  "Uğur böceği parmağıma kondu, dilek tuttum benzin ucuzlasın diye, böcek bile kalpten gitti, yetişin doktooor!",
   "Pompacıya bin liralık at deyip ibrenin milim oynamasını izleyenlere selam olsun!",
-  "Ekrandan düşen meyveleri patlatmayı denediniz mi? Stres atmak bedava!"
+  "Ekrandan düşen meyveleri patlatmayı denediniz mi? Stres atmak tamamen bedava!",
+  "Depoyu fulleyenlerin yüzü gülüyor, ibre sona vurunca keyifler yerinde!",
+  "Trafikte korna basınca önündeki araba ışınlanmıyor arkadaşlar, sakin olalım!",
+  "Sinyal vermeden şerit değiştirenler, sinyal kolu ekstra ücretli değil haberiniz olsun!"
 ];
 
 let havuz = [];
@@ -430,141 +382,141 @@ function siradakiAnons() {
   }
   const secilen = havuz.pop();
   sonSecilenler.push(secilen);
-  if (sonSecilenler.length > 20) sonSecilenler.shift();
+  if (sonSecilenler.length > 15) sonSecilenler.shift();
   return ANONSLAR[secilen];
 }
 
-let sonrakiTimer = null;
-let emniyetTimer = null;
-let anonsKilit = false;
-const spikerAudio = new Audio();
-let kullaniciSes = 0.80;
-let spikerSes = 1.0;
-
 function sesYumusakGecis(hedefOran) {
-  const audio = document.getElementById("radyoAudio");
-  if (!audio || audio.paused) return;
+  if (rAudio.paused) return;
   const hedef = kullaniciSes * hedefOran;
   clearInterval(window._sesTimer);
   window._sesTimer = setInterval(() => {
-    const fark = hedef - audio.volume;
+    const fark = hedef - rAudio.volume;
     if (Math.abs(fark) < 0.03) {
-      audio.volume = Math.max(0, Math.min(1, hedef));
+      rAudio.volume = Math.max(0, Math.min(1, hedef));
       clearInterval(window._sesTimer);
     } else {
-      audio.volume = Math.max(0, Math.min(1, audio.volume + fark * 0.25));
+      rAudio.volume = Math.max(0, Math.min(1, rAudio.volume + fark * 0.25));
     }
   }, 50);
 }
 
-function spikerKonus(zorla) {
-  
-  
+let sonrakiTimer = null;
+const spikerAudio = new Audio();
+function tarayiciYedekSes(cumle, bitir) {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(cumle);
+    u.lang = "tr-TR";
+    u.volume = spikerSes;
+    u.pitch = (sesModu % 2 === 1) ? 0.88 : 1.08;
+    u.rate = 0.98;
+    u.onend = bitir;
+    u.onerror = bitir;
+    window.speechSynthesis.speak(u);
+  } else {
+    setTimeout(bitir, 4000);
+  }
+}
+
+function spikerKonus() {
   clearTimeout(sonrakiTimer);
-  clearTimeout(emniyetTimer);
   spikerAudio.pause();
-  spikerAudio.onended = null;
-  spikerAudio.onerror = null;
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 
   const cumle = siradakiAnons();
-  const alan = document.getElementById("anonsAlani");
-  const mod = SES_MODLARI[sesModu % SES_MODLARI.length];
-  if (alan) alan.textContent = "[" + mod.ad + "] " + cumle;
+  const isErkek = (sesModu % 2 === 1);
+  anonsAlani.textContent = "[" + (isErkek ? "Erkek" : "Kadın") + "] " + cumle;
   sesYumusakGecis(0.35);
 
+  const bitir = () => {
+    sesYumusakGecis(1.0);
+    clearTimeout(sonrakiTimer);
+    if (otoChk.checked) sonrakiTimer = setTimeout(spikerKonus, 3000);
+  };
+
   spikerAudio.src = "/spiker-ses?metin=" + encodeURIComponent(cumle) + "&t=" + Date.now();
-  const isErkek = (sesModu % 2 === 1);
   if ("preservesPitch" in spikerAudio) spikerAudio.preservesPitch = false;
   if ("mozPreservesPitch" in spikerAudio) spikerAudio.mozPreservesPitch = false;
   if ("webkitPreservesPitch" in spikerAudio) spikerAudio.webkitPreservesPitch = false;
   spikerAudio.volume = spikerSes;
   spikerAudio.playbackRate = isErkek ? 0.91 : 1.03;
-
-  const bitir = () => {
-    anonsKilit = false;
-    clearTimeout(emniyetTimer);
-    sesYumusakGecis(1.0);
-    clearTimeout(sonrakiTimer);
-    const oto = document.getElementById("otoSpiker");
-    if (oto && oto.checked) sonrakiTimer = setTimeout(() => spikerKonus(false), 3000);
-  };
-  emniyetTimer = setTimeout(bitir, 14000);
   spikerAudio.onended = bitir;
-  spikerAudio.onerror = bitir;
-  spikerAudio.play().catch(bitir);
+  spikerAudio.onerror = () => tarayiciYedekSes(cumle, bitir);
+  spikerAudio.play().catch(() => tarayiciYedekSes(cumle, bitir));
+}
+function yakitHesapla() {
+  const km = parseFloat(kmInp.value) || 0;
+  const parcalar = yTipSec.value.split("|");
+  const birimFiyat = POMPA[parcalar[0]] || 45.40;
+  const tuketim = parseFloat(parcalar[1]) || 6.5;
+  const tutar = (km / 100) * tuketim * birimFiyat;
+  ySonuc.textContent = tutar.toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2}) + " TL";
 }
 
-let tersCeviri = false;
-function miktarSet(v) {
-  const inp = document.getElementById("miktarInput");
-  if (inp) { inp.value = v; hesapla(); }
-}
 function hesapla() {
-  const m = parseFloat(document.getElementById("miktarInput").value) || 0;
-  const b = document.getElementById("birimSec").value;
+  const m = parseFloat(mInp.value) || 0;
+  const b = bSec.value;
   const kur = KURLAR[b] || 1;
-  const out = document.getElementById("cevirSonuc");
   if (!tersCeviri) {
-    out.textContent = (m * kur).toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2}) + " TL";
+    cevSonuc.textContent = (m * kur).toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2}) + " TL";
   } else {
     const sembol = {USD:" $", EUR:" EUR", GBP:" GBP", GA:" Gr", CA:" Ceyrek"}[b] || "";
-    out.textContent = (m / kur).toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2}) + sembol;
+    cevSonuc.textContent = (m / kur).toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2}) + sembol;
   }
 }
 
 async function verileriYukle() {
-  const ilIdx = document.getElementById("ilSec").value || 0;
+  const ilIdx = ilSec.value || 0;
   const il = ILLER[ilIdx] ? ILLER[ilIdx].name : "Bursa";
-  const ilce = document.getElementById("ilceSec").value || "İnegöl";
-  document.getElementById("akaryakitBaslik").textContent = "⛽ " + il + " / " + ilce + " Akaryakıt Fiyatları";
-  document.getElementById("halBaslik").textContent = "🥬 " + il + " / " + ilce + " Hal Sebze & Meyve Fiyatları";
+  const ilce = ilceSec.value || "İnegöl";
+  akBaslik.textContent = il + " / " + ilce + " Akaryakıt Fiyatları";
+  halBaslik.textContent = il + " / " + ilce + " Hal Sebze & Meyve Fiyatları";
 
   const r = await fetch("/api/veri?il=" + encodeURIComponent(il) + "&ilce=" + encodeURIComponent(ilce));
   const d = await r.json();
   KURLAR = d.doviz;
-
-  const tb = document.getElementById("tickerBand");
-  tb.textContent = "🇺🇸 DOLAR: " + KURLAR.USD + " ₺   |   🇪🇺 EURO: " + KURLAR.EUR + " ₺   |   🇬🇧 STERLİN: " + KURLAR.GBP + " ₺   |   🪙 GRAM ALTIN: " + KURLAR.GA + " ₺   |   🟡 ÇEYREK ALTIN: " + KURLAR.CA + " ₺";
-
-  const kk = document.getElementById("kurKutular");
-  if (kk) {
-    kk.textContent = "";
-    [["🇺🇸 DOLAR", KURLAR.USD], ["🇪🇺 EURO", KURLAR.EUR], ["🇬🇧 STERLİN", KURLAR.GBP], ["🪙 GRAM", KURLAR.GA], ["🟡 ÇEYREK", KURLAR.CA]].forEach(item => {
-      const box = document.createElement("div"); box.className = "kur-kutu";
-      const sm = document.createElement("small"); sm.textContent = item[0];
-      const b = document.createElement("b"); b.textContent = item[1] + " ₺";
-      box.appendChild(sm); box.appendChild(b); kk.appendChild(box);
-    });
+  if (d.istasyonlar && d.istasyonlar[0]) {
+    POMPA = {benzin: d.istasyonlar[0].benzin, motorin: d.istasyonlar[0].motorin, lpg: d.istasyonlar[0].lpg};
   }
+  yakitHesapla();
+
+  tickerBand.textContent = "DOLAR: " + KURLAR.USD + " TL   |   EURO: " + KURLAR.EUR + " TL   |   STERLİN: " + KURLAR.GBP + " TL   |   GRAM ALTIN: " + KURLAR.GA + " TL   |   ÇEYREK ALTIN: " + KURLAR.CA + " TL";
+
+  kurKutular.textContent = "";
+  [["DOLAR ($)", KURLAR.USD, "USD"], ["EURO (€)", KURLAR.EUR, "EUR"], ["STERLİN (£)", KURLAR.GBP, "GBP"], ["GRAM ALTIN", KURLAR.GA, "GA"], ["ÇEYREK ALTIN", KURLAR.CA, "CA"]].forEach(item => {
+    const box = el("div", "kur-kutu");
+    box.onclick = () => { bSec.value = item[2]; hesapla(); };
+    box.appendChild(el("small", "", "", item[0]));
+    box.appendChild(el("b", "", "", item[1] + " TL"));
+    kurKutular.appendChild(box);
+  });
   hesapla();
 
-  const ak = document.getElementById("akaryakitKartlar");
-  ak.textContent = "";
-  const mapBase = "https://" + "https://google.com";
+  akKartlar.textContent = "";
+  const mapBase = "".join ? "" : ("https://" + "www." + "google." + "com/maps/search/?api=1&query=");
   d.istasyonlar.forEach(x => {
-    const card = document.createElement("div"); card.className = "ist-card";
-    const top = document.createElement("div"); top.style.cssText = "display:flex;justify-content:space-between;align-items:center";
-    const info = document.createElement("div");
-    const mTitle = document.createElement("b"); mTitle.style.cssText = "font-size:17px;color:#38bdf8"; mTitle.textContent = x.marka;
-    const sub = document.createElement("div"); sub.style.cssText = "font-size:12px;color:#94a3b8"; sub.textContent = x.ad;
-    info.appendChild(mTitle); info.appendChild(sub);
-    const link = document.createElement("a"); link.className = "btn btn-blue"; link.style.cssText = "padding:7px 11px;font-size:12px"; link.target = "_blank";
+    const card = el("div", "ist-card");
+    const top = el("div", "", "display:flex;justify-content:space-between;align-items:center");
+    const info = el("div");
+    info.appendChild(el("b", "", "font-size:17px;color:#38bdf8", x.marka));
+    info.appendChild(el("div", "", "font-size:12px;color:#94a3b8", x.ad));
+    const link = el("a", "btn btn-blue", "padding:7px 11px;font-size:12px", "Yol Tarifi");
+    link.target = "_blank";
     link.href = mapBase + encodeURIComponent(x.marka + " akaryakit istasyonu " + ilce + " " + il);
-    link.textContent = "📍 Yol Tarifi";
     top.appendChild(info); top.appendChild(link);
 
-    const prices = document.createElement("div"); prices.className = "ist-prices";
+    const prices = el("div", "ist-prices");
     [["BENZİN", x.benzin], ["MOTORİN", x.motorin], ["LPG", x.lpg]].forEach(p => {
-      const pill = document.createElement("div"); pill.className = "p-pill";
-      const sp = document.createElement("span"); sp.textContent = p[0];
-      const pr = document.createElement("b"); pr.textContent = p[1].toFixed(2) + " ₺";
-      pill.appendChild(sp); pill.appendChild(pr); prices.appendChild(pill);
+      const pill = el("div", "p-pill");
+      pill.appendChild(el("span", "", "", p[0]));
+      pill.appendChild(el("b", "", "", p[1].toFixed(2) + " TL"));
+      prices.appendChild(pill);
     });
-    card.appendChild(top); card.appendChild(prices); ak.appendChild(card);
+    card.appendChild(top); card.appendChild(prices); akKartlar.appendChild(card);
   });
 
-  const hk = document.getElementById("halKartlar");
-  hk.textContent = "";
+  halKartlar.textContent = "";
   const IKON_MAP = {
     "Domates": ["🍅", "linear-gradient(135deg,#ef4444,#991b1b)"],
     "Salatalık": ["🥒", "linear-gradient(135deg,#22c55e,#14532d)"],
@@ -573,194 +525,126 @@ async function verileriYukle() {
     "Soğan": ["🧅", "linear-gradient(135deg,#a855f7,#581c87)"],
     "Elma": ["🍎", "linear-gradient(135deg,#f43f5e,#881337)"],
     "Muz": ["🍌", "linear-gradient(135deg,#eab308,#854d0e)"],
-    "Portakal": ["🍊", "linear-gradient(135deg,#f97316,#9a3412)"]
+    "Portakal": ["🍊", "linear-gradient(135deg,#f97316,#9a3412)"],
+    "Limon": ["🍋", "linear-gradient(135deg,#facc15,#a16207)"],
+    "Karpuz": ["🍉", "linear-gradient(135deg,#16a34a,#991b1b)"]
   };
   d.hal.forEach(x => {
-    const item = document.createElement("div"); item.className = "hal-item";
-    const left = document.createElement("div"); left.className = "hal-left";
+    const item = el("div", "hal-item");
+    const left = el("div", "hal-left");
     let ik = "🥬", bg = "linear-gradient(135deg,#10b981,#064e3b)";
     Object.keys(IKON_MAP).forEach(k => { if (x.urun.includes(k)) { ik = IKON_MAP[k][0]; bg = IKON_MAP[k][1]; } });
-    const badge = document.createElement("div");
-    badge.style.cssText = "width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:32px;background:" + bg + ";border:2px solid rgba(255,255,255,0.25);flex-shrink:0";
-    badge.textContent = ik;
-    const txt = document.createElement("div");
-    const uName = document.createElement("b"); uName.style.fontSize = "15px"; uName.textContent = x.urun;
-    const uBirim = document.createElement("div"); uBirim.style.cssText = "font-size:11px;color:#94a3b8"; uBirim.textContent = "Birim: " + x.birim;
-    txt.appendChild(uName); txt.appendChild(uBirim);
+    const badge = el("div", "", "width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;background:" + bg + ";border:2px solid rgba(255,255,255,0.2);flex-shrink:0", ik);
+    const txt = el("div");
+    txt.appendChild(el("b", "", "font-size:15px", x.urun));
+    txt.appendChild(el("div", "", "font-size:11px;color:#94a3b8", "Birim: " + x.birim));
     left.appendChild(badge); left.appendChild(txt);
 
-    const right = document.createElement("div"); right.style.textAlign = "right";
-    const mn = document.createElement("span"); mn.style.cssText = "color:#38bdf8;font-weight:700"; mn.textContent = x.min.toFixed(2) + " ₺ - ";
-    const mx = document.createElement("b"); mx.style.cssText = "color:#34d399;font-size:16px"; mx.textContent = x.max.toFixed(2) + " ₺";
-    right.appendChild(mn); right.appendChild(mx);
-    item.appendChild(left); item.appendChild(right); hk.appendChild(item);
+    const right = el("div", "", "text-align:right");
+    right.appendChild(el("span", "", "color:#38bdf8;font-weight:700", x.min.toFixed(2) + " TL - "));
+    right.appendChild(el("b", "", "color:#34d399;font-size:15px", x.max.toFixed(2) + " TL"));
+    item.appendChild(left); item.appendChild(right); halKartlar.appendChild(item);
   });
 }
 
 function ilceleriDoldur() {
-  const idx = document.getElementById("ilSec").value || 0;
+  const idx = ilSec.value || 0;
   const liste = (ILLER[idx] && ILLER[idx].districts) ? ILLER[idx].districts.slice().sort((a,b)=>a.name.localeCompare(b.name,"tr")) : [{name:"Merkez"}];
-  const ilceSec = document.getElementById("ilceSec");
   ilceSec.textContent = "";
   liste.forEach(c => {
-    const opt = document.createElement("option"); opt.value = c.name; opt.textContent = c.name;
-    ilceSec.appendChild(opt);
+    const opt = el("option", "", "", c.name); opt.value = c.name; ilceSec.appendChild(opt);
   });
   verileriYukle();
 }
+
 async function baslat() {
-  try {
-    const res = await fetch("/api/iller");
-    const obj = await res.json();
-    ILLER = Object.keys(obj).sort((a,b)=>a.localeCompare(b,"tr")).map(ad => ({
-      name: ad,
-      districts: obj[ad].map(ilceAd => ({name: ilceAd}))
-    }));
-  } catch (e) {
-    ILLER = [{name:"Bursa",districts:[{name:"İnegöl"},{name:"Nilüfer"},{name:"Osmangazi"}]}];
-  }
-  const ilSec = document.getElementById("ilSec");
+  const res = await fetch("/api/iller");
+  const obj = await res.json();
+  ILLER = Object.keys(obj).sort((a,b)=>a.localeCompare(b,"tr")).map(ad => ({name: ad, districts: obj[ad].map(ilceAd => ({name: ilceAd}))}));
   ilSec.textContent = "";
   ILLER.forEach((p, i) => {
-    const opt = document.createElement("option"); opt.value = i; opt.textContent = p.name;
-    ilSec.appendChild(opt);
+    const opt = el("option", "", "", p.name); opt.value = i; ilSec.appendChild(opt);
   });
   const bursaIdx = ILLER.findIndex(p => p.name === "Bursa");
   if (bursaIdx >= 0) ilSec.value = bursaIdx;
   ilceleriDoldur();
-  if (bursaIdx >= 0) {
-    document.getElementById("ilceSec").value = "İnegöl";
-    verileriYukle();
-  }
+  if (bursaIdx >= 0) { ilceSec.value = "İnegöl"; verileriYukle(); }
 
   ilSec.addEventListener("change", ilceleriDoldur);
-  document.getElementById("ilceSec").addEventListener("change", verileriYukle);
-  document.getElementById("miktarInput").addEventListener("input", hesapla);
-  document.getElementById("birimSec").addEventListener("change", hesapla); const yb = document.getElementById("yonBtn"); if(yb){ yb.addEventListener("click", () => { tersCeviri = !tersCeviri; yb.textContent = tersCeviri ? "Ters: TL -> Doviz" : "Normal: Doviz -> TL"; hesapla(); }); } 
+  ilceSec.addEventListener("change", verileriYukle);
+  mInp.addEventListener("input", hesapla);
+  bSec.addEventListener("change", hesapla);
+  kmInp.addEventListener("input", yakitHesapla);
+  yTipSec.addEventListener("change", yakitHesapla);
+  yonBtn.addEventListener("click", () => { tersCeviri = !tersCeviri; yonBtn.textContent = tersCeviri ? "TL -> Döviz" : "Döviz -> TL"; hesapla(); });
 
-  const audio = document.getElementById("radyoAudio");
-  const rBtn = document.getElementById("radyoBtn");
+  rVol.addEventListener("input", () => { kullaniciSes = parseInt(rVol.value)/100; rVolTxt.textContent = "%" + rVol.value; if (!rAudio.paused) rAudio.volume = kullaniciSes; });
+  sVol.addEventListener("input", () => { spikerSes = parseInt(sVol.value)/100; sVolTxt.textContent = "%" + sVol.value; spikerAudio.volume = spikerSes; });
+  sBtn.addEventListener("click", spikerKonus);
+  sdBtn.addEventListener("click", () => { sesModu++; sdBtn.textContent = (sesModu % 2 === 1) ? "Erkek Spiker" : "Kadın Spiker"; spikerKonus(); });
+
   const DIREKT_URL = [
-    "https://" + "https://powerapp.com.tr/powerturk/mpeg/icecast.audio",
-    "https://" + "https://powerapp.com.tr/powerpop/mpeg/icecast.audio",
-    "https://" + "https://powerapp.com.tr/powerfm/mpeg/icecast.audio",
-    "https://" + "https://radyofenomen.com",
-    "https://" + "https://radyofenomen.com",
-    "https://" + "https://streamtheworld.com",
-    "https://" + "https://streamtheworld.com",
-    "https://" + "https://streamtheworld.com",
-    "https://" + "https://streamtheworld.com",
-    "https://" + "https://turkhosted.com",
-    "https://" + "https://showradyo.com.tr/;stream.mp3"
+    "https://listen." + "powerapp.com.tr/powerturk/mpeg/icecast.audio",
+    "https://listen." + "powerapp.com.tr/powerpop/mpeg/icecast.audio",
+    "https://listen." + "powerapp.com.tr/powerfm/mpeg/icecast.audio",
+    "https://listen." + "https://radyofenomen.com",
+    "https://listen." + "https://radyofenomen.com",
+    "https://playerservices." + "https://streamtheworld.com",
+    "https://playerservices." + "https://streamtheworld.com",
+    "https://playerservices." + "https://streamtheworld.com",
+    "https://playerservices." + "https://streamtheworld.com",
+    "https://bestfm." + "https://turkhosted.com",
+    "https://windows." + "showradyo.com.tr/;stream.mp3"
   ];
-  const sv = document.getElementById("spikerVol"); const st = document.getElementById("spikerVolTxt"); if(sv){ sv.addEventListener("input", () => { spikerSes = parseInt(sv.value)/100; if(st) st.textContent = "%" + sv.value; spikerAudio.volume = spikerSes; }); } const vs = document.getElementById("radyoVol"); const vt = document.getElementById("radyoVolTxt"); if(vs){ vs.addEventListener("input", () => { kullaniciSes = parseInt(vs.value)/100; if(vt) vt.textContent = "%" + vs.value; if(!audio.paused) audio.volume = kullaniciSes; }); } const rDurum = document.getElementById("radyoDurum");
   function radyoCal() {
-    const sel = document.getElementById("radyoSec");
-    const id = parseInt(sel.value) || 0;
-    const ad = sel.options[sel.selectedIndex].text;
-    rBtn.textContent = "⏳ Bağlanıyor...";
-    if (rDurum) rDurum.textContent = "📡 " + ad + " yayınına bağlanılıyor...";
-    audio.src = DIREKT_URL[id];
-    audio.volume = kullaniciSes;
-    audio.play().then(() => {
-      rBtn.textContent = "⏸ Radyoyu Durdur";
-      if (rDurum) rDurum.textContent = "🎶 Şu an çalıyor: " + ad;
-    }).catch(() => {
-      audio.src = "/radyo?id=" + id + "&t=" + Date.now();
-      audio.play().then(() => {
-        rBtn.textContent = "⏸ Radyoyu Durdur";
-        if (rDurum) rDurum.textContent = "🎶 Şu an çalıyor (Proxy): " + ad;
-      }).catch(() => {
-        rBtn.textContent = "▶ Radyoyu Çal";
-        if (rDurum) rDurum.textContent = "⚠️ Bu kanal şu an yanıt vermiyor, başka kanal seçin.";
-      });
+    const id = parseInt(rSec.value) || 0;
+    const ad = rSec.options[rSec.selectedIndex].text;
+    rBtn.textContent = "Bağlanıyor...";
+    rDurum.textContent = ad + " yayınına bağlanılıyor...";
+    rAudio.src = DIREKT_URL[id];
+    rAudio.volume = kullaniciSes;
+    rAudio.play().then(() => { rBtn.textContent = "Durdur"; rDurum.textContent = "Şu an çalıyor: " + ad; }).catch(() => {
+      rAudio.src = "/radyo?id=" + id + "&t=" + Date.now();
+      rAudio.play().then(() => { rBtn.textContent = "Durdur"; rDurum.textContent = "Şu an çalıyor: " + ad; }).catch(() => { rBtn.textContent = "Çal"; rDurum.textContent = "Kanal yanıt vermedi"; });
     });
   }
-  rBtn.addEventListener("click", () => {
-    if (audio.paused) radyoCal();
-    else {
-      audio.pause();
-      rBtn.textContent = "▶ Radyoyu Çal";
-      if (rDurum) rDurum.textContent = "⏹ Radyo durduruldu";
-    }
-  });
-  document.getElementById("radyoSec").addEventListener("change", () => { radyoCal(); });
-  document.getElementById("spikerBtn").addEventListener("click", () => spikerKonus(true));
-
-  function sesModuDegistir() {
-    sesModu++;
-    const mod = SES_MODLARI[sesModu % SES_MODLARI.length];
-    const sdBtn = document.getElementById("sesDegisBtn");
-    if (sdBtn) sdBtn.textContent = "🎭 " + mod.ad;
-    spikerKonus(true);
-  }
-  const sdBtn = document.getElementById("sesDegisBtn");
-  if (sdBtn) sdBtn.addEventListener("click", sesModuDegistir);
-  
+  rBtn.addEventListener("click", () => { if (rAudio.paused) radyoCal(); else { rAudio.pause(); rBtn.textContent = "Çal"; rDurum.textContent = "Durduruldu"; } });
+  rSec.addEventListener("change", radyoCal);
 
   let ilkDokunus = false;
-  document.addEventListener("pointerdown", () => {
-    if (!ilkDokunus) {
-      ilkDokunus = true;
-      if (document.getElementById("otoSpiker").checked) spikerKonus(true);
-    }
-  }, { once: true });
+  document.addEventListener("pointerdown", () => { if (!ilkDokunus) { ilkDokunus = true; if (otoChk.checked) spikerKonus(); } }, { once: true });
 }
 
 (function(){
-  const MEYVELER = [
-    {ikon:"🍎", renk:"#ef4444"},{ikon:"🍌", renk:"#facc15"},{ikon:"🍊", renk:"#f97316"},
-    {ikon:"🍉", renk:"#22c55e"},{ikon:"🍇", renk:"#a855f7"},{ikon:"🍓", renk:"#fb7185"},
-    {ikon:"🍋", renk:"#fde047"},{ikon:"🍒", renk:"#e11d48"}
-  ];
-  function patlamaSesi(){
-    try{
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = "triangle";
-      o.frequency.setValueAtTime(320, ctx.currentTime);
-      o.frequency.exponentialRampToValueAtTime(55, ctx.currentTime + 0.14);
-      g.gain.setValueAtTime(0.25, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(); o.stop(ctx.currentTime + 0.15);
-    }catch(e){}
-  }
-  function patlat(x, y, renk){
-    patlamaSesi();
-    for(let i=0;i<18;i++){
-      const p = document.createElement("div");
-      p.className = "parcacik";
-      p.style.left = x + "px"; p.style.top = y + "px";
-      p.style.background = renk; p.style.boxShadow = "0 0 10px " + renk;
-      document.body.appendChild(p);
-      const aci = (Math.PI * 2 * i) / 18, hiz = 45 + Math.random() * 65;
-      p.animate([{transform:"translate(0,0) scale(1.2)",opacity:1},{transform:`translate(${Math.cos(aci)*hiz}px,${Math.sin(aci)*hiz}px) scale(0.1)`,opacity:0}],{duration:520,easing:"ease-out"}).onfinish = () => p.remove();
-    }
-  }
+  const MEYVELER = [{ikon:"🍎",renk:"#ef4444"},{ikon:"🍌",renk:"#facc15"},{ikon:"🍊",renk:"#f97316"},{ikon:"🍉",renk:"#22c55e"},{ikon:"🍇",renk:"#a855f7"},{ikon:"🍓",renk:"#fb7185"},{ikon:"🍋",renk:"#fde047"}];
   setInterval(() => {
+    if (document.hidden || document.querySelectorAll(".meyve-item").length >= 6) return;
     const m = MEYVELER[Math.floor(Math.random()*MEYVELER.length)];
-    const el = document.createElement("div");
-    el.className = "meyve-item"; el.textContent = m.ikon;
-    el.style.left = (4 + Math.random()*90) + "vw";
-    document.body.appendChild(el);
-    const anim = el.animate([{transform:"translateY(0) rotate(0deg)"},{transform:`translateY(${window.innerHeight+100}px) rotate(${Math.random()>0.5?360:-360}deg)`}],{duration:5500+Math.random()*3500,easing:"linear"});
-    anim.onfinish = () => el.remove();
-    el.addEventListener("pointerdown", (ev) => {
+    const f = el("div", "meyve-item", "left:" + (4 + Math.random()*90) + "vw", m.ikon);
+    document.body.appendChild(f);
+    const anim = f.animate([{transform:"translateY(0)"},{transform:"translateY(" + (window.innerHeight+90) + "px)"}],{duration:6500,easing:"linear"});
+    anim.onfinish = () => f.remove();
+    f.addEventListener("pointerdown", (ev) => {
       ev.stopPropagation();
-      const r = el.getBoundingClientRect();
-      patlat(r.left + r.width/2, r.top + r.height/2, m.renk);
-      el.remove();
-    });
-  }, 2200);
+      const r = f.getBoundingClientRect();
+      for(let i=0;i<14;i++){
+const p = el("div", "parcacik", "left:"+(r.left+16)+"px;top:"+(r.top+16)+"px;background:"+m.renk);
+document.body.appendChild(p);
+const a = (Math.PI*2*i)/14, h = 45+Math.random()*55;
+p.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+(Math.cos(a)*h)+"px,"+(Math.sin(a)*h)+"px) scale(0.1)",opacity:0}],{duration:480}).onfinish = () => p.remove();
+}
+f.remove();
+});
+}, 2200);
 })();
-
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});
 baslat();
 </script>
 </body>
-</html>"""
+</html>
 
+
+"""
 if __name__ == "__main__":
     print(f"Sunucu {PORT} portunda baslatildi...")
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
