@@ -167,18 +167,14 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:10px 6px
    <span class="eq-bar" style="animation-delay:.1s"></span>
   </div>
   <button onclick="radyoAtla(-1)" style="padding:5px 8px;border-radius:8px;font-size:12px;background:#334155" title="Önceki Kanal">⏮️</button>
-  <select id="radyoSec" onchange="radyoDegis()" style="padding:6px 8px;border-radius:8px;font-size:12px;background:#1e293b;color:#38bdf8;border:1px solid #475569;font-weight:800">
+    <select id="radyoSec" onchange="radyoDegis()" style="padding:6px 8px;border-radius:8px;font-size:12px;background:#1e293b;color:#38bdf8;border:1px solid #475569;font-weight:800">
    <option value="0">🎵 PowerTürk (Pop)</option>
    <option value="1">🔥 Süper FM (Hit)</option>
    <option value="2">💜 Slow Türk (Slow)</option>
    <option value="3">🎉 Alem FM (Eğlence)</option>
-   <option value="4">👑 Kral FM (Arabesk)</option>
-   <option value="5">⭐ Kral Pop</option>
-   <option value="6">🎧 Radyo Fenomen</option>
-   <option value="7">🎶 Best FM</option>
-   <option value="8">📻 TRT FM</option>
-   <option value="9">📰 NTV Radyo (Haber)</option>
-   <option value="10">⚽ Radyo Spor</option>
+   <option value="4">⭐ Power Pop</option>
+   <option value="5">🎧 Radyo Fenomen</option>
+   <option value="6">🎶 Radyo Dejavu</option>
   </select>
   <button onclick="radyoAtla(1)" style="padding:5px 8px;border-radius:8px;font-size:12px;background:#334155" title="Sonraki Kanal">⏭️</button>
   <button id="mzkBtn" onclick="radyoCalDurdur()" style="padding:6px 13px;border-radius:99px;font-size:12px;background:linear-gradient(135deg,#16a34a,#059669)">▶️ Çal</button>
@@ -271,10 +267,10 @@ function anonsJingle(){
  }catch(e){}
 }
 function sesAyarla(){ kullaniciSes=parseFloat(document.getElementById('radyoSes').value); radyoAudio.volume=kullaniciSes; }
-function radyoAtla(yon){ const sel=document.getElementById('radyoSec'); sel.value=(parseInt(sel.value)+yon+RADYOLAR.length)%RADYOLAR.length; radyoDegis(); }
+function radyoAtla(yon){ const sel=document.getElementById('radyoSec'); sel.value=(parseInt(sel.value)+yon+7)%7; radyoDegis(); }
 function radyoDegis(){ if(actx && actx.state==='suspended') actx.resume();
  const idx=parseInt(document.getElementById('radyoSec').value)||0, btn=document.getElementById('mzkBtn'), drm=document.getElementById('radyoDurum'), eq=document.getElementById('eqBox');
- radyoAudio.src=RADYOLAR[idx].url; radyoAcik=true; btn.textContent='⏹️ Durdur'; btn.style.background='linear-gradient(135deg,#dc2626,#991b1b)';
+ radyoAudio.src=`/radyo?id=${idx}&t=${Date.now()}`; radyoAcik=true; btn.textContent='⏹️ Durdur'; btn.style.background='linear-gradient(135deg,#dc2626,#991b1b)';
  drm.textContent='BAĞLANIYOR...'; drm.style.color='#facc15';
  radyoAudio.onplaying=()=>{drm.textContent='● CANLI'; drm.style.color='#4ade80'; eq.classList.remove('eq-dur');};
  radyoAudio.onerror=()=>{drm.textContent='YEDEK...'; setTimeout(()=>{if(radyoAcik)radyoAtla(1);},1200);};
@@ -396,7 +392,7 @@ function tekAnonsOku(){
 function sesliAnons(zorla=false){
  const btn=document.getElementById('anonsBtn');
  if(zorla && anonsAktif){ anonsAktif=false; anonsAudio.pause(); anonsCaliyor=false; if('speechSynthesis' in window) window.speechSynthesis.cancel(); btn.textContent='📢 7/24 Anonsu Başlat'; return; }
- if(!anonsAktif){ anonsAktif=true; btn.textContent='🔇 7/24 Anonsu Sustur'; tekAnonsOku(); }
+ if(!anonsAktif){ anonsAktif=true; btn.textContent='🔇 7/24 Anonsu Sustur'; if('speechSynthesis' in window) window.speechSynthesis.resume(); tekAnonsOku(); }
 }
 document.addEventListener('click', ()=>{if(!anonsAktif)sesliAnons(false);}, {once:true});
 let kurulumOlayi = null;
@@ -529,6 +525,29 @@ class H(http.server.BaseHTTPRequestHandler):
                 res = {"Bursa": ["İnegöl","Osmangazi","Nilüfer","Yıldırım","Gemlik","Mudanya"]}
             self.send_response(200); self.send_header("Content-Type","application/json;charset=utf-8"); self.end_headers()
             self.wfile.write(json.dumps(res, ensure_ascii=False).encode("utf-8"))
+        elif u.path=="/radyo":
+            kanallar = [
+                "https://listen.powerapp."+"com.tr/powerturk/mpeg/icecast.audio",
+                "https://playerservices.streamtheworld."+"com/api/livestream-redirect/SUPER_FM.mp3",
+                "https://radyo.duhnet."+"tv/slowturk",
+                "https://turkmedya.radyotvonline."+"net/alemfm",
+                "https://listen.powerapp."+"com.tr/powerpop/mpeg/icecast.audio",
+                "https://listen.radyofenomen."+"com/fenomen/128/icecast.audio",
+                "https://80.yayin."+"com.tr"
+            ]
+            idx = int(qs.get("id",["0"])[0]) % len(kanallar)
+            try:
+                req = urllib.request.Request(kanallar[idx], headers={"User-Agent":"Mozilla/5.0"})
+                resp = urllib.request.urlopen(req, timeout=8)
+                self.send_response(200)
+                self.send_header("Content-Type", resp.headers.get("Content-Type","audio/mpeg"))
+                self.end_headers()
+                while True:
+                    chunk = resp.read(8192)
+                    if not chunk: break
+                    self.wfile.write(chunk)
+            except Exception:
+                self.send_response(502); self.end_headers()
         elif u.path=="/tts":
             q=urllib.parse.quote(qs.get("q",[""])[0][:190])
             tts_url="https://" + "translate." + "google." + "com/translate_tts?ie=UTF-8&tl=tr&client=tw-ob&q=" + q
@@ -552,6 +571,7 @@ class H(http.server.BaseHTTPRequestHandler):
 
 socketserver.TCPServer.allow_reuse_address=True
 with socketserver.TCPServer(("0.0.0.0",PORT),H) as s: s.serve_forever()
+
 
 
 
