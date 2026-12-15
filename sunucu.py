@@ -304,7 +304,7 @@ root.appendChild(sideR);
 const cont = el("div", "container");
 
 const c1 = el("div", "card");
-const c1Top = el("div", "", "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px");
+const c1Top = el("div", "", "display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;margin-bottom:16px");
 const c1TitleBox = el("div");
 c1TitleBox.appendChild(el("h1", "", "font-size:22px;margin:0;color:#fde047", "Canlı Akaryakıt, Hal & Piyasa Portalı"));
 c1TitleBox.appendChild(el("small", "", "color:#94a3b8", "81 İl & 973 İlçe Anlık Takip • Canlı Radyo & Esprili Spiker"));
@@ -721,14 +721,14 @@ async function havaDurumuCek(il, ilce) {
     const sicaklik = Math.round(cur.temperature_2m);
     const kod = cur.weather_code;
     const yagis = (cur.rain || 0) + (cur.precipitation || 0);
-    const yagmurlu = (yagis > 0) || [51,53,55,61,63,65,80,81,82,95,96,99].includes(kod);
+    const yagmurlu = (yagis > 0.1) || [51,53,55,61,63,65,80,81,82,95,96,99].includes(kod); window._gercekYagmurVar = false;
     window._gercekYagmurVar = yagmurlu;
 
     let durumTxt = "Açık / Güneşli", ikon = "☀️", temaTip = "gunes";
     if ([1,2,3].includes(kod)) { durumTxt = "Parçalı Bulutlu"; ikon = "⛅"; temaTip = "kapali"; }
     else if ([45,48].includes(kod)) { durumTxt = "Sisli / Puslu"; ikon = "🌫️"; temaTip = "kapali"; }
     else if ([71,73,75,77,85,86].includes(kod) || sicaklik <= 0) { durumTxt = "Kar Yağışlı / Soğuk"; ikon = "❄️"; temaTip = "kar"; }
-    else if (yagmurlu) { durumTxt = "Yağmurlu (Arka plan yağmuru aktif)"; ikon = "🌧️"; temaTip = "yagmur"; }
+    else if (yagmurlu) { durumTxt = "Yağmurlu (Arka plan yağmuru aktif)"; ikon = "🌧️"; temaTip = "yagmur"; window._gercekYagmurVar = true; }
 
     havaSahnesiGuncelle(temaTip);
     if (hi) hi.textContent = ikon;
