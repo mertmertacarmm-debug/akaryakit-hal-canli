@@ -134,18 +134,28 @@ def nobetci_eczane_cek(il, ilce):
     s_ilce = tr_slug(ilce)
     try:
         u = "".join(["https://","www.","eczaneler.","gen.tr/nobetci-", s_il, "-", s_ilce])
-        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
-        with urllib.request.urlopen(req, timeout=5) as r:
+        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"})
+        with urllib.request.urlopen(req, timeout=6) as r:
             html = r.read().decode("utf-8", errors="ignore")
-        isimler = re.findall(r'class="isim"[^>]*>([^<]+)<', html)
-        adresler = re.findall(r'class="adres"[^>]*>([^<]+)<', html)
-        teller = re.findall(r'href="tel:([^"]+)"', html)
-        for i in range(min(len(isimler), 6)):
-            ad = isimler[i].strip()
-            adr = adresler[i].strip() if i < len(adresler) else f"{ilce} Merkez, {il}"
-            tel = teller[i].strip() if i < len(teller) else ""
-            if ad:
-                liste.append({"ad": ad, "adres": adr, "tel": tel})
+        kartlar = re.findall(r'<tr[^>]*>([\s\S]*?)</tr>', html)
+        for k in kartlar:
+            ad_m = re.search(r'class="isim"[^>]*>([^<]+)<', k)
+            if not ad_m:
+                ad_m = re.search(r'<span[^>]*font-weight:\s*bold[^>]*>([^<]+)<', k)
+            if ad_m:
+                ad = ad_m.group(1).strip()
+                adr_m = re.search(r'class="adres"[^>]*>([^<]+)<', k)
+                if not adr_m:
+                    adr_m = re.search(r'<div[^>]*class="[^"]*col-lg-6[^"]*"[^>]*>([^<]+)', k)
+                adr = re.sub(r'\s+', ' ', adr_m.group(1)).strip() if adr_m else f"{ilce} Merkez, {il}"
+                tel_m = re.search(r'href="tel:([^"]+)"', k)
+                if not tel_m:
+                    tel_m = re.search(r'(0\s*\(?[2-5][0-9]{2}\)?[\s\-]*[0-9]{3}[\s\-]*[0-9]{2}[\s\-]*[0-9]{2})', k)
+                tel = tel_m.group(1).strip() if tel_m else ""
+                if ad and len(ad) > 2:
+                    liste.append({"ad": ad, "adres": adr, "tel": tel})
+            if len(liste) >= 8:
+                break
     except Exception:
         pass
     if not liste:
@@ -276,6 +286,10 @@ class Handler(BaseHTTPRequestHandler):
                     self.gonder(b"", "audio/mpeg", 204)
             except Exception:
                 self.gonder(b"", "audio/mpeg", 204)
+        elif yol == "/api/eczaneler":
+            il = qs.get("il", ["Bursa"])[0]
+            ilce = qs.get("ilce", ["İnegöl"])[0]
+            self.gonder(json.dumps(nobetci_eczane_cek(il, ilce), ensure_ascii=False), "application/json; charset=utf-8")
         elif yol == "/api/veri":
             il = qs.get("il", ["Bursa"])[0]
             ilce = qs.get("ilce", ["İnegöl"])[0]
@@ -422,11 +436,18 @@ c3.appendChild(c3Top);
 const halKartlar = el("div", "hal-grid"); halKartlar.id = "halKartlar"; c3.appendChild(halKartlar);
 cont.appendChild(c3);
 const cEcz = el("div", "card", "border-color:rgba(244,63,94,0.55)");
-const cEczTop = el("div", "", "display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px");
+const cEczTop = el("div", "", "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px");
 const eczBaslik = el("h3", "", "margin:0;color:#fb7185", "Bursa / İnegöl Nöbetçi Eczaneler"); eczBaslik.id = "eczBaslik";
-const eczBadge = el("span", "badge-live", "border-color:#f43f5e;color:#fda4af;background:rgba(244,63,94,0.18)", "7/24 NÖBETÇİ");
+const eczBadge = el("span", "badge-live", "border-color:#f43f5e;color:#fda4af;background:rgba(244,63,94,0.18)", "81 İL / 973 İLÇE AKTİF");
 cEczTop.appendChild(eczBaslik); cEczTop.appendChild(eczBadge);
 cEcz.appendChild(cEczTop);
+
+const eczSecGrid = el("div", "grid-2", "margin-bottom:12px");
+const eczIlSec = el("select"); eczIlSec.id = "eczIlSec";
+const eczIlceSec = el("select"); eczIlceSec.id = "eczIlceSec";
+eczSecGrid.appendChild(eczIlSec); eczSecGrid.appendChild(eczIlceSec);
+cEcz.appendChild(eczSecGrid);
+
 const eczKartlar = el("div", "grid-4"); eczKartlar.id = "eczKartlar";
 cEcz.appendChild(eczKartlar);
 cont.insertBefore(cEcz, c3);
@@ -795,6 +816,60 @@ async function havaDurumuCek(il, ilce) {
   }
 }
 
+function eczKartlariCiz(liste, eIl, eIlce) {
+  eczBaslik.textContent = eIl + " / " + eIlce + " Nöbetçi Eczaneler";
+  eczKartlar.textContent = "";
+  const mBase = ["https://","www.","google.","com/maps/search/?api=1&query="].join("");
+  (liste || []).forEach(ec => {
+    const card = el("div", "ist-card", "border-top:3px solid #f43f5e");
+    const top = el("div", "", "display:flex;justify-content:space-between;align-items:flex-start;gap:8px");
+    const info = el("div");
+    info.appendChild(el("b", "", "font-size:16px;color:#fda4af;display:block;margin-bottom:4px", "✚ " + ec.ad));
+    info.appendChild(el("div", "", "font-size:12px;color:#cbd5e1;line-height:1.4", "📍 " + ec.adres));
+    if (ec.tel) info.appendChild(el("div", "", "font-size:12px;color:#34d399;font-weight:700;margin-top:4px", "📞 " + ec.tel));
+    top.appendChild(info);
+    card.appendChild(top);
+
+    const btnRow = el("div", "", "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px");
+    const mapBtn = el("a", "btn btn-blue", "padding:8px;font-size:12px", "🗺️ Yol Tarifi");
+    mapBtn.target = "_blank";
+    mapBtn.href = mBase + encodeURIComponent(ec.ad + " " + eIlce + " " + eIl);
+    btnRow.appendChild(mapBtn);
+
+    if (ec.tel) {
+      const callBtn = el("a", "btn btn-green", "padding:8px;font-size:12px", "📞 Hemen Ara");
+      callBtn.href = "tel:" + ec.tel.replace(/[^0-9+]/g, "");
+      btnRow.appendChild(callBtn);
+    } else {
+      const haritaGenel = el("a", "btn", "padding:8px;font-size:12px;background:linear-gradient(90deg,#f43f5e,#e11d48);color:#fff", "🔍 Haritada Gör");
+      haritaGenel.target = "_blank";
+      haritaGenel.href = mBase + encodeURIComponent("nobetci eczane " + eIlce + " " + eIl);
+      btnRow.appendChild(haritaGenel);
+    }
+    card.appendChild(btnRow);
+    eczKartlar.appendChild(card);
+  });
+}
+
+async function ozelEczaneYukle() {
+  const idx = eczIlSec.value || 0;
+  const eIl = ILLER[idx] ? ILLER[idx].name : "Bursa";
+  const eIlce = eczIlceSec.value || "İnegöl";
+  eczBaslik.textContent = eIl + " / " + eIlce + " Nöbetçi Eczaneler Yükleniyor...";
+  const res = await fetch("/api/eczaneler?il=" + encodeURIComponent(eIl) + "&ilce=" + encodeURIComponent(eIlce));
+  const data = await res.json();
+  eczKartlariCiz(data, eIl, eIlce);
+}
+
+function eczIlceleriDoldur(yukle) {
+  const idx = eczIlSec.value || 0;
+  const liste = (ILLER[idx] && ILLER[idx].districts) ? ILLER[idx].districts.slice().sort((a,b)=>a.name.localeCompare(b.name,"tr")) : [{name:"Merkez"}];
+  eczIlceSec.textContent = "";
+  liste.forEach(c => {
+    const opt = el("option", "", "", c.name); opt.value = c.name; eczIlceSec.appendChild(opt);
+  });
+  if (yukle) ozelEczaneYukle();
+}
 async function verileriYukle() {
   const ilIdx = ilSec.value || 0;
   const il = ILLER[ilIdx] ? ILLER[ilIdx].name : "Bursa";
@@ -846,37 +921,12 @@ async function verileriYukle() {
     card.appendChild(top); card.appendChild(prices); akKartlar.appendChild(card);
   });
 
-    eczBaslik.textContent = il + " / " + ilce + " Nöbetçi Eczaneler";
-  eczKartlar.textContent = "";
-  (d.eczaneler || []).forEach(ec => {
-    const card = el("div", "ist-card", "border-top:3px solid #f43f5e");
-    const top = el("div", "", "display:flex;justify-content:space-between;align-items:flex-start;gap:8px");
-    const info = el("div");
-    info.appendChild(el("b", "", "font-size:16px;color:#fda4af;display:block;margin-bottom:4px", "✚ " + ec.ad));
-    info.appendChild(el("div", "", "font-size:12px;color:#cbd5e1;line-height:1.4", "📍 " + ec.adres));
-    if (ec.tel) info.appendChild(el("div", "", "font-size:12px;color:#34d399;font-weight:700;margin-top:4px", "📞 " + ec.tel));
-    top.appendChild(info);
-    card.appendChild(top);
-
-    const btnRow = el("div", "", "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px");
-    const mapBtn = el("a", "btn btn-blue", "padding:8px;font-size:12px", "🗺️ Yol Tarifi");
-    mapBtn.target = "_blank";
-    mapBtn.href = mapBase + encodeURIComponent(ec.ad + " " + ilce + " " + il);
-    btnRow.appendChild(mapBtn);
-
-    if (ec.tel) {
-      const callBtn = el("a", "btn btn-green", "padding:8px;font-size:12px", "📞 Hemen Ara");
-      callBtn.href = "tel:" + ec.tel.replace(/[^0-9+]/g, "");
-      btnRow.appendChild(callBtn);
-    } else {
-      const haritaGenel = el("a", "btn", "padding:8px;font-size:12px;background:linear-gradient(90deg,#f43f5e,#e11d48);color:#fff", "🔍 Haritada Gör");
-      haritaGenel.target = "_blank";
-      haritaGenel.href = mapBase + encodeURIComponent("nobetci eczane " + ilce + " " + il);
-      btnRow.appendChild(haritaGenel);
-    }
-    card.appendChild(btnRow);
-    eczKartlar.appendChild(card);
-  });
+      if (eczIlSec && eczIlSec.options.length > 0) {
+    eczIlSec.value = ilIdx;
+    eczIlceleriDoldur(false);
+    eczIlceSec.value = ilce;
+  }
+  eczKartlariCiz(d.eczaneler, il, ilce);
   halKartlar.textContent = "";
   const IKON_MAP = {
     "Domates": ["🍅", "linear-gradient(135deg,#ef4444,#991b1b)"],
@@ -923,7 +973,7 @@ async function baslat() {
   const obj = await res.json();
   ILLER = Object.keys(obj).sort((a,b)=>a.localeCompare(b,"tr")).map(ad => ({name: ad, districts: obj[ad].map(ilceAd => ({name: ilceAd}))}));
   ilSec.textContent = "";
-  ILLER.forEach((p, i) => {
+  ILLER.forEach((p, i) => { const optE = el("option", "", "", p.name); optE.value = i; eczIlSec.appendChild(optE);
     const opt = el("option", "", "", p.name); opt.value = i; ilSec.appendChild(opt);
   });
   async function otomatikKonumSec(uyar) {
@@ -950,7 +1000,7 @@ async function baslat() {
   }
   await otomatikKonumSec(false);
 
-  ilSec.addEventListener("change", ilceleriDoldur);
+  ilSec.addEventListener("change", ilceleriDoldur); eczIlSec.addEventListener("change", () => eczIlceleriDoldur(true)); eczIlceSec.addEventListener("change", ozelEczaneYukle);
   ilceSec.addEventListener("change", verileriYukle);
   mInp.addEventListener("input", hesapla);
   bSec.addEventListener("change", hesapla);
