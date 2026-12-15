@@ -74,11 +74,11 @@ class Handler(BaseHTTPRequestHandler):
             svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="{c1}"/><stop offset="100%" stop-color="{c2}"/></linearGradient></defs><rect width="120" height="120" rx="24" fill="url(#g)"/><text x="60" y="78" font-size="64" text-anchor="middle">{emo}</text></svg>'
             self.gonder(svg, "image/svg+xml")
         elif yol == "/spiker-ses":
-            metin = qs.get("metin", ["Merhaba"])[0]
+            metin = qs.get("metin", ["Merhaba"])[0][:180]
             q = urllib.parse.quote(metin)
-            tts_url = "https://translate." + "https://google.com" + q
+            tts_url = "https://translate." + "https://googleapis.com" + q
             try:
-                req = urllib.request.Request(tts_url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+                req = urllib.request.Request(tts_url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Referer": "https://translate." + "https://google.com"})
                 with urllib.request.urlopen(req, timeout=8) as r:
                     veri = r.read()
                 self.gonder(veri, "audio/mpeg")
@@ -337,14 +337,17 @@ function spikerKonus() {
   const audio = document.getElementById("radyoAudio");
   if (audio && !audio.paused) audio.volume = 0.08;
   spikerAudio.src = "/spiker-ses?metin=" + encodeURIComponent(cumle) + "&t=" + Date.now();
-  const devam = () => {
+  spikerAudio.onended = () => {
     if (audio && !audio.paused) audio.volume = 1.0;
     const oto = document.getElementById("otoSpiker");
-    if (oto && oto.checked) sonrakiTimer = setTimeout(spikerKonus, 5000);
+    if (oto && oto.checked) sonrakiTimer = setTimeout(spikerKonus, 6000);
   };
-  spikerAudio.onended = devam;
-  spikerAudio.onerror = devam;
-  spikerAudio.play().catch(devam);
+  spikerAudio.onerror = () => {
+    if (audio && !audio.paused) audio.volume = 1.0;
+  };
+  spikerAudio.play().catch(() => {
+    if (audio && !audio.paused) audio.volume = 1.0;
+  });
 }
 
 function hesapla() {
@@ -591,7 +594,7 @@ async function baslat() {
       patlat(r.left + r.width/2, r.top + r.height/2, m.renk);
       el.remove();
     });
-  }, 1300);
+  }, 2200);
 })();
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});
