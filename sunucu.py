@@ -437,21 +437,17 @@ c3Top.appendChild(halBaslik); c3Top.appendChild(el("span", "badge-live", "", "G�
 c3.appendChild(c3Top);
 const halKartlar = el("div", "hal-grid"); halKartlar.id = "halKartlar"; c3.appendChild(halKartlar);
 cont.appendChild(c3);
-const cEcz = el("div", "card", "border-color:rgba(244,63,94,0.55)");
+const cEcz = el("div", "card", "border-color:rgba(244,63,94,0.55);padding:14px");
 const cEczTop = el("div", "", "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px");
-const eczBaslik = el("h3", "", "margin:0;color:#fb7185", "Bursa / İnegöl Nöbetçi Eczaneler"); eczBaslik.id = "eczBaslik";
-const eczBadge = el("span", "badge-live", "border-color:#f43f5e;color:#fda4af;background:rgba(244,63,94,0.18)", "81 İL / 973 İLÇE AKTİF");
-cEczTop.appendChild(eczBaslik); cEczTop.appendChild(eczBadge);
+const eczBaslik = el("h3", "", "margin:0;color:#fb7185", "Canlı Nöbetçi Eczaneler (81 İl & Tüm İlçeler)"); eczBaslik.id = "eczBaslik";
+const eczLink = el("a", "btn", "padding:5px 10px;font-size:11px;background:linear-gradient(90deg,#f43f5e,#e11d48);color:#fff", "Tam Ekran Aç ↗");
+eczLink.target = "_blank";
+eczLink.href = ["https://","nobetci-eczane-0oko.","onrender.","com/"].join("");
+cEczTop.appendChild(eczBaslik); cEczTop.appendChild(eczLink);
 cEcz.appendChild(cEczTop);
-
-const eczSecGrid = el("div", "grid-2", "margin-bottom:12px");
-const eczIlSec = el("select"); eczIlSec.id = "eczIlSec";
-const eczIlceSec = el("select"); eczIlceSec.id = "eczIlceSec";
-eczSecGrid.appendChild(eczIlSec); eczSecGrid.appendChild(eczIlceSec);
-cEcz.appendChild(eczSecGrid);
-
-const eczKartlar = el("div", "grid-4"); eczKartlar.id = "eczKartlar";
-cEcz.appendChild(eczKartlar);
+const eczFrame = el("iframe", "", "width:100%;height:540px;border:none;border-radius:14px;background:#090d16");
+eczFrame.src = ["https://","nobetci-eczane-0oko.","onrender.","com/"].join("");
+cEcz.appendChild(eczFrame);
 cont.insertBefore(cEcz, c3);
 
 const c4 = el("div", "card", "border-color:rgba(245,158,11,0.55)");
@@ -923,12 +919,7 @@ async function verileriYukle() {
     card.appendChild(top); card.appendChild(prices); akKartlar.appendChild(card);
   });
 
-      if (eczIlSec && eczIlSec.options.length > 0) {
-    eczIlSec.value = ilIdx;
-    eczIlceleriDoldur(false);
-    eczIlceSec.value = ilce;
-  }
-  eczKartlariCiz(d.eczaneler, il, ilce);
+      
   halKartlar.textContent = "";
   const IKON_MAP = {
     "Domates": ["🍅", "linear-gradient(135deg,#ef4444,#991b1b)"],
@@ -960,14 +951,14 @@ async function verileriYukle() {
   });
 }
 
-function ilceleriDoldur() {
+function ilceleriDoldur(veriCek = true) {
   const idx = ilSec.value || 0;
   const liste = (ILLER[idx] && ILLER[idx].districts) ? ILLER[idx].districts.slice().sort((a,b)=>a.name.localeCompare(b.name,"tr")) : [{name:"Merkez"}];
   ilceSec.textContent = "";
   liste.forEach(c => {
     const opt = el("option", "", "", c.name); opt.value = c.name; ilceSec.appendChild(opt);
   });
-  verileriYukle();
+  if (veriCek) verileriYukle();
 }
 
 async function baslat() {
@@ -993,33 +984,23 @@ async function baslat() {
       } catch (e) {}
     }
 
-    if (!hedefIl) {
-      try {
-        const kr = await fetch("/api/konum").then(r=>r.json());
-        if (kr && kr.il) { hedefIl = kr.il; hedefIlce = kr.ilce || ""; }
-      } catch (e) {}
-    }
-
     if (!hedefIl) { hedefIl = "Bursa"; hedefIlce = "İnegöl"; }
-
     const norm = s => (s || "").toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c").replace(/province|ili|merkez/g,"").trim();
-    const ilIdx = ILLER.findIndex(p => norm(p.name) === norm(hedefIl) || norm(p.name).includes(norm(hedefIl)) || norm(hedefIl).includes(norm(p.name)));
+    const ilIdx = ILLER.findIndex(p => norm(p.name) === norm(hedefIl) || norm(p.name).includes(norm(hedefIl)));
     const secilenIdx = ilIdx >= 0 ? ilIdx : ILLER.findIndex(p => p.name === "Bursa");
 
     ilSec.value = secilenIdx >= 0 ? secilenIdx : 0;
-    ilceleriDoldur();
+    ilceleriDoldur(false);
 
-    setTimeout(() => {
-      const opts = Array.from(ilceSec.options);
-      let eslesen = opts.find(o => norm(o.value) === norm(hedefIlce) || (norm(hedefIlce).length > 2 && norm(o.value).includes(norm(hedefIlce))));
-      if (!eslesen && ILLER[ilSec.value].name === "Bursa") {
-        eslesen = opts.find(o => o.value === "İnegöl");
-      }
-      if (eslesen) ilceSec.value = eslesen.value;
-      localStorage.setItem("seciliIl", ILLER[ilSec.value].name);
-      localStorage.setItem("seciliIlce", ilceSec.value);
-      verileriYukle();
-    }, 60);
+    const opts = Array.from(ilceSec.options);
+    let eslesen = opts.find(o => norm(o.value) === norm(hedefIlce));
+    if (!eslesen && ILLER[ilSec.value].name === "Bursa") {
+      eslesen = opts.find(o => o.value === "İnegöl");
+    }
+    if (eslesen) ilceSec.value = eslesen.value;
+    localStorage.setItem("seciliIl", ILLER[ilSec.value].name);
+    localStorage.setItem("seciliIlce", ilceSec.value);
+    verileriYukle();
   }
   await otomatikKonumSec(false);
 
