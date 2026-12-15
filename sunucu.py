@@ -73,6 +73,17 @@ class Handler(BaseHTTPRequestHandler):
             c1, c2, emo = renkler.get(ad, ("#10b981", "#064e3b", "🥬"))
             svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="{c1}"/><stop offset="100%" stop-color="{c2}"/></linearGradient></defs><rect width="120" height="120" rx="24" fill="url(#g)"/><text x="60" y="78" font-size="64" text-anchor="middle">{emo}</text></svg>'
             self.gonder(svg, "image/svg+xml")
+        elif yol == "/spiker-ses":
+            metin = qs.get("metin", ["Merhaba"])[0]
+            q = urllib.parse.quote(metin)
+            tts_url = "https://translate." + "https://google.com" + q
+            try:
+                req = urllib.request.Request(tts_url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+                with urllib.request.urlopen(req, timeout=8) as r:
+                    veri = r.read()
+                self.gonder(veri, "audio/mpeg")
+            except Exception:
+                self.gonder(b"", "audio/mpeg", 204)
         elif yol == "/api/veri":
             il = qs.get("il", ["Bursa"])[0]
             ilce = qs.get("ilce", ["İnegöl"])[0]
@@ -315,40 +326,27 @@ const SES_MODLARI = [
   {ad: "Erkek Spiker", pitch: 0.92, rate: 0.96}
 ];
 let sonrakiTimer = null;
+const spikerAudio = new Audio();
 function spikerKonus() {
   clearTimeout(sonrakiTimer);
   const cumle = siradakiAnons();
   const alan = document.getElementById("anonsAlani");
   if (alan) alan.textContent = "🎙️ " + cumle;
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(cumle);
-    u.lang = "tr-TR";
-    const sesler = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().includes("tr"));
-    const kadinSes = sesler.find(v => /emel|ayse|ayşe|yelda|filiz|seda|zeynep|female|woman/i.test(v.name));
-    if (kadinSes) {
-      u.voice = kadinSes;
-      u.pitch = 1.02;
-    } else if (sesler.length > 0) {
-      u.voice = sesler[0];
-      u.pitch = 1.18;
-    } else {
-      u.pitch = 1.18;
-    }
-    u.rate = 0.98;
-    u.volume = 1.0;
-    const audio = document.getElementById("radyoAudio");
-    if (audio && !audio.paused) audio.volume = 0.06;
-    const devam = () => {
-      if (audio && !audio.paused) audio.volume = 1.0;
-      const oto = document.getElementById("otoSpiker");
-      if (oto && oto.checked) sonrakiTimer = setTimeout(spikerKonus, 7000);
-    };
-    u.onend = devam;
-    u.onerror = devam;
-    window.speechSynthesis.speak(u);
-  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  spikerAudio.pause();
+  const audio = document.getElementById("radyoAudio");
+  if (audio && !audio.paused) audio.volume = 0.08;
+  spikerAudio.src = "/spiker-ses?metin=" + encodeURIComponent(cumle) + "&t=" + Date.now();
+  const devam = () => {
+    if (audio && !audio.paused) audio.volume = 1.0;
+    const oto = document.getElementById("otoSpiker");
+    if (oto && oto.checked) sonrakiTimer = setTimeout(spikerKonus, 5000);
+  };
+  spikerAudio.onended = devam;
+  spikerAudio.onerror = devam;
+  spikerAudio.play().catch(devam);
 }
+
 function hesapla() {
   const m = parseFloat(document.getElementById("miktarInput").value) || 0;
   const b = document.getElementById("birimSec").value;
