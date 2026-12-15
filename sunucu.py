@@ -448,15 +448,28 @@ function spikerKonus() {
     }
   };
 
-  spikerAudio.src = "/spiker-ses?metin=" + encodeURIComponent(cumle) + "&t=" + Date.now();
-  if ("preservesPitch" in spikerAudio) spikerAudio.preservesPitch = false;
-  if ("mozPreservesPitch" in spikerAudio) spikerAudio.mozPreservesPitch = false;
-  if ("webkitPreservesPitch" in spikerAudio) spikerAudio.webkitPreservesPitch = false;
-  spikerAudio.volume = spikerSes;
-  spikerAudio.playbackRate = isErkek ? 0.91 : 1.03;
-  spikerAudio.onended = bitir;
-  spikerAudio.onerror = () => tarayiciYedekSes(cumle, buId, bitir);
-  spikerAudio.play().catch(() => tarayiciYedekSes(cumle, buId, bitir));
+  const parcalar = cumle.split(/,\s*/).reduce((acc, p) => {
+    if (!acc.length || (acc[acc.length-1] + ", " + p).length > 130) acc.push(p);
+    else acc[acc.length-1] += ", " + p;
+    return acc;
+  }, []);
+
+  let pIdx = 0;
+  function parcaOku() {
+    if (buId !== aktifKonusmaId) return;
+    if (pIdx >= parcalar.length) { bitir(); return; }
+    const metinParca = parcalar[pIdx++];
+    spikerAudio.src = "/spiker-ses?metin=" + encodeURIComponent(metinParca) + "&t=" + Date.now();
+    if ("preservesPitch" in spikerAudio) spikerAudio.preservesPitch = false;
+    if ("mozPreservesPitch" in spikerAudio) spikerAudio.mozPreservesPitch = false;
+    if ("webkitPreservesPitch" in spikerAudio) spikerAudio.webkitPreservesPitch = false;
+    spikerAudio.volume = spikerSes;
+    spikerAudio.playbackRate = isErkek ? 0.91 : 1.03;
+    spikerAudio.onended = parcaOku;
+    spikerAudio.onerror = () => tarayiciYedekSes(cumle, buId, bitir);
+    spikerAudio.play().catch(() => tarayiciYedekSes(cumle, buId, bitir));
+  }
+  parcaOku();
 }
 
 function yakitHesapla() {
@@ -508,7 +521,7 @@ async function verileriYukle() {
   hesapla();
 
   akKartlar.textContent = "";
-  const mapBase = "https://" + "https://google.com";
+  const mapBase = "https://" + "www." + "google." + "com/maps/search/?api=1&query=";
   d.istasyonlar.forEach(x => {
     const card = el("div", "ist-card");
     const top = el("div", "", "display:flex;justify-content:space-between;align-items:center");
