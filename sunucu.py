@@ -624,7 +624,7 @@ function spikerKonus() {
     sesYumusakGecis(1.0);
     clearTimeout(spikerZamanlayici);
     if (otoChk.checked) {
-      spikerZamanlayici = setTimeout(spikerKonus, 4000);
+      spikerZamanlayici = setTimeout(spikerKonus, 1000);
     }
   };
 
