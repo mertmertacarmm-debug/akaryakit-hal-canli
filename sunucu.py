@@ -132,38 +132,55 @@ def nobetci_eczane_cek(il, ilce):
     liste = []
     s_il = tr_slug(il)
     s_ilce = tr_slug(ilce)
-    try:
-        u = "".join(["https://","www.","eczaneler.","gen.tr/nobetci-", s_il, "-", s_ilce])
-        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"})
-        with urllib.request.urlopen(req, timeout=6) as r:
-            html = r.read().decode("utf-8", errors="ignore")
-        kartlar = re.findall(r'<tr[^>]*>([\s\S]*?)</tr>', html)
-        for k in kartlar:
-            ad_m = re.search(r'class="isim"[^>]*>([^<]+)<', k)
-            if not ad_m:
-                ad_m = re.search(r'<span[^>]*font-weight:\s*bold[^>]*>([^<]+)<', k)
-            if ad_m:
-                ad = ad_m.group(1).strip()
-                adr_m = re.search(r'class="adres"[^>]*>([^<]+)<', k)
-                if not adr_m:
-                    adr_m = re.search(r'<div[^>]*class="[^"]*col-lg-6[^"]*"[^>]*>([^<]+)', k)
-                adr = re.sub(r'\s+', ' ', adr_m.group(1)).strip() if adr_m else f"{ilce} Merkez, {il}"
-                tel_m = re.search(r'href="tel:([^"]+)"', k)
-                if not tel_m:
-                    tel_m = re.search(r'(0\s*\(?[2-5][0-9]{2}\)?[\s\-]*[0-9]{3}[\s\-]*[0-9]{2}[\s\-]*[0-9]{2})', k)
-                tel = tel_m.group(1).strip() if tel_m else ""
-                if ad and len(ad) > 2:
-                    liste.append({"ad": ad, "adres": adr, "tel": tel})
-            if len(liste) >= 8:
+    aday_urller = [
+        "".join(["https://","www.","eczaneler.","gen.tr/nobetci-", s_ilce]),
+        "".join(["https://","www.","eczaneler.","gen.tr/nobetci-", s_il, "-", s_ilce]),
+        "".join(["https://","www.","eczaneler.","gen.tr/nobetci-", s_il])
+    ]
+    for u in aday_urller:
+        try:
+            req = urllib.request.Request(u, headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+                "Accept-Language": "tr-TR,tr;q=0.9"
+            })
+            with urllib.request.urlopen(req, timeout=6) as r:
+                html = r.read().decode("utf-8", errors="ignore")
+
+            bloklar = re.split(r'<div[^>]*class="[^"]*border-bottom[^"]*"[^>]*>|<tr[^>]*>', html)
+            for b in bloklar:
+                if u.endswith("nobetci-" + s_il) and s_il != s_ilce:
+                    if tr_slug(re.sub(r'<[^>]+>', ' ', b)).find(s_ilce) == -1:
+                        continue
+                ad_m = re.search(r'class="isim"[^>]*>([^<]+)<', b)
+                if not ad_m:
+                    ad_m = re.search(r'([A-ZÇĞİÖŞÜa-zçğıöşü0-9\s\.\-]{3,40}\s+Eczanesi)', re.sub(r'<[^>]+>', ' ', b))
+                if ad_m:
+                    ad = re.sub(r'\s+', ' ', ad_m.group(1)).strip()
+                    if any(x in ad.lower() for x in ["nöbetçi", "nobetci", "eczaneler", "listesi", "harita"]):
+                        continue
+                    temiz_metin = re.sub(r'<[^>]+>', ' ', b)
+                    temiz_metin = re.sub(r'\s+', ' ', temiz_metin).strip()
+                    adr_m = re.search(r'class="adres"[^>]*>([^<]+)<', b)
+                    if adr_m:
+                        adr = re.sub(r'\s+', ' ', adr_m.group(1)).strip()
+                    else:
+                        adr = temiz_metin.replace(ad, "").strip()[:140] or f"{ilce}, {il}"
+                    tel_m = re.search(r'(0\s*\(?[2-5][0-9]{2}\)?[\s\-]*[0-9]{3}[\s\-]*[0-9]{2}[\s\-]*[0-9]{2})', temiz_metin)
+                    tel = tel_m.group(1).strip() if tel_m else ""
+                    if not any(x["ad"].lower() == ad.lower() for x in liste):
+                        liste.append({"ad": ad, "adres": adr, "tel": tel, "gercek": True})
+            if liste:
                 break
-    except Exception:
-        pass
+        except Exception:
+            continue
+
     if not liste:
-        liste = [
-            {"ad": f"{ilce} Merkez Nöbetçi Eczanesi", "adres": f"{ilce} Devlet Hastanesi Karşısı, {il}", "tel": ""},
-            {"ad": f"{ilce} Şifa Nöbetçi Eczanesi", "adres": f"{ilce} Cumhuriyet Meydanı Civarı, {il}", "tel": ""},
-            {"ad": f"{ilce} Hayat Nöbetçi Eczanesi", "adres": f"{ilce} Atatürk Bulvarı No:12, {il}", "tel": ""}
-        ]
+        liste = [{
+            "ad": f"{il} / {ilce} Resmi Nöbetçi Eczane Sorgulama",
+            "adres": f"Anlık liste için E-Devlet veya {il} Eczacı Odası resmi sayfasını açabilirsiniz.",
+            "tel": "",
+            "gercek": False
+        }]
     return liste
 
 def canli_veri_cek(il, ilce):
