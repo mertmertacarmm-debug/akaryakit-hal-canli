@@ -444,7 +444,7 @@ function spikerKonus() {
     if (otoChk.checked) {
       sonrakiTimer = setTimeout(() => {
         if (buId === aktifKonusmaId) spikerKonus();
-      }, 2500);
+      }, 4500);
     }
   };
 
@@ -468,10 +468,10 @@ function spikerKonus() {
     if ("mozPreservesPitch" in spikerAudio) spikerAudio.mozPreservesPitch = false;
     if ("webkitPreservesPitch" in spikerAudio) spikerAudio.webkitPreservesPitch = false;
     spikerAudio.volume = spikerSes;
-    spikerAudio.playbackRate = isErkek ? 0.91 : 1.03;
+    spikerAudio.playbackRate = isErkek ? 0.85 : 0.90;
     spikerAudio.onended = () => {
       if (buId !== aktifKonusmaId) return;
-      setTimeout(parcaOku, 350);
+      setTimeout(parcaOku, 650);
     };
     spikerAudio.onerror = () => tarayiciYedekSes(cumle, buId, bitir);
     spikerAudio.play().catch(() => tarayiciYedekSes(cumle, buId, bitir));
