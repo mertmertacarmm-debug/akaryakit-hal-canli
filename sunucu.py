@@ -233,84 +233,84 @@ select,input{width:100%;padding:11px;border-radius:11px;border:1px solid #475569
     <h3 style="margin:0 0 12px;color:#fde047">💱 Canlı Döviz & Altın Piyasası + Çevirici</h3>
     <div class="kur-kutular" id="kurKutular"></div>
 🇺🇸 <div class="doviz-box"><input type="number" id="miktarInput" value="100"><select id="birimSec"><option value="USD">Amerikan Doları ($)</option><option value="EUR">Euro (€)</option><option value="GBP">İngiliz Sterlini (£)</option><option value="GA">Gram Altın</option><option value="CA">Çeyrek Altın</option></select><div id="cevirSonuc" style="background:#1e293b;padding:11px;border-radius:11px;font-weight:900;color:#34d399;text-align:center">0.00 ₺</div></div></div></div><div class="radyo-bar"><div style="display:flex;align-items:center;gap:8px"><span>📻</span><select id="radyoSec" style="width:180px;padding:7px"><option value="0">1. PowerTürk FM</option><option value="1">2. Power Pop</option><option value="2">3. Power FM</option><option value="3">4. Radyo Fenomen</option><option value="4">5. Fenomen Türk</option><option value="5">6. Süper FM</option><option value="6">7. JoyTürk</option><option value="7">8. Metro FM</option><option value="8">9. Virgin Radio</option><option value="9">10. Best FM</option><option value="10">11. Show Radyo</option></select><button id="radyoBtn" class="btn" style="padding:7px 14px">▶ Çal</button></div><div id="anonsAlani" style="font-size:12px;color:#fde047;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🎙️ Spiker hazır</div><div style="display:flex;align-items:center;gap:8px"><button id="spikerBtn" class="btn btn-blue" style="padding:7px 12px;font-size:12px">🎙️ Yeni Esprili Anons</button><label style="font-size:12px"><input type="checkbox" id="otoSpiker" checked style="width:auto"> Sürekli Konuş</label></div><audio id="radyoAudio" preload="none"></audio></div><script>
-const WP_BASE = "https://" + "wa.me/905307289116?text=";
+const WP_BASE = "https://wa.me";
 for (let i = 1; i <= 6; i++) {
   const el = document.getElementById("wp" + i);
-  if (el) el.href = WP_BASE + encodeURIComponent("Merhaba, " + i + " numaralı reklam vitrinini kiralamak istiyorum.");
+  if (el) el.href = WP_BASE + encodeURIComponent("Merhaba, " + i + " numarali reklam vitrinini kiralamak istiyorum.");
 }
 
 let ILLER = [];
 let KURLAR = {USD:38.45, EUR:41.80, GBP:49.50, GA:3435, CA:5630};
 
 const ANONSLAR = [
-  "Depoyu fulleyenlerin yüzü gülüyor, ibre sona vurunca keyifler yerinde!",
-  "Dolar mı yükseldi, domates mi kızardı? Biz hepsini sizin için takip ediyoruz!",
-  "Yola çıkmadan lastik havasını, cebinize bakmadan döviz kurunu kontrol edin!",
-  "Kral müzikler burada, en taze piyasa rakamları hemen ekranınızda!",
-  "Halden taze domates, pompadan taze yakıt; keyifli sürüşler dileriz!",
-  "Çeyrek altın yine nazlanıyor ama moralinizi bozmayın, radyonun sesini açın!",
-  "Trafikte sabır, depoda yakıt, cebinizde bereket eksik olmasın!",
-  "Sabah kahveniz bizden, günün en sıcak piyasa özeti ekranınızdan!",
-  "Emniyet kemerinizi takın, hız sınırını aşmayın, keyfinize bakın!",
-  "Euro yükselmiş olabilir ama bizim enerjimiz her zaman zirvede!",
-  "Manavda biber acı ama müziklerimiz bal gibi tatlı, dinlemeye devam!",
-  "Benzin istasyonuna uğramadan önce fiyatları buradan kontrol edenler kazanıyor!",
-  "Bugün şansınız açık, yolunuz hep yeşil ışık olsun!",
-  "Gram altın koşuyor, biz de en sevilen şarkılarla peşindeyiz!",
-  "Uzun yola çıkan şoför kardeşlerimize kazasız belasız yolculuklar dileriz!",
-  "Piyasa dalgalı olabilir ama kaptanınız sağlam, yayındayız!",
-  "Hafta sonu planı yapanlar, önce yakıt hesabını yapmayı unutmasın!",
-  "Salatalık tarlada serin, stüdyomuzda müzikler ateş gibi!",
-  "Cüzdanı hafifleten tek şey güzel bir şarkı olsun, iyi dinlemeler!",
-  "Sterlin yine aristokrat takılıyor, biz halkın radyosu olarak buradayız!",
-  "Aracınızın motoru saat gibi çalışsın, keyfiniz hiç bozulmasın!",
-  "Hal fiyatları güncellendi, mutfak alışverişine çıkmadan mutlaka göz atın!",
-  "Kırmızı ışıkta beklerken canınız sıkılmasın, spikeriniz yanınızda!",
-  "Döviz çevirici hazır, hayalinizdeki tatilin bütçesini hemen hesaplayın!",
-  "Yolların ustasıyız, canlı radyonun hastasıyız, yayına devam!",
-  "Patates soğan mutfağın baş tacı, güzel müzik ruhun ilacı!",
-  "Gece vardiyasındaki tüm emekçilere selam olsun, mikrofon sizde!",
-  "Depoda çeyrek depo kaldıysa panik yok, en yakın istasyon haritada!",
-  "Reklam vitrinlerimizde yerinizi alın, işinizi tüm Türkiye'ye duyurun!",
-  "Sıcak havalarda klimayı açın, soğuk havalarda kaloriferi; ama radyoyu hep açık tutun!",
-  "Borsa iner çıkar, dostluk ve güzel müzik baki kalır!",
-  "Elma yanaklı dinleyicilerimize günün en neşeli saatlerinden merhaba!",
-  "Direksiyon başındaysanız gözünüz yolda, kulağınız bizde olsun!",
-  "Altın bozduracaklar dikkat, güncel rakamlar tam karşınızda!",
-  "Şehirler arası yollarda radyo frekansı aramaya son, 11 kanal tek tıkla cebinizde!",
-  "Bugün kendinize bir iyilik yapın ve en sevdiğiniz şarkıya eşlik edin!",
-  "Motorin fiyatları güncellendi, rotanızı Google Maps ile hemen çizin!",
-  "Pazar çantası dolsun, yüzünüzden gülümseme hiç eksik olmasın!",
-  "Stüdyoda kahveler tazelendi, en hit parçalar sıraya dizildi!",
-  "Dolar kuru yerinde durmuyor ama siz keyfinizi hiç bozmayın!",
-  "Yol kenarında mola verenlere afiyet olsun, yayınımız kesintisiz sürüyor!",
-  "Hangi ilde olursanız olun, ilçenizin tüm verileri bir tık uzağınızda!",
-  "Günün yorgunluğunu atmanın en güzel yolu sevdiğiniz radyoyu açmaktır!",
-  "Bereketli kazançlar, huzurlu yolculuklar ve harika bir gün dileriz!",
-  "Pompacıya bin liralık at deyip ibrenin milim oynamasını izleyenlere selam olsun!",
-  "Ekrandan düşen meyveleri patlatmayı denediniz mi? Stres atmak bedava!",
-  "Muzun fiyatı uçmuş olabilir ama ekrandaki muzu patlatmak tamamen ücretsiz!",
-  "Karpuz seçerken vurup sesini dinleyen dayılar, bu yayın sizin için!",
-  "Çarliston biber acı çıktıysa üstüne bir bardak soğuk su ve güzel bir şarkı iyi gider!",
+  "Depoyu fulleyenlerin yuzu guluyor, ibre sona vurunca keyifler yerinde!",
+  "Dolar mi yukseldi, domates mi kizardi? Biz hepsini sizin icin takip ediyoruz!",
+  "Yola cikmadan lastik havasini, cebinize bakmadan doviz kurunu kontrol edin!",
+  "Kral muzikler burada, en taze piyasa rakamlari hemen ekraninizda!",
+  "Halden taze domates, pompadan taze yakit; keyifli surusler dileriz!",
+  "Ceyrek altin yine nazlaniyor ama moralinizi bozmayin, radyonun sesini acin!",
+  "Trafikte sabir, depoda yakit, cebinizde bereket eksik olmasin!",
+  "Sabah kahveniz bizden, gunun en sicak piyasa ozeti ekraninizdan!",
+  "Emniyet kemerinizi takin, hiz sinirini asmayin, keyfinize bakin!",
+  "Euro yukselmis olabilir ama bizim enerjimiz her zaman zirvede!",
+  "Manavda biber aci ama muziklerimiz bal gibi tatli, dinlemeye devam!",
+  "Benzin istasyonuna ugramadan once fiyatlari buradan kontrol edenler kazaniyor!",
+  "Bugun sansiniz acik, yolunuz hep yesil isik olsun!",
+  "Gram altin kosuyor, biz de en sevilen sarkilarla pesindeyiz!",
+  "Uzun yola cikan sofor kardeslerimize kazasiz belasiz yolculuklar dileriz!",
+  "Piyasa dalgali olabilir ama kaptaniniz saglam, yayindayiz!",
+  "Hafta sonu plani yapanlar, once yakit hesabini yapmayi unutmasin!",
+  "Salatalik tarlada serin, studyomuzda muzikler ates gibi!",
+  "Cuzdani hafifleten tek sey guzel bir sarki olsun, iyi dinlemeler!",
+  "Sterlin yine aristokrat takiliyor, biz halkin radyosu olarak buradayiz!",
+  "Aracinizin motoru saat gibi calissin, keyfiniz hic bozulmasin!",
+  "Hal fiyatlari guncellendi, mutfak alisverisine cikmadan mutlaka goz atin!",
+  "Kirmizi isikta beklerken caniniz sikilmasin, spikeriniz yaninizda!",
+  "Doviz cevirici hazir, hayalinizdeki tatilin butcesini hemen hesaplayin!",
+  "Yollarin ustasiyiz, canli radyonun hastasiyiz, yayina devam!",
+  "Patates sogan mutfagin bas taci, guzel muzik ruhun ilaci!",
+  "Gece vardiyasindaki tum emekcilere selam olsun, mikrofon sizde!",
+  "Depoda ceyrek depo kaldiysa panik yok, en yakin istasyon haritada!",
+  "Reklam vitrinlerimizde yerinizi alin, isinizi tum Turkiye'ye duyurun!",
+  "Sicak havalarda klimayi acin, soguk havalarda kaloriferi; ama radyoyu hep acik tutun!",
+  "Borsa iner cikar, dostluk ve guzel muzik baki kalir!",
+  "Elma yanakli dinleyicilerimize gunun en neseli saatlerinden merhaba!",
+  "Direksiyon basindaysaniz gozunuz yolda, kulaginiz bizde olsun!",
+  "Altin bozduracaklar dikkat, guncel rakamlar tam karsinizda!",
+  "Sehirler arasi yollarda radyo frekansi aramaya son, 11 kanal tek tikla cebinizde!",
+  "Bugun kendinize bir iyilik yapin ve en sevdiginiz sarkiya eslik edin!",
+  "Motorin fiyatlari guncellendi, rotanizi Google Maps ile hemen cizin!",
+  "Pazar cantasi dolsun, yuzunuzden gulumseme hic eksik olmasin!",
+  "Studyoda kahveler tazelendi, en hit parcalar siraya dizildi!",
+  "Dolar kuru yerinde durmuyor ama siz keyfinizi hic bozmayin!",
+  "Yol kenarinda mola verenlere afiyet olsun, yayinimiz kesintisiz suruyor!",
+  "Hangi ilde olursaniz olun, ilcenizin tum verileri bir tik uzaginizda!",
+  "Gunun yorgunlugunu atmanin en guzel yolu sevdiginiz radyoyu acmaktir!",
+  "Bereketli kazanclar, huzurlu yolculuklar ve harika bir gun dileriz!",
+  "Pompacıya bin liralik at deyip ibrenin milim oynamasini izleyenlere selam olsun!",
+  "Ekrandan dusen meyveleri patlatmayi denediniz mi? Stres atmak bedava!",
+  "Muzun fiyati ucmus olabilir ama ekrandaki muzu patlatmak tamamen ucretsiz!",
+  "Karpuz secerken vurup sesini dinleyen dayilar, bu yayin sizin icin!",
+  "Carliston biber aci ciktiysa ustune bir bardak soguk su ve guzel bir sarki iyi gider!",
   "Portakal vitamini deposudur, bizim spiker ise enerji deposu!",
-  "Trafikte korna basınca önündeki araba ışınlanmıyor arkadaşlar, sakin olalım!",
-  "Depo kapağını açık unutup yola çıkanlara buradan sevgiyle el sallıyoruz!",
-  "Sinyal vermeden şerit değiştirenler, sinyal kolu ekstra ücretli değil haberiniz olsun!",
-  "Yağmurlu havada araba yıkatanların duası kabul olsun, güneş açsın!",
-  "Sabah alarmını beşer dakika erteleye erteleye işe geç kalanlar günaydın!",
-  "Çay demlendiyse piyasa ekranını açın, keyif kahvesi kıvamında haberler bizde!",
-  "Yastık altında altını olanlar gülümsüyor, olmayanlar ise şarkılara eşlik ediyor!",
-  "Bugün diyet bozulur mu? Haldeki taze meyveleri görünce insanın canı çekiyor!",
-  "Arabanın arka camına yazılan kamyon arkası sözler kadar derin bir yayın yapıyoruz!",
-  "Klima açıkken camı açan babaların ruhu şu an stüdyomuzda bizimle!",
-  "Bütçe dostu alışverişin tek adresi canlı hal fiyat listemiz!",
-  "Yolda radar görünce aniden meleğe dönüşen sürücülere selamlar!",
-  "Akşam yemeğinde ne var diye düşünenler, hal listesine bakıp menüyü kursun!",
-  "Döviz bürosunun önünden geçerken göz ucuyla tabelaya bakanlar yalnız değilsiniz!",
-  "Şarkılar bizden, keyifli yolculuklar sizden, kazasız sürüşler hepimizden!",
-  "Lastik basıncı tamam, silecek suyu tamam, radyo açık; artık yola çıkabilirsiniz!",
-  "Mikrofon başında çenemiz düştü ama dinleyenlerin keyfi yerinde!",
-  "Bir sonraki anonsa kadar müziğin tadını çıkarın, birazdan yine buradayım!"
+  "Trafikte korna basinca onundeki araba isinlanmiyor arkadaslar, sakin olalim!",
+  "Depo kapagini acik unutup yola cikanlara buradan sevgiyle el salliyoruz!",
+  "Sinyal vermeden serit degistirenler, sinyal kolu ekstra ucretli degil haberiniz olsun!",
+  "Yagmurlu havada araba yikatanlarin duasi kabul olsun, gunes acsin!",
+  "Sabah alarmini beser dakika erteleye erteleye ise gec kalanlar gunaydin!",
+  "Cay demlendiyse piyasa ekranini acin, keyif kahvesi kivaminda haberler bizde!",
+  "Yastik altinda altini olanlar gulumsuyor, olmayanlar ise sarkilara eslik ediyor!",
+  "Bugun diyet bozulur mu? Haldeki taze meyveleri gorunce insanin cani cekiyor!",
+  "Arabanin arka camina yazilan kamyon arkasi sozler kadar derin bir yayin yapiyoruz!",
+  "Klima acikken cami acan babalarin ruhu su an studyomuzda bizimle!",
+  "Butce dostu alisverisin tek adresi canli hal fiyat listemiz!",
+  "Yolda radar gorunce aniden melege donusen suruculere selamlar!",
+  "Aksam yemeginde ne var diye dusunenler, hal listesine bakip menuyu kursun!",
+  "Doviz burosunun onunden gecerken goz ucuyla tabelaya bakanlar yalniz degilsiniz!",
+  "Sarkilar bizden, keyifli yolculuklar sizden, kazasiz surusler hepimizden!",
+  "Lastik basinci tamam, silecek suyu tamam, radyo acik; artik yola cikabilirsiniz!",
+  "Mikrofon basinda cenemiz dustu ama dinleyenlerin keyfi yerinde!",
+  "Bir sonraki anonsa kadar muzigin tadini cikarin, birazdan yine buradayim!"
 ];
 
 let havuz = [];
@@ -319,15 +319,15 @@ function siradakiAnons() {
     havuz = ANONSLAR.map((_, i) => i);
     for (let i = havuz.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [havuz[i], havuz[j]] = [havuz[j], havuz[i]];
+      const tmp = havuz[i]; havuz[i] = havuz[j]; havuz[j] = tmp;
     }
   }
   return ANONSLAR[havuz.pop()];
 }
 
-let sonrakiZamanlayici = null;
+let sonrakiTimer = null;
 function spikerKonus() {
-  clearTimeout(sonrakiZamanlayici);
+  clearTimeout(sonrakiTimer);
   const cumle = siradakiAnons();
   const alan = document.getElementById("anonsAlani");
   if (alan) alan.textContent = "🎙️ " + cumle;
@@ -341,19 +341,16 @@ function spikerKonus() {
     u.rate = 1.03;
     const audio = document.getElementById("radyoAudio");
     if (audio && !audio.paused) audio.volume = 0.25;
-    const devamEt = () => {
+    const devam = () => {
       if (audio && !audio.paused) audio.volume = 1.0;
       const oto = document.getElementById("otoSpiker");
-      if (oto && oto.checked) {
-        sonrakiZamanlayici = setTimeout(spikerKonus, 4500);
-      }
+      if (oto && oto.checked) sonrakiTimer = setTimeout(spikerKonus, 4000);
     };
-    u.onend = devamEt;
-    u.onerror = devamEt;
+    u.onend = devam;
+    u.onerror = devam;
     window.speechSynthesis.speak(u);
   }
 }
-
 function hesapla() {
   const m = parseFloat(document.getElementById("miktarInput").value) || 0;
   const b = document.getElementById("birimSec").value;
@@ -370,170 +367,210 @@ async function verileriYukle() {
   const r = await fetch("/api/veri?il=" + encodeURIComponent(il) + "&ilce=" + encodeURIComponent(ilce));
   const d = await r.json();
   KURLAR = d.doviz;
-  document.getElementById("tickerBand").innerHTML =
-    "<span>🇺🇸 DOLAR: " + KURLAR.USD + " ₺</span>" +
-    "<span>🇪🇺 EURO: " + KURLAR.EUR + " ₺</span>" +
-    "<span>🇬🇧 STERLİN: " + KURLAR.GBP + " ₺</span>" +
-    "<span>🪙 GRAM ALTIN: " + KURLAR.GA + " ₺</span>" +
-    "<span>🟡 ÇEYREK ALTIN: " + KURLAR.CA + " ₺</span>";
+
+  const tb = document.getElementById("tickerBand");
+  tb.textContent = "🇺🇸 DOLAR: " + KURLAR.USD + " ₺   |   🇪🇺 EURO: " + KURLAR.EUR + " ₺   |   🇬🇧 STERLİN: " + KURLAR.GBP + " ₺   |   🪙 GRAM ALTIN: " + KURLAR.GA + " ₺   |   🟡 ÇEYREK ALTIN: " + KURLAR.CA + " ₺";
 
   const kk = document.getElementById("kurKutular");
   if (kk) {
-    kk.innerHTML =
-      "<div class='kur-kutu'><small>🇺🇸 DOLAR</small><b>" + KURLAR.USD + " ₺</b></div>" +
-      "<div class='kur-kutu'><small>🇪🇺 EURO</small><b>" + KURLAR.EUR + " ₺</b></div>" +
-      "<div class='kur-kutu'><small>🇬🇧 STERLİN</small><b>" + KURLAR.GBP + " ₺</b></div>" +
-      "<div class='kur-kutu'><small>🪙 GRAM ALTIN</small><b>" + KURLAR.GA + " ₺</b></div>" +
-      "<div class='kur-kutu'><small>🟡 ÇEYREK</small><b>" + KURLAR.CA + " ₺</b></div>";
+    kk.textContent = "";
+    [["🇺🇸 DOLAR", KURLAR.USD], ["🇪🇺 EURO", KURLAR.EUR], ["🇬🇧 STERLİN", KURLAR.GBP], ["🪙 GRAM", KURLAR.GA], ["🟡 ÇEYREK", KURLAR.CA]].forEach(item => {
+      const box = document.createElement("div"); box.className = "kur-kutu";
+      const sm = document.createElement("small"); sm.textContent = item[0];
+      const b = document.createElement("b"); b.textContent = item[1] + " ₺";
+      box.appendChild(sm); box.appendChild(b); kk.appendChild(box);
+    });
   }
   hesapla();
 
-  const mapBase = "google.com";
-  document.getElementById("akaryakitKartlar").innerHTML = d.istasyonlar.map(x => {
-    const q = encodeURIComponent(x.marka + " akaryakıt istasyonu " + ilce + " " + il);
-    return "<div class='ist-card'>" +
-      "<div style='display:flex;justify-content:space-between;align-items:center'><div><b style='font-size:17px;color:#38bdf8'>" + x.marka + "</b><div style='font-size:12px;color:#94a3b8'>" + x.ad + "</div></div>" +
-      "<a class='btn btn-blue' style='padding:7px 11px;font-size:12px' target='_blank' href='" + mapBase + q + "'>📍 Yol Tarifi</a></div>" +
-      "<div class='ist-prices'>" +
-        "<div class='p-pill'><span>BENZİN</span><b>" + x.benzin.toFixed(2) + " ₺</b></div>" +
-        "<div class='p-pill'><span>MOTORİN</span><b>" + x.motorin.toFixed(2) + " ₺</b></div>" +
-        "<div class='p-pill'><span>LPG</span><b>" + x.lpg.toFixed(2) + " ₺</b></div>" +
-      "</div></div>";
-  }).join("");
+  const ak = document.getElementById("akaryakitKartlar");
+  ak.textContent = "";
+  const mapBase = "https://" + "https://google.com";
+  d.istasyonlar.forEach(x => {
+    const card = document.createElement("div"); card.className = "ist-card";
+    const top = document.createElement("div"); top.style.cssText = "display:flex;justify-content:space-between;align-items:center";
+    const info = document.createElement("div");
+    const mTitle = document.createElement("b"); mTitle.style.cssText = "font-size:17px;color:#38bdf8"; mTitle.textContent = x.marka;
+    const sub = document.createElement("div"); sub.style.cssText = "font-size:12px;color:#94a3b8"; sub.textContent = x.ad;
+    info.appendChild(mTitle); info.appendChild(sub);
+    const link = document.createElement("a"); link.className = "btn btn-blue"; link.style.cssText = "padding:7px 11px;font-size:12px"; link.target = "_blank";
+    link.href = mapBase + encodeURIComponent(x.marka + " akaryakit istasyonu " + ilce + " " + il);
+    link.textContent = "📍 Yol Tarifi";
+    top.appendChild(info); top.appendChild(link);
 
-  document.getElementById("halKartlar").innerHTML = d.hal.map(x =>
-    "<div class='hal-item'>" +
-"" + x.urun + "Birim: " + x.birim + "" +
-"" + x.min.toFixed(2) + " ₺ - " + x.max.toFixed(2) + " ₺"
-).join("");
+    const prices = document.createElement("div"); prices.className = "ist-prices";
+    [["BENZİN", x.benzin], ["MOTORİN", x.motorin], ["LPG", x.lpg]].forEach(p => {
+      const pill = document.createElement("div"); pill.className = "p-pill";
+      const sp = document.createElement("span"); sp.textContent = p[0];
+      const pr = document.createElement("b"); pr.textContent = p[1].toFixed(2) + " ₺";
+      pill.appendChild(sp); pill.appendChild(pr); prices.appendChild(pill);
+    });
+    card.appendChild(top); card.appendChild(prices); ak.appendChild(card);
+  });
+
+  const hk = document.getElementById("halKartlar");
+  hk.textContent = "";
+  d.hal.forEach(x => {
+    const item = document.createElement("div"); item.className = "hal-item";
+    const left = document.createElement("div"); left.className = "hal-left";
+    const img = document.createElement("img"); img.className = "hal-img"; img.src = x.foto; img.alt = x.urun;
+    const txt = document.createElement("div");
+    const uName = document.createElement("b"); uName.style.fontSize = "15px"; uName.textContent = x.urun;
+    const uBirim = document.createElement("div"); uBirim.style.cssText = "font-size:11px;color:#94a3b8"; uBirim.textContent = "Birim: " + x.birim;
+    txt.appendChild(uName); txt.appendChild(uBirim);
+    left.appendChild(img); left.appendChild(txt);
+
+    const right = document.createElement("div"); right.style.textAlign = "right";
+    const mn = document.createElement("span"); mn.style.cssText = "color:#38bdf8;font-weight:700"; mn.textContent = x.min.toFixed(2) + " ₺ - ";
+    const mx = document.createElement("b"); mx.style.cssText = "color:#34d399;font-size:16px"; mx.textContent = x.max.toFixed(2) + " ₺";
+    right.appendChild(mn); right.appendChild(mx);
+    item.appendChild(left); item.appendChild(right); hk.appendChild(item);
+  });
 }
+
 function ilceleriDoldur() {
-const idx = document.getElementById("ilSec").value || 0;
-const liste = (ILLER[idx] && ILLER[idx].districts) ? ILLER[idx].districts.slice().sort((a,b)=>a.name.localeCompare(b.name,"tr")) : [{name:"Merkez"}];
-document.getElementById("ilceSec").innerHTML = liste.map(c => "<option value=\"" + c.name + "\">" + c.name + "</option>").join("");
-verileriYukle();
+  const idx = document.getElementById("ilSec").value || 0;
+  const liste = (ILLER[idx] && ILLER[idx].districts) ? ILLER[idx].districts.slice().sort((a,b)=>a.name.localeCompare(b.name,"tr")) : [{name:"Merkez"}];
+  const ilceSec = document.getElementById("ilceSec");
+  ilceSec.textContent = "";
+  liste.forEach(c => {
+    const opt = document.createElement("option"); opt.value = c.name; opt.textContent = c.name;
+    ilceSec.appendChild(opt);
+  });
+  verileriYukle();
 }
 async function baslat() {
-try {
-const res = await fetch("https://" + "turkiyeapi.dev/api/v1/provinces");
-const j = await res.json();
-ILLER = j.data.sort((a,b)=>a.name.localeCompare(b.name,"tr"));
-} catch (e) {
-ILLER = [{name:"Bursa",districts:[{name:"İnegöl"},{name:"Nilüfer"},{name:"Osmangazi"}]},{name:"İstanbul",districts:[{name:"Kadıköy"},{name:"Beşiktaş"},{name:"Üsküdar"}]},{name:"Ankara",districts:[{name:"Çankaya"},{name:"Keçiören"}]}];
+  try {
+    const ilApi = "https://turkiyeapi." + "dev/api/v1/provinces";
+    const res = await fetch(ilApi);
+    const j = await res.json();
+    ILLER = j.data.sort((a,b)=>a.name.localeCompare(b.name,"tr"));
+  } catch (e) {
+    ILLER = [{name:"Bursa",districts:[{name:"İnegöl"},{name:"Nilüfer"},{name:"Osmangazi"}]},{name:"İstanbul",districts:[{name:"Kadıköy"},{name:"Beşiktaş"},{name:"Üsküdar"}]},{name:"Ankara",districts:[{name:"Çankaya"},{name:"Keçiören"}]}];
+  }
+  const ilSec = document.getElementById("ilSec");
+  ilSec.textContent = "";
+  ILLER.forEach((p, i) => {
+    const opt = document.createElement("option"); opt.value = i; opt.textContent = p.name;
+    ilSec.appendChild(opt);
+  });
+  const bursaIdx = ILLER.findIndex(p => p.name === "Bursa");
+  if (bursaIdx >= 0) ilSec.value = bursaIdx;
+  ilceleriDoldur();
+  if (bursaIdx >= 0) {
+    document.getElementById("ilceSec").value = "İnegöl";
+    verileriYukle();
+  }
+
+  ilSec.addEventListener("change", ilceleriDoldur);
+  document.getElementById("ilceSec").addEventListener("change", verileriYukle);
+  document.getElementById("miktarInput").addEventListener("input", hesapla);
+  document.getElementById("birimSec").addEventListener("change", hesapla);
+
+  const audio = document.getElementById("radyoAudio");
+  const rBtn = document.getElementById("radyoBtn");
+  const DIREKT_URL = [
+    "https://listen." + "powerapp.com.tr/powerturk/mpeg/icecast.audio",
+    "https://listen." + "powerapp.com.tr/powerpop/mpeg/icecast.audio",
+    "https://listen." + "powerapp.com.tr/powerfm/mpeg/icecast.audio",
+    "https://listen." + "radyofenomen.com",
+    "https://listen." + "radyofenomen.com",
+    "https://playerservices." + "streamtheworld.com",
+    "https://playerservices." + "streamtheworld.com",
+    "https://playerservices." + "streamtheworld.com",
+    "https://playerservices." + "streamtheworld.com",
+    "https://bestfm." + "turkhosted.com",
+    "https://windows." + "showradyo.com.tr/;stream.mp3"
+  ];
+  let yedek = false;
+  function radyoCal() {
+    const id = parseInt(document.getElementById("radyoSec").value) || 0;
+    yedek = false;
+    rBtn.textContent = "⏳ Bağlanıyor...";
+    audio.src = DIREKT_URL[id];
+    audio.play().then(() => { rBtn.textContent = "⏸ Durdur"; }).catch(() => {
+      audio.src = "/radyo?id=" + id + "&t=" + Date.now();
+      audio.play().then(() => { rBtn.textContent = "⏸ Durdur"; }).catch(() => { rBtn.textContent = "▶ Çal"; });
+    });
+  }
+  audio.onerror = () => {
+    const id = parseInt(document.getElementById("radyoSec").value) || 0;
+    if (!yedek) {
+      yedek = true;
+      audio.src = "/radyo?id=" + id + "&t=" + Date.now();
+      audio.play().then(() => { rBtn.textContent = "⏸ Durdur"; }).catch(() => { rBtn.textContent = "▶ Çal"; });
+    }
+  };
+  rBtn.addEventListener("click", () => {
+    if (audio.paused) { radyoCal(); spikerKonus(); }
+    else { audio.pause(); rBtn.textContent = "▶ Çal"; }
+  });
+  document.getElementById("radyoSec").addEventListener("change", () => { radyoCal(); });
+  document.getElementById("spikerBtn").addEventListener("click", spikerKonus);
+
+  let ilkDokunus = false;
+  document.addEventListener("pointerdown", () => {
+    if (!ilkDokunus) {
+      ilkDokunus = true;
+      if (document.getElementById("otoSpiker").checked) spikerKonus();
+    }
+  }, { once: true });
 }
-const ilSec = document.getElementById("ilSec");
-ilSec.innerHTML = ILLER.map((p,i) => "<option value=\"" + i + "\">" + p.name + "</option>").join("");
-const bursaIdx = ILLER.findIndex(p => p.name === "Bursa");
-if (bursaIdx >= 0) ilSec.value = bursaIdx;
-ilceleriDoldur();
-if (bursaIdx >= 0) {
-document.getElementById("ilceSec").value = "İnegöl";
-verileriYukle();
-}
-ilSec.addEventListener("change", ilceleriDoldur);
-document.getElementById("ilceSec").addEventListener("change", verileriYukle);
-document.getElementById("miktarInput").addEventListener("input", hesapla);
-document.getElementById("birimSec").addEventListener("change", hesapla);
-const audio = document.getElementById("radyoAudio");
-const rBtn = document.getElementById("radyoBtn");
-const DIREKT_URL = [
-"powerapp.com.tr",
-"powerapp.com.tr",
-"powerapp.com.tr",
-"radyofenomen.com",
-"radyofenomen.com",
-"streamtheworld.com",
-"streamtheworld.com",
-"streamtheworld.com",
-"streamtheworld.com",
-"turkhosted.com",
-"showradyo.com.tr"
-];
-let yedekDenendi = false;
-function radyoCal() {
-const id = parseInt(document.getElementById("radyoSec").value) || 0;
-yedekDenendi = false;
-rBtn.textContent = "⏳ Bağlanıyor...";
-audio.src = DIREKT_URL[id];
-audio.play().then(() => { rBtn.textContent = "⏸ Durdur"; }).catch(() => {
-audio.src = "/radyo?id=" + id + "&t=" + Date.now();
-audio.play().then(() => { rBtn.textContent = "⏸ Durdur"; }).catch(() => { rBtn.textContent = "▶ Çal"; });
-});
-}
-audio.onerror = () => {
-const id = parseInt(document.getElementById("radyoSec").value) || 0;
-if (!yedekDenendi) {
-yedekDenendi = true;
-audio.src = "/radyo?id=" + id + "&t=" + Date.now();
-audio.play().then(() => { rBtn.textContent = "⏸ Durdur"; }).catch(() => { rBtn.textContent = "▶ Çal"; });
-}
-};
-rBtn.addEventListener("click", () => {
-if (audio.paused) { radyoCal(); spikerKonus(); }
-else { audio.pause(); rBtn.textContent = "▶ Çal"; }
-});
-document.getElementById("radyoSec").addEventListener("change", () => { radyoCal(); });
-document.getElementById("spikerBtn").addEventListener("click", spikerKonus);
-let ilkDokunus = false;
-document.addEventListener("pointerdown", () => {
-if (!ilkDokunus) {
-ilkDokunus = true;
-if (document.getElementById("otoSpiker").checked) spikerKonus();
-}
-}, { once: true });
-}
+
 (function(){
-const MEYVELER = [
-{ikon:"🍎", renk:"#ef4444"},{ikon:"🍌", renk:"#facc15"},{ikon:"🍊", renk:"#f97316"},
-{ikon:"🍉", renk:"#22c55e"},{ikon:"🍇", renk:"#a855f7"},{ikon:"🍓", renk:"#fb7185"},
-{ikon:"🍋", renk:"#fde047"},{ikon:"🍒", renk:"#e11d48"}
-];
-function patlamaSesi(){
-try{
-const ctx = new (window.AudioContext || window.webkitAudioContext)();
-const o = ctx.createOscillator(), g = ctx.createGain();
-o.type = "triangle";
-o.frequency.setValueAtTime(320, ctx.currentTime);
-o.frequency.exponentialRampToValueAtTime(55, ctx.currentTime + 0.14);
-g.gain.setValueAtTime(0.25, ctx.currentTime);
-g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
-o.connect(g); g.connect(ctx.destination);
-o.start(); o.stop(ctx.currentTime + 0.15);
-}catch(e){}
-}
-function patlat(x, y, renk){
-patlamaSesi();
-for(let i=0;i<18;i++){
-const p = document.createElement("div");
-p.className = "parcacik";
-p.style.left = x + "px"; p.style.top = y + "px";
-p.style.background = renk; p.style.boxShadow = "0 0 10px " + renk;
-document.body.appendChild(p);
-const aci = (Math.PI * 2 * i) / 18, hiz = 45 + Math.random() * 65;
-p.animate([{transform:"translate(0,0) scale(1.2)",opacity:1},{transform:translate(${Math.cos(aci)*hiz}px,${Math.sin(aci)*hiz}px) scale(0.1),opacity:0}],{duration:520,easing:"ease-out"}).onfinish = () => p.remove();
-}
-}
-setInterval(() => {
-const m = MEYVELER[Math.floor(Math.random()*MEYVELER.length)];
-const el = document.createElement("div");
-el.className = "meyve-item"; el.textContent = m.ikon;
-el.style.left = (4 + Math.random()*90) + "vw";
-document.body.appendChild(el);
-const anim = el.animate([{transform:"translateY(0) rotate(0deg)"},{transform:translateY(${window.innerHeight+100}px) rotate(${Math.random()>0.5?360:-360}deg)}],{duration:5500+Math.random()*3500,easing:"linear"});
-anim.onfinish = () => el.remove();
-el.addEventListener("pointerdown", (ev) => {
-ev.stopPropagation();
-const r = el.getBoundingClientRect();
-patlat(r.left + r.width/2, r.top + r.height/2, m.renk);
-el.remove();
-});
-}, 1300);
+  const MEYVELER = [
+    {ikon:"🍎", renk:"#ef4444"},{ikon:"🍌", renk:"#facc15"},{ikon:"🍊", renk:"#f97316"},
+    {ikon:"🍉", renk:"#22c55e"},{ikon:"🍇", renk:"#a855f7"},{ikon:"🍓", renk:"#fb7185"},
+    {ikon:"🍋", renk:"#fde047"},{ikon:"🍒", renk:"#e11d48"}
+  ];
+  function patlamaSesi(){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(320, ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(55, ctx.currentTime + 0.14);
+      g.gain.setValueAtTime(0.25, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.15);
+    }catch(e){}
+  }
+  function patlat(x, y, renk){
+    patlamaSesi();
+    for(let i=0;i<18;i++){
+      const p = document.createElement("div");
+      p.className = "parcacik";
+      p.style.left = x + "px"; p.style.top = y + "px";
+      p.style.background = renk; p.style.boxShadow = "0 0 10px " + renk;
+      document.body.appendChild(p);
+      const aci = (Math.PI * 2 * i) / 18, hiz = 45 + Math.random() * 65;
+      p.animate([{transform:"translate(0,0) scale(1.2)",opacity:1},{transform:`translate(${Math.cos(aci)*hiz}px,${Math.sin(aci)*hiz}px) scale(0.1)`,opacity:0}],{duration:520,easing:"ease-out"}).onfinish = () => p.remove();
+    }
+  }
+  setInterval(() => {
+    const m = MEYVELER[Math.floor(Math.random()*MEYVELER.length)];
+    const el = document.createElement("div");
+    el.className = "meyve-item"; el.textContent = m.ikon;
+    el.style.left = (4 + Math.random()*90) + "vw";
+    document.body.appendChild(el);
+    const anim = el.animate([{transform:"translateY(0) rotate(0deg)"},{transform:`translateY(${window.innerHeight+100}px) rotate(${Math.random()>0.5?360:-360}deg)`}],{duration:5500+Math.random()*3500,easing:"linear"});
+    anim.onfinish = () => el.remove();
+    el.addEventListener("pointerdown", (ev) => {
+      ev.stopPropagation();
+      const r = el.getBoundingClientRect();
+      patlat(r.left + r.width/2, r.top + r.height/2, m.renk);
+      el.remove();
+    });
+  }, 1300);
 })();
+
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});
 baslat();
+</script>
+</body>
+</html>"""
 
-
-"""
 if __name__ == "__main__":
     print(f"Sunucu {PORT} portunda baslatildi...")
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
