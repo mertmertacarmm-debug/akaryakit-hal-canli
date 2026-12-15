@@ -993,32 +993,57 @@ async function baslat() {
   ILLER.forEach((p, i) => { const optE = el("option", "", "", p.name); optE.value = i; eczIlSec.appendChild(optE);
     const opt = el("option", "", "", p.name); opt.value = i; ilSec.appendChild(opt);
   });
-  async function otomatikKonumSec(uyar) {
-    let hedefIl = "Bursa", hedefIlce = "İnegöl";
-    try {
-      const kr = await fetch("/api/konum").then(r=>r.json());
-      if (kr && kr.il) { hedefIl = kr.il; hedefIlce = kr.ilce || "Merkez"; }
-    } catch (e) {}
+  async function otomatikKonumSec(zorla) {
+    let hedefIl = (!zorla && localStorage.getItem("seciliIl")) || "";
+    let hedefIlce = (!zorla && localStorage.getItem("seciliIlce")) || "";
 
-    const norm = s => s.toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c");
-    const ilIdx = ILLER.findIndex(p => norm(p.name) === norm(hedefIl) || norm(p.name).includes(norm(hedefIl)));
-    if (ilIdx >= 0) {
-      ilSec.value = ilIdx;
-      ilceleriDoldur();
-      setTimeout(() => {
-        const opts = Array.from(ilceSec.options);
-        const eslesen = opts.find(o => norm(o.value) === norm(hedefIlce) || norm(o.value).includes(norm(hedefIlce)));
-        if (eslesen) ilceSec.value = eslesen.value;
-        verileriYukle();
-      }, 60);
-    } else {
-      ilceleriDoldur();
+    if (!hedefIl || zorla) {
+      try {
+        const uIp = ["https://","ipwho.","is/"].join("");
+        const r1 = await fetch(uIp).then(r=>r.json());
+        if (r1 && r1.success && r1.region) {
+          hedefIl = r1.region;
+          hedefIlce = r1.city || "";
+        }
+      } catch (e) {}
     }
+
+    if (!hedefIl) {
+      try {
+        const kr = await fetch("/api/konum").then(r=>r.json());
+        if (kr && kr.il) { hedefIl = kr.il; hedefIlce = kr.ilce || ""; }
+      } catch (e) {}
+    }
+
+    if (!hedefIl) { hedefIl = "Bursa"; hedefIlce = "İnegöl"; }
+
+    const norm = s => (s || "").toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c").replace(/province|ili|merkez/g,"").trim();
+    const ilIdx = ILLER.findIndex(p => norm(p.name) === norm(hedefIl) || norm(p.name).includes(norm(hedefIl)) || norm(hedefIl).includes(norm(p.name)));
+    const secilenIdx = ilIdx >= 0 ? ilIdx : ILLER.findIndex(p => p.name === "Bursa");
+
+    ilSec.value = secilenIdx >= 0 ? secilenIdx : 0;
+    ilceleriDoldur();
+
+    setTimeout(() => {
+      const opts = Array.from(ilceSec.options);
+      let eslesen = opts.find(o => norm(o.value) === norm(hedefIlce) || (norm(hedefIlce).length > 2 && norm(o.value).includes(norm(hedefIlce))));
+      if (!eslesen && ILLER[ilSec.value].name === "Bursa") {
+        eslesen = opts.find(o => o.value === "İnegöl");
+      }
+      if (eslesen) ilceSec.value = eslesen.value;
+      localStorage.setItem("seciliIl", ILLER[ilSec.value].name);
+      localStorage.setItem("seciliIlce", ilceSec.value);
+      verileriYukle();
+    }, 60);
   }
   await otomatikKonumSec(false);
 
-  ilSec.addEventListener("change", ilceleriDoldur); eczIlSec.addEventListener("change", () => eczIlceleriDoldur(true)); eczIlceSec.addEventListener("change", ozelEczaneYukle);
-  ilceSec.addEventListener("change", verileriYukle);
+  ilSec.addEventListener("change", () => {
+    ilceleriDoldur();
+    localStorage.setItem("seciliIl", ILLER[ilSec.value].name);
+    localStorage.setItem("seciliIlce", ilceSec.value);
+  }); eczIlSec.addEventListener("change", () => eczIlceleriDoldur(true)); eczIlceSec.addEventListener("change", ozelEczaneYukle);
+  ilceSec.addEventListener("change", () => { localStorage.setItem("seciliIl", ILLER[ilSec.value].name); localStorage.setItem("seciliIlce", ilceSec.value); verileriYukle(); });
   mInp.addEventListener("input", hesapla);
   bSec.addEventListener("change", hesapla);
   kmInp.addEventListener("input", yakitHesapla);
