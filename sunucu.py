@@ -403,25 +403,32 @@ function sesYumusakGecis(hedefOran) {
 }
 
 let sonrakiTimer = null;
+let aktifKonusmaId = 0;
 const spikerAudio = new Audio();
-function tarayiciYedekSes(cumle, bitir) {
+
+function tarayiciYedekSes(cumle, id, bitir) {
+  if (id !== aktifKonusmaId) return;
   if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(cumle);
     u.lang = "tr-TR";
     u.volume = spikerSes;
-    u.pitch = (sesModu % 2 === 1) ? 0.88 : 1.08;
+    u.pitch = (sesModu % 2 === 1) ? 0.90 : 1.06;
     u.rate = 0.98;
-    u.onend = bitir;
-    u.onerror = bitir;
+    u.onend = () => { if (id === aktifKonusmaId) bitir(); };
+    u.onerror = () => { if (id === aktifKonusmaId) bitir(); };
     window.speechSynthesis.speak(u);
   } else {
-    setTimeout(bitir, 4000);
+    setTimeout(() => { if (id === aktifKonusmaId) bitir(); }, 4500);
   }
 }
 
 function spikerKonus() {
+  aktifKonusmaId++;
+  const buId = aktifKonusmaId;
   clearTimeout(sonrakiTimer);
+  spikerAudio.onended = null;
+  spikerAudio.onerror = null;
   spikerAudio.pause();
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 
@@ -431,9 +438,14 @@ function spikerKonus() {
   sesYumusakGecis(0.35);
 
   const bitir = () => {
+    if (buId !== aktifKonusmaId) return;
     sesYumusakGecis(1.0);
     clearTimeout(sonrakiTimer);
-    if (otoChk.checked) sonrakiTimer = setTimeout(spikerKonus, 3000);
+    if (otoChk.checked) {
+      sonrakiTimer = setTimeout(() => {
+        if (buId === aktifKonusmaId) spikerKonus();
+      }, 2500);
+    }
   };
 
   spikerAudio.src = "/spiker-ses?metin=" + encodeURIComponent(cumle) + "&t=" + Date.now();
@@ -443,9 +455,10 @@ function spikerKonus() {
   spikerAudio.volume = spikerSes;
   spikerAudio.playbackRate = isErkek ? 0.91 : 1.03;
   spikerAudio.onended = bitir;
-  spikerAudio.onerror = () => tarayiciYedekSes(cumle, bitir);
-  spikerAudio.play().catch(() => tarayiciYedekSes(cumle, bitir));
+  spikerAudio.onerror = () => tarayiciYedekSes(cumle, buId, bitir);
+  spikerAudio.play().catch(() => tarayiciYedekSes(cumle, buId, bitir));
 }
+
 function yakitHesapla() {
   const km = parseFloat(kmInp.value) || 0;
   const parcalar = yTipSec.value.split("|");
