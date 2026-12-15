@@ -272,7 +272,7 @@ function anonsJingle(){
 }
 function sesAyarla(){ kullaniciSes=parseFloat(document.getElementById('radyoSes').value); radyoAudio.volume=kullaniciSes; }
 function radyoAtla(yon){ const sel=document.getElementById('radyoSec'); sel.value=(parseInt(sel.value)+yon+RADYOLAR.length)%RADYOLAR.length; radyoDegis(); }
-function radyoDegis(){
+function radyoDegis(){ if(actx && actx.state==='suspended') actx.resume();
  const idx=parseInt(document.getElementById('radyoSec').value)||0, btn=document.getElementById('mzkBtn'), drm=document.getElementById('radyoDurum'), eq=document.getElementById('eqBox');
  radyoAudio.src=RADYOLAR[idx].url; radyoAcik=true; btn.textContent='⏹️ Durdur'; btn.style.background='linear-gradient(135deg,#dc2626,#991b1b)';
  drm.textContent='BAĞLANIYOR...'; drm.style.color='#facc15';
@@ -348,6 +348,23 @@ function anonsCumleleri(){
   `Sayfamızı açık bırakın, hem canlı radyo dinleyin hem de hiç tekrar etmeyen esprilerimizle yol yorgunluğunu atın!`
  ];
 }
+function cihazSesiOku(metin, birinciSpiker){
+ try{
+  if(!('speechSynthesis' in window)){ anonsCaliyor=false; return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(metin);
+  const sesler = window.speechSynthesis.getVoices();
+  const trSes = sesler.find(v => v.lang && v.lang.toLowerCase().includes('tr'));
+  if(trSes) u.voice = trSes;
+  u.lang = 'tr-TR';
+  u.volume = 0.95;
+  u.rate = birinciSpiker ? 1.00 : 1.08;
+  u.pitch = birinciSpiker ? 1.15 : 0.85;
+  u.onend = () => { anonsCaliyor=false; if(anonsAktif) setTimeout(tekAnonsOku, 300); };
+  u.onerror = () => { anonsCaliyor=false; if(anonsAktif) setTimeout(tekAnonsOku, 300); };
+  window.speechSynthesis.speak(u);
+ }catch(e){ anonsCaliyor=false; }
+}
 function tekAnonsOku(){
  if(!anonsAktif || anonsCaliyor)return;
  const cumleler=anonsCumleleri();
@@ -373,8 +390,8 @@ function tekAnonsOku(){
   anonsAudio.playbackRate = birinciSpiker ? 1.00 : 1.08;
  };
  anonsAudio.onended=()=>{anonsCaliyor=false; if(anonsAktif) setTimeout(tekAnonsOku, 250);};
- anonsAudio.onerror=()=>{anonsCaliyor=false; if(anonsAktif) setTimeout(tekAnonsOku, 250);};
- anonsAudio.play().catch(()=>{anonsCaliyor=false;});
+ anonsAudio.onerror=()=>{ cihazSesiOku(metin, birinciSpiker); };
+ anonsAudio.play().catch(()=>{ cihazSesiOku(metin, birinciSpiker); });
 }
 function sesliAnons(zorla=false){
  const btn=document.getElementById('anonsBtn');
@@ -520,7 +537,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 data=urllib.request.urlopen(req,timeout=5).read()
                 self.send_response(200); self.send_header("Content-Type","audio/mpeg"); self.end_headers(); self.wfile.write(data)
             except:
-                self.send_response(404); self.end_headers()
+                self.send_response(502); self.end_headers()
         elif u.path=="/sw.js":
             sw_code = "self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => new Response('Cevrimdisi'))));"
             self.send_response(200); self.send_header("Content-Type","application/javascript;charset=utf-8"); self.end_headers(); self.wfile.write(sw_code.encode("utf-8"))
@@ -535,6 +552,7 @@ class H(http.server.BaseHTTPRequestHandler):
 
 socketserver.TCPServer.allow_reuse_address=True
 with socketserver.TCPServer(("0.0.0.0",PORT),H) as s: s.serve_forever()
+
 
 
 
