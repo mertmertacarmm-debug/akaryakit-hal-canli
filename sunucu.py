@@ -246,6 +246,20 @@ class Handler(BaseHTTPRequestHandler):
         elif yol == "/icon.svg":
             svg = "".join(['<svg xmlns="http://','www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0f172a"/><circle cx="256" cy="256" r="190" fill="#f59e0b"/><text x="256" y="310" font-size="190" text-anchor="middle" fill="#0f172a" font-family="Arial" font-weight="bold">₺</text></svg>'])
             self.gonder(svg, "image/svg+xml")
+        elif yol == "/api/konum":
+            ip = self.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+            sonuc = {"il": "Bursa", "ilce": "İnegöl"}
+            try:
+                u = "".join(["http://","ip-api.","com/json/", ip, "?lang=tr"])
+                req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=3) as r:
+                    j = json.loads(r.read().decode("utf-8"))
+                if j.get("status") == "success" and j.get("regionName"):
+                    sonuc["il"] = j.get("regionName", "Bursa")
+                    sonuc["ilce"] = j.get("city", "Merkez")
+            except Exception:
+                pass
+            self.gonder(json.dumps(sonuc, ensure_ascii=False), "application/json; charset=utf-8")
         elif yol == "/api/iller":
             self.gonder(json.dumps(ILLER_TAM, ensure_ascii=False), "application/json; charset=utf-8")
         elif yol == "/spiker-ses":
@@ -340,6 +354,10 @@ c1Top.appendChild(c1TitleBox);
 c1Top.appendChild(el("span", "badge-live", "", "● CANLI YAYIN AKTİF"));
 
 c1.appendChild(c1Top);
+const konumBtn = el("button", "btn btn-blue", "padding:6px 12px;font-size:12px;margin-bottom:8px", "📍 Konumumu Otomatik Bul");
+konumBtn.type = "button";
+konumBtn.onclick = () => otomatikKonumSec(true);
+c1Top.appendChild(konumBtn);
 const g2 = el("div", "grid-2");
 const dIl = el("div"); dIl.appendChild(el("label", "", "font-size:12px;color:#94a3b8", "İl Seçiniz (81 İl)"));
 const ilSec = el("select"); ilSec.id = "ilSec"; dIl.appendChild(ilSec);
@@ -908,10 +926,29 @@ async function baslat() {
   ILLER.forEach((p, i) => {
     const opt = el("option", "", "", p.name); opt.value = i; ilSec.appendChild(opt);
   });
-  const bursaIdx = ILLER.findIndex(p => p.name === "Bursa");
-  if (bursaIdx >= 0) ilSec.value = bursaIdx;
-  ilceleriDoldur();
-  if (bursaIdx >= 0) { setTimeout(() => { ilceSec.value = "İnegöl"; verileriYukle(); }, 50); }
+  async function otomatikKonumSec(uyar) {
+    let hedefIl = "Bursa", hedefIlce = "İnegöl";
+    try {
+      const kr = await fetch("/api/konum").then(r=>r.json());
+      if (kr && kr.il) { hedefIl = kr.il; hedefIlce = kr.ilce || "Merkez"; }
+    } catch (e) {}
+
+    const norm = s => s.toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c");
+    const ilIdx = ILLER.findIndex(p => norm(p.name) === norm(hedefIl) || norm(p.name).includes(norm(hedefIl)));
+    if (ilIdx >= 0) {
+      ilSec.value = ilIdx;
+      ilceleriDoldur();
+      setTimeout(() => {
+        const opts = Array.from(ilceSec.options);
+        const eslesen = opts.find(o => norm(o.value) === norm(hedefIlce) || norm(o.value).includes(norm(hedefIlce)));
+        if (eslesen) ilceSec.value = eslesen.value;
+        verileriYukle();
+      }, 60);
+    } else {
+      ilceleriDoldur();
+    }
+  }
+  await otomatikKonumSec(false);
 
   ilSec.addEventListener("change", ilceleriDoldur);
   ilceSec.addEventListener("change", verileriYukle);
