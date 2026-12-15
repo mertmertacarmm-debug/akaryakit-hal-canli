@@ -261,11 +261,7 @@ select,input{width:100%;padding:11px;border-radius:11px;border:1px solid #475569
 .hal-item{background:rgba(9,13,22,0.85);border:1px solid #334155;border-left:4px solid #10b981;border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .hal-left{display:flex;align-items:center;gap:12px}
 .hal-img{width:54px;height:54px;border-radius:12px;object-fit:cover;border:2px solid #10b981;background:#0f172a}
-.kur-kutular{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
-.kur-kutu{background:linear-gradient(145deg,#0f172a,#1e1b4b);border:1px solid rgba(250,204,21,0.35);border-radius:12px;padding:10px 6px;text-align:center}
-.kur-kutu small{display:block;color:#94a3b8;font-size:11px;font-weight:700}
-.kur-kutu b{color:#fde047;font-size:15px}
-.doviz-box{display:grid;grid-template-columns:1.2fr 1.2fr 1.5fr;gap:10px;align-items:center;background:#090d16;padding:12px;border-radius:14px;border:1px solid #334155}
+.kur-kutular{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}.kur-kutu{background:linear-gradient(145deg,#1e1b4b,#0f172a);border:1px solid rgba(250,204,21,0.4);border-radius:14px;padding:12px 8px;text-align:center;cursor:pointer}.kur-kutu:hover{border-color:#fde047}.kur-kutu small{display:block;color:#cbd5e1;font-size:11px;font-weight:800;margin-bottom:4px}.kur-kutu b{color:#fde047;font-size:16px}.hizli-btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.hizli-btn{background:#1e293b;color:#fde047;border:1px solid #475569;padding:5px 11px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer}.hizli-btn:hover{background:#f59e0b;color:#000}.doviz-box{display:grid;grid-template-columns:1fr 1fr auto 1.4fr;gap:10px;align-items:center;background:#090d16;padding:14px;border-radius:14px;border:1px solid #334155}
 .alt-panel{position:fixed;bottom:0;left:0;right:0;z-index:110;display:grid;grid-template-columns:1fr 1fr 1fr;background:#0f172a;border-top:2px solid #f59e0b}@media(max-width:1050px){.alt-panel{grid-template-columns:1fr}}.alt-ad-bar{background:linear-gradient(135deg,#064e3b,#0f172a);border-right:1px solid #334155;padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;text-align:center}.radyo-bar{background:linear-gradient(135deg,#0f172a,#172554);border-right:1px solid #334155;padding:10px 14px;display:flex;flex-direction:column;gap:6px}.spiker-bar{background:linear-gradient(135deg,#1e1b4b,#311042);padding:10px 14px;display:flex;flex-direction:column;gap:6px}
 .meyve-item{position:fixed;top:-55px;font-size:34px;cursor:pointer;user-select:none;z-index:9999;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.45))}
 .parcacik{position:fixed;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:10000}
@@ -342,9 +338,7 @@ select,input{width:100%;padding:11px;border-radius:11px;border:1px solid #475569
   </div>
 
   <div class="card" style="border-color:rgba(245,158,11,0.55)">
-    <h3 style="margin:0 0 12px;color:#fde047">💱 Canlı Döviz & Altın Piyasası + Çevirici</h3>
-    <div class="kur-kutular" id="kurKutular"></div>
-🇺🇸 <div class="doviz-box"><input type="number" id="miktarInput" value="100"><select id="birimSec"><option value="USD">Amerikan Doları ($)</option><option value="EUR">Euro (€)</option><option value="GBP">İngiliz Sterlini (£)</option><option value="GA">Gram Altın</option><option value="CA">Çeyrek Altın</option></select><div id="cevirSonuc" style="background:#1e293b;padding:11px;border-radius:11px;font-weight:900;color:#34d399;text-align:center">0.00 ₺</div></div></div></div><div class="alt-panel"><div class="radyo-bar"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span style="font-weight:800;color:#38bdf8;font-size:13px">📻 CANLI RADYO</span><div style="display:flex;align-items:center;gap:4px"><span style="font-size:11px;color:#7dd3fc">🔊</span><input type="range" id="radyoVol" min="0" max="100" value="80" style="width:75px;padding:0;cursor:pointer"><span id="radyoVolTxt" style="font-size:11px;color:#fde047;width:30px">%80</span></div></div><div style="display:flex;align-items:center;gap:6px"><select id="radyoSec" style="flex:1;padding:6px;font-size:12px"><option value="0">1. PowerTürk FM</option><option value="1">2. Power Pop</option><option value="2">3. Power FM</option><option value="3">4. Radyo Fenomen</option><option value="4">5. Fenomen Türk</option><option value="5">6. Süper FM</option><option value="6">7. JoyTürk</option><option value="7">8. Metro FM</option><option value="8">9. Virgin Radio</option><option value="9">10. Best FM</option><option value="10">11. Show Radyo</option></select><button id="radyoBtn" class="btn" style="padding:6px 10px;font-size:12px">▶ Çal</button></div><div id="radyoDurum" style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Kanal seçip Çal butonuna basın</div></div><div class="alt-ad-bar"><div style="display:flex;align-items:center;justify-content:space-between"><span style="background:#f59e0b;color:#000;font-size:10px;font-weight:900;padding:2px 6px;border-radius:4px">📢 ALT REKLAM ALANI</span><span style="font-size:11px;color:#6ee7b7;font-weight:700">0530 728 91 16</span></div><div style="font-size:12px;color:#f8fafc;font-weight:700">Markanız burada 7/24 tüm sürücülere ulaşsın!</div><a class="btn btn-green" style="padding:6px 10px;font-size:12px;width:100%" target="_blank" id="wpAlt">📲 WhatsApp ile Hemen Kirala</a></div><div class="spiker-bar"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span style="font-weight:800;color:#f472b6;font-size:13px">🎙️ ESPRİLİ SPİKER</span><div style="display:flex;align-items:center;gap:4px"><span style="font-size:11px;color:#f9a8d4">🔊</span><input type="range" id="spikerVol" min="0" max="100" value="100" style="width:75px;padding:0;cursor:pointer"><span id="spikerVolTxt" style="font-size:11px;color:#fde047;width:32px">%100</span></div></div><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><button id="spikerBtn" class="btn btn-blue" style="padding:6px 9px;font-size:11px">Yeni Anons</button><button id="sesDegisBtn" class="btn" style="padding:6px 9px;font-size:11px;background:linear-gradient(90deg,#8b5cf6,#ec4899)">🎭 Kadın Spiker</button><label style="font-size:11px;display:flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" id="otoSpiker" checked style="width:auto"> Oto</label></div><div id="anonsAlani" style="font-size:11px;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Spiker hazır (Ses değiştirmek için butona basın)</div></div><audio id="radyoAudio"></audio></div><script>
+    <h3 style="margin:0 0 12px;color:#fde047">Canlı Döviz & Altın Piyasası + Çevirici</h3><div class="kur-kutular" id="kurKutular"></div><div class="hizli-btn-row"><span style="font-size:12px;color:#94a3b8;align-self:center">Hızlı Miktar:</span><button type="button" class="hizli-btn" onclick="miktarSet(1)">1</button><button type="button" class="hizli-btn" onclick="miktarSet(10)">10</button><button type="button" class="hizli-btn" onclick="miktarSet(100)">100</button><button type="button" class="hizli-btn" onclick="miktarSet(500)">500</button><button type="button" class="hizli-btn" onclick="miktarSet(1000)">1.000</button></div><div class="doviz-box"><input type="number" id="miktarInput" value="100" min="0" step="any"><select id="birimSec"><option value="USD">Amerikan Doları ($)</option><option value="EUR">Euro (€)</option><option value="GBP">İngiliz Sterlini (£)</option><option value="GA">Gram Altın</option><option value="CA">Çeyrek Altın</option></select><button type="button" id="yonBtn" class="btn btn-blue" style="padding:10px 12px;font-size:14px">TL / Döviz</button><div id="cevirSonuc" style="background:linear-gradient(90deg,#059669,#10b981);border-radius:11px;padding:11px;font-weight:900;color:#fff;text-align:center;font-size:17px">0,00 TL</div></div></div></div><div class="alt-panel"><div class="radyo-bar"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span style="font-weight:800;color:#38bdf8;font-size:13px">📻 CANLI RADYO</span><div style="display:flex;align-items:center;gap:4px"><span style="font-size:11px;color:#7dd3fc">🔊</span><input type="range" id="radyoVol" min="0" max="100" value="80" style="width:75px;padding:0;cursor:pointer"><span id="radyoVolTxt" style="font-size:11px;color:#fde047;width:30px">%80</span></div></div><div style="display:flex;align-items:center;gap:6px"><select id="radyoSec" style="flex:1;padding:6px;font-size:12px"><option value="0">1. PowerTürk FM</option><option value="1">2. Power Pop</option><option value="2">3. Power FM</option><option value="3">4. Radyo Fenomen</option><option value="4">5. Fenomen Türk</option><option value="5">6. Süper FM</option><option value="6">7. JoyTürk</option><option value="7">8. Metro FM</option><option value="8">9. Virgin Radio</option><option value="9">10. Best FM</option><option value="10">11. Show Radyo</option></select><button id="radyoBtn" class="btn" style="padding:6px 10px;font-size:12px">▶ Çal</button></div><div id="radyoDurum" style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Kanal seçip Çal butonuna basın</div></div><div class="alt-ad-bar"><div style="display:flex;align-items:center;justify-content:space-between"><span style="background:#f59e0b;color:#000;font-size:10px;font-weight:900;padding:2px 6px;border-radius:4px">📢 ALT REKLAM ALANI</span><span style="font-size:11px;color:#6ee7b7;font-weight:700">0530 728 91 16</span></div><div style="font-size:12px;color:#f8fafc;font-weight:700">Markanız burada 7/24 tüm sürücülere ulaşsın!</div><a class="btn btn-green" style="padding:6px 10px;font-size:12px;width:100%" target="_blank" id="wpAlt">📲 WhatsApp ile Hemen Kirala</a></div><div class="spiker-bar"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span style="font-weight:800;color:#f472b6;font-size:13px">🎙️ ESPRİLİ SPİKER</span><div style="display:flex;align-items:center;gap:4px"><span style="font-size:11px;color:#f9a8d4">🔊</span><input type="range" id="spikerVol" min="0" max="100" value="100" style="width:75px;padding:0;cursor:pointer"><span id="spikerVolTxt" style="font-size:11px;color:#fde047;width:32px">%100</span></div></div><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><button id="spikerBtn" class="btn btn-blue" style="padding:6px 9px;font-size:11px">Yeni Anons</button><button id="sesDegisBtn" class="btn" style="padding:6px 9px;font-size:11px;background:linear-gradient(90deg,#8b5cf6,#ec4899)">🎭 Kadın Spiker</button><label style="font-size:11px;display:flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" id="otoSpiker" checked style="width:auto"> Oto</label></div><div id="anonsAlani" style="font-size:11px;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Spiker hazır (Ses değiştirmek için butona basın)</div></div><audio id="radyoAudio"></audio></div><script>
 const WP_BASE = "https://wa.me";
 for (let i = 1; i <= 6; i++) {
   const el = document.getElementById("wp" + i);
@@ -426,39 +420,27 @@ const ANONSLAR = [
 ];
 
 let havuz = [];
+let sonSecilenler = [];
 function siradakiAnons() {
   if (havuz.length === 0) {
-    havuz = ANONSLAR.map((_, i) => i);
+    havuz = ANONSLAR.map((_, i) => i).filter(i => !sonSecilenler.includes(i));
+    if (havuz.length === 0) havuz = ANONSLAR.map((_, i) => i);
     for (let i = havuz.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       const tmp = havuz[i]; havuz[i] = havuz[j]; havuz[j] = tmp;
     }
   }
-  return ANONSLAR[havuz.pop()];
+  const secilen = havuz.pop();
+  sonSecilenler.push(secilen);
+  if (sonSecilenler.length > 20) sonSecilenler.shift();
+  return ANONSLAR[secilen];
 }
 
-let sesModu = 0;
-const SES_MODLARI = [
-  {ad: "Kadın Spiker", pitch: 1.05, rate: 0.98},
-  {ad: "Erkek Spiker", pitch: 0.92, rate: 0.96}
-];
-function sesYumusakGecis(hedefSes) {
-  const audio = document.getElementById("radyoAudio");
-  if (!audio || audio.paused) return;
-  clearInterval(window._sesTimer);
-  window._sesTimer = setInterval(() => {
-    const fark = hedefSes - audio.volume;
-    if (Math.abs(fark) < 0.04) {
-      audio.volume = hedefSes;
-      clearInterval(window._sesTimer);
-    } else {
-      audio.volume = Math.max(0, Math.min(1, audio.volume + fark * 0.25));
-    }
-  }, 50);
-}
 let sonrakiTimer = null;
+let anonsKilit = false;
 const spikerAudio = new Audio();
-let kullaniciSes = 0.80; let spikerSes = 1.0;
+let kullaniciSes = 0.80;
+let spikerSes = 1.0;
 
 function sesYumusakGecis(hedefOran) {
   const audio = document.getElementById("radyoAudio");
@@ -477,13 +459,17 @@ function sesYumusakGecis(hedefOran) {
 }
 
 function spikerKonus() {
+  if (anonsKilit) return;
+  anonsKilit = true;
   clearTimeout(sonrakiTimer);
+  spikerAudio.pause();
+  spikerAudio.onended = null;
+  spikerAudio.onerror = null;
+
   const cumle = siradakiAnons();
   const alan = document.getElementById("anonsAlani");
   const mod = SES_MODLARI[sesModu % SES_MODLARI.length];
-  if (alan) alan.textContent = "🎙️ [" + mod.ad + "] " + cumle;
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  spikerAudio.pause();
+  if (alan) alan.textContent = "[" + mod.ad + "] " + cumle;
   sesYumusakGecis(0.35);
 
   spikerAudio.src = "/spiker-ses?metin=" + encodeURIComponent(cumle) + "&t=" + Date.now();
@@ -491,22 +477,37 @@ function spikerKonus() {
   if ("preservesPitch" in spikerAudio) spikerAudio.preservesPitch = false;
   if ("mozPreservesPitch" in spikerAudio) spikerAudio.mozPreservesPitch = false;
   if ("webkitPreservesPitch" in spikerAudio) spikerAudio.webkitPreservesPitch = false;
-  spikerAudio.volume = spikerSes; spikerAudio.playbackRate = isErkek ? 0.91 : 1.03;
+  spikerAudio.volume = spikerSes;
+  spikerAudio.playbackRate = isErkek ? 0.91 : 1.03;
 
-  const devam = () => {
+  const bitir = () => {
+    anonsKilit = false;
     sesYumusakGecis(1.0);
+    clearTimeout(sonrakiTimer);
     const oto = document.getElementById("otoSpiker");
-    if (oto && oto.checked) sonrakiTimer = setTimeout(spikerKonus, 2500);
+    if (oto && oto.checked) sonrakiTimer = setTimeout(spikerKonus, 3000);
   };
-  spikerAudio.onended = devam;
-  spikerAudio.onerror = () => { sesYumusakGecis(1.0); };
-  spikerAudio.play().catch(() => { sesYumusakGecis(1.0); });
+  spikerAudio.onended = bitir;
+  spikerAudio.onerror = bitir;
+  spikerAudio.play().catch(bitir);
 }
 
+let tersCeviri = false;
+function miktarSet(v) {
+  const inp = document.getElementById("miktarInput");
+  if (inp) { inp.value = v; hesapla(); }
+}
 function hesapla() {
   const m = parseFloat(document.getElementById("miktarInput").value) || 0;
   const b = document.getElementById("birimSec").value;
-  document.getElementById("cevirSonuc").textContent = (m * (KURLAR[b] || 0)).toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2}) + " ₺";
+  const kur = KURLAR[b] || 1;
+  const out = document.getElementById("cevirSonuc");
+  if (!tersCeviri) {
+    out.textContent = (m * kur).toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2}) + " TL";
+  } else {
+    const sembol = {USD:" $", EUR:" EUR", GBP:" GBP", GA:" Gr", CA:" Ceyrek"}[b] || "";
+    out.textContent = (m / kur).toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2}) + sembol;
+  }
 }
 
 async function verileriYukle() {
@@ -633,7 +634,7 @@ async function baslat() {
   ilSec.addEventListener("change", ilceleriDoldur);
   document.getElementById("ilceSec").addEventListener("change", verileriYukle);
   document.getElementById("miktarInput").addEventListener("input", hesapla);
-  document.getElementById("birimSec").addEventListener("change", hesapla);
+  document.getElementById("birimSec").addEventListener("change", hesapla); const yb = document.getElementById("yonBtn"); if(yb){ yb.addEventListener("click", () => { tersCeviri = !tersCeviri; yb.textContent = tersCeviri ? "Ters: TL -> Doviz" : "Normal: Doviz -> TL"; hesapla(); }); } 
 
   const audio = document.getElementById("radyoAudio");
   const rBtn = document.getElementById("radyoBtn");
