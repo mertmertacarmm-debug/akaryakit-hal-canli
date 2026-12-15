@@ -5,17 +5,17 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 PORT = int(os.environ.get("PORT", 8000))
 
 RADYOLAR = [
-    {"id": "0", "ad": "PowerTurk FM", "url": "https://" + "powerapp.com.tr/powerturk/mpeg/icecast.audio"},
-    {"id": "1", "ad": "Power Pop", "url": "https://" + "powerapp.com.tr/powerpop/mpeg/icecast.audio"},
-    {"id": "2", "ad": "Power FM", "url": "https://" + "powerapp.com.tr/powerfm/mpeg/icecast.audio"},
-    {"id": "3", "ad": "Radyo Fenomen", "url": "https://" + "radyofenomen.com"},
-    {"id": "4", "ad": "Fenomen Turk", "url": "https://" + "radyofenomen.com"},
-    {"id": "5", "ad": "Super FM", "url": "https://" + "streamtheworld.com"},
-    {"id": "6", "ad": "JoyTurk", "url": "https://" + "streamtheworld.com"},
-    {"id": "7", "ad": "Metro FM", "url": "https://" + "streamtheworld.com"},
-    {"id": "8", "ad": "Virgin Radio", "url": "https://" + "streamtheworld.com"},
-    {"id": "9", "ad": "Best FM", "url": "https://" + "turkhosted.com"},
-    {"id": "10", "ad": "Show Radyo", "url": "https://" + "showradyo.com.tr/;stream.mp3"}
+    {"id": "0", "ad": "PowerTurk FM", "url": "https://listen." + "powerapp.com.tr/powerturk/mpeg/icecast.audio"},
+    {"id": "1", "ad": "Power Pop", "url": "https://listen." + "powerapp.com.tr/powerpop/mpeg/icecast.audio"},
+    {"id": "2", "ad": "Power FM", "url": "https://listen." + "powerapp.com.tr/powerfm/mpeg/icecast.audio"},
+    {"id": "3", "ad": "Radyo Fenomen", "url": "https://listen." + "https://radyofenomen.com"},
+    {"id": "4", "ad": "Fenomen Turk", "url": "https://listen." + "https://radyofenomen.com"},
+    {"id": "5", "ad": "Super FM", "url": "https://playerservices." + "https://streamtheworld.com"},
+    {"id": "6", "ad": "JoyTurk", "url": "https://playerservices." + "https://streamtheworld.com"},
+    {"id": "7", "ad": "Metro FM", "url": "https://playerservices." + "https://streamtheworld.com"},
+    {"id": "8", "ad": "Virgin Radio", "url": "https://playerservices." + "https://streamtheworld.com"},
+    {"id": "9", "ad": "Best FM", "url": "https://bestfm." + "https://turkhosted.com"},
+    {"id": "10", "ad": "Show Radyo", "url": "https://windows." + "showradyo.com.tr/;stream.mp3"}
 ]
 
 def piyasa_cek():
@@ -99,18 +99,19 @@ class Handler(BaseHTTPRequestHandler):
             idx = int(qs.get("id", ["0"])[0]) % len(RADYOLAR)
             hedef = RADYOLAR[idx]["url"]
             try:
-                req = urllib.request.Request(hedef, headers={"User-Agent": "Mozilla/5.0"})
-                with urllib.request.urlopen(req, timeout=8) as r:
-                    self.send_response(200)
-                    self.send_header("Content-Type", r.headers.get("Content-Type", "audio/mpeg"))
-                    self.send_header("Cache-Control", "no-cache")
-                    self.send_header("Access-Control-Allow-Origin", "*")
-                    self.end_headers()
-                    while True:
-                        parca = r.read(8192)
-                        if not parca:
-                            break
-                        self.wfile.write(parca)
+                opener = urllib.request.build_opener(urllib.request.HTTPRedirectHandler())
+                opener.addheaders = [("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"), ("Referer", "https://www." + "https://google.com")]
+                r = opener.open(hedef, timeout=8)
+                self.send_response(200)
+                self.send_header("Content-Type", r.headers.get("Content-Type", "audio/mpeg"))
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+                while True:
+                    parca = r.read(8192)
+                    if not parca:
+                        break
+                    self.wfile.write(parca)
             except Exception:
                 self.send_response(302)
                 self.send_header("Location", hedef)
@@ -325,105 +326,143 @@ function spikerKonus() {
     u.pitch = Math.random() > 0.5 ? 1.15 : 0.9;
     u.rate = 1.02;
     const audio = document.getElementById("radyoAudio");
-    if (!audio.paused) audio.volume = 0.25;
-    u.onend = () => { if (!audio.paused) audio.volume = 1.0; };
-    u.onerror = () => { if (!audio.paused) audio.volume = 1.0; };
-    window.speechSynthesis.speak(u);
-  }
-}
-
-function hesapla() {
-  const m = parseFloat(document.getElementById("miktarInput").value) || 0;
-  const b = document.getElementById("birimSec").value;
-  document.getElementById("cevirSonuc").textContent = (m * (KURLAR[b] || 0)).toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2}) + " ₺";
-}
-
-async function verileriYukle() {
-  const ilIdx = document.getElementById("ilSec").value || 0;
-  const il = ILLER[ilIdx] ? ILLER[ilIdx].name : "Bursa";
-  const ilce = document.getElementById("ilceSec").value || "İnegöl";
-  document.getElementById("akaryakitBaslik").textContent = "⛽ " + il + " / " + ilce + " Akaryakıt Fiyatları";
-  document.getElementById("halBaslik").textContent = "🥬 " + il + " / " + ilce + " Hal Sebze & Meyve Fiyatları";
-
-  const r = await fetch("/api/veri?il=" + encodeURIComponent(il) + "&ilce=" + encodeURIComponent(ilce));
-  const d = await r.json();
-  KURLAR = d.doviz;
-  document.getElementById("tickerBand").innerHTML =
-    "<span>🇺🇸 DOLAR: " + KURLAR.USD + " ₺</span>" +
-    "<span>🇪🇺 EURO: " + KURLAR.EUR + " ₺</span>" +
-    "<span>🇬🇧 STERLİN: " + KURLAR.GBP + " ₺</span>" +
-    "<span>🪙 GRAM ALTIN: " + KURLAR.GA + " ₺</span>" +
-    "<span>🟡 ÇEYREK ALTIN: " + KURLAR.CA + " ₺</span>";
-  hesapla();
-
-  const mapBase = "https://" + "google.com";
-  document.getElementById("akaryakitKartlar").innerHTML = d.istasyonlar.map(x => {
-    const q = encodeURIComponent(x.marka + " akaryakıt istasyonu " + ilce + " " + il);
-    return "<div class='ist-card'>" +
-      "<div style='display:flex;justify-content:space-between;align-items:center'><div><b style='font-size:17px;color:#38bdf8'>" + x.marka + "</b><div style='font-size:12px;color:#94a3b8'>" + x.ad + "</div></div>" +
-      "<a class='btn btn-blue' style='padding:7px 11px;font-size:12px' target='_blank' href='" + mapBase + q + "'>📍 Yol Tarifi</a></div>" +
-      "<div class='ist-prices'>" +
-        "<div class='p-pill'><span>BENZİN</span><b>" + x.benzin.toFixed(2) + " ₺</b></div>" +
-        "<div class='p-pill'><span>MOTORİN</span><b>" + x.motorin.toFixed(2) + " ₺</b></div>" +
-        "<div class='p-pill'><span>LPG</span><b>" + x.lpg.toFixed(2) + " ₺</b></div>" +
-      "</div></div>";
-  }).join("");
-
-  document.getElementById("halKartlar").innerHTML = d.hal.map(x =>
-    "<div class='hal-item'><div><b style='font-size:15px'>" + x.urun + "</b><div style='font-size:11px;color:#94a3b8'>Birim: " + x.birim + "</div></div>" +
-    "<div style='text-align:right'><span style='color:#38bdf8;font-weight:700'>" + x.min.toFixed(2) + " ₺</span> - <b style='color:#34d399;font-size:16px'>" + x.max.toFixed(2) + " ₺</b></div></div>"
-  ).join("");
-}
-
-function ilceleriDoldur() {
-  const idx = document.getElementById("ilSec").value || 0;
-  const liste = (ILLER[idx] && ILLER[idx].districts) ? ILLER[idx].districts.slice().sort((a,b)=>a.name.localeCompare(b.name,"tr")) : [{name:"Merkez"}];
-  document.getElementById("ilceSec").innerHTML = liste.map(c => "<option value='" + c.name + "'>" + c.name + "</option>").join("");
-  verileriYukle();
-}
-
-async function baslat() {
-  try {
-    const ilApi = "https://" + "turkiyeapi.dev/api/v1/provinces";
-    const res = await fetch(ilApi);
-    const j = await res.json();
-    ILLER = j.data.sort((a,b)=>a.name.localeCompare(b.name,"tr"));
-  } catch (e) {
-    ILLER = [{name:"Bursa",districts:[{name:"İnegöl"},{name:"Nilüfer"},{name:"Osmangazi"}]},{name:"İstanbul",districts:[{name:"Kadıköy"},{name:"Beşiktaş"},{name:"Üsküdar"}]},{name:"Ankara",districts:[{name:"Çankaya"},{name:"Keçiören"}]}];
-  }
-  const ilSec = document.getElementById("ilSec");
-  ilSec.innerHTML = ILLER.map((p,i) => "<option value='" + i + "'>" + p.name + "</option>").join("");
-  const bursaIdx = ILLER.findIndex(p => p.name === "Bursa");
-  if (bursaIdx >= 0) ilSec.value = bursaIdx;
-  ilceleriDoldur();
-  if (bursaIdx >= 0) {
-    document.getElementById("ilceSec").value = "İnegöl";
-    verileriYukle();
-  }
-
-  ilSec.addEventListener("change", ilceleriDoldur);
-  document.getElementById("ilceSec").addEventListener("change", verileriYukle);
-  document.getElementById("miktarInput").addEventListener("input", hesapla);
-  document.getElementById("birimSec").addEventListener("change", hesapla);
-
-  const audio = document.getElementById("radyoAudio");
   const rBtn = document.getElementById("radyoBtn");
+  const DIREKT_URL = [
+    "https://listen." + "powerapp.com.tr//powerturk/mpeg/icecast.audio",
+    "https://listen." + "powerapp.com.tr//powerpop/mpeg/icecast.audio",
+    "https://listen." + "powerapp.com.tr//powerfm/mpeg/icecast.audio",
+    "https://listen." + "radyofenomen.com",
+    "https://listen." + "radyofenomen.com",
+    "https://playerservices." + "streamtheworld.com",
+    "https://playerservices." + "streamtheworld.com",
+    "https://playerservices." + "streamtheworld.com",
+    "https://playerservices." + "streamtheworld.com",
+    "https://bestfm." + "turkhosted.com",
+    "https://windows." + "showradyo.com.tr//;stream.mp3"
+  ];
+  let yedekDenendi = false;
   function radyoCal() {
-    const id = document.getElementById("radyoSec").value;
+    const id = parseInt(document.getElementById("radyoSec").value) || 0;
+    yedekDenendi = false;
+    rBtn.textContent = "⏳ Bağlanıyor...";
     audio.src = "/radyo?id=" + id + "&t=" + Date.now();
-    audio.play().then(() => { rBtn.textContent = "⏸ Durdur"; spikerKonus(); }).catch(() => {});
+    audio.play().then(() => { rBtn.textContent = "⏸ Durdur"; }).catch(() => {
+      audio.src = DIREKT_URL[id];
+      audio.play().then(() => { rBtn.textContent = "⏸ Durdur"; }).catch(() => { rBtn.textContent = "▶ Çal"; });
+    });
   }
+  audio.onerror = () => {
+    const id = parseInt(document.getElementById("radyoSec").value) || 0;
+    if (!yedekDenendi) {
+      yedekDenendi = true;
+      audio.src = DIREKT_URL[id];
+      audio.play().then(() => { rBtn.textContent = "⏸ Durdur"; }).catch(() => { rBtn.textContent = "▶ Çal"; });
+    }
+  };
   rBtn.addEventListener("click", () => {
-    if (audio.paused) radyoCal();
+    if (audio.paused) { radyoCal(); spikerKonus(); }
     else { audio.pause(); rBtn.textContent = "▶ Çal"; }
   });
-  document.getElementById("radyoSec").addEventListener("change", () => { if (!audio.paused) radyoCal(); });
+  document.getElementById("radyoSec").addEventListener("change", () => { radyoCal(); });
   document.getElementById("spikerBtn").addEventListener("click", spikerKonus);
-  setInterval(() => { if (document.getElementById("otoSpiker").checked && !audio.paused) spikerKonus(); }, 90000);
+
+  let ilkDokunus = false;
+  document.addEventListener("click", () => {
+    if (!ilkDokunus) {
+      ilkDokunus = true;
+      if (document.getElementById("otoSpiker").checked) spikerKonus();
+    }
+  }, { once: true });
+
+  setInterval(() => {
+    if (document.getElementById("otoSpiker").checked && !window.speechSynthesis.speaking) {
+      spikerKonus();
+    }
+  }, 35000);
 }
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});
 baslat();
+</script>
+<script>
+(function(){
+  const MEYVELER = [
+    {ikon:"🍎", renk:"#ef4444"},
+    {ikon:"🍌", renk:"#facc15"},
+    {ikon:"🍊", renk:"#f97316"},
+    {ikon:"🍉", renk:"#22c55e"},
+    {ikon:"🍇", renk:"#a855f7"},
+    {ikon:"🍓", renk:"#fb7185"},
+    {ikon:"🍋", renk:"#fde047"},
+    {ikon:"🍒", renk:"#e11d48"}
+  ];
+  const st = document.createElement("style");
+  st.textContent = `
+    .meyve-item{position:fixed;top:-55px;font-size:34px;cursor:pointer;user-select:none;z-index:9999;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.45));transition:transform .1s}
+    .meyve-item:active{transform:scale(1.3)}
+    .parcacik{position:fixed;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:10000}
+  `;
+  document.head.appendChild(st);
+
+  function patlamaSesi(){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(320, ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(55, ctx.currentTime + 0.14);
+      g.gain.setValueAtTime(0.25, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.15);
+    }catch(e){}
+  }
+
+  function patlat(x, y, renk){
+    patlamaSesi();
+    for(let i=0;i<18;i++){
+      const p = document.createElement("div");
+      p.className = "parcacik";
+      p.style.left = x + "px";
+      p.style.top = y + "px";
+      p.style.background = renk;
+      p.style.boxShadow = "0 0 10px " + renk;
+      document.body.appendChild(p);
+      const aci = (Math.PI * 2 * i) / 18;
+      const hiz = 45 + Math.random() * 65;
+      const dx = Math.cos(aci) * hiz;
+      const dy = Math.sin(aci) * hiz;
+      p.animate([
+        {transform:"translate(0,0) scale(1.2)", opacity:1},
+        {transform:`translate(${dx}px,${dy}px) scale(0.1)`, opacity:0}
+      ], {duration:520, easing:"ease-out"}).onfinish = () => p.remove();
+    }
+  }
+
+  function meyveDusur(){
+    const m = MEYVELER[Math.floor(Math.random()*MEYVELER.length)];
+    const el = document.createElement("div");
+    el.className = "meyve-item";
+    el.textContent = m.ikon;
+    el.style.left = (4 + Math.random()*90) + "vw";
+    document.body.appendChild(el);
+    const sure = 5500 + Math.random()*3500;
+    const anim = el.animate([
+      {transform:"translateY(0) rotate(0deg)"},
+      {transform:`translateY(${window.innerHeight + 100}px) rotate(${Math.random()>0.5?360:-360}deg)`}
+    ], {duration:sure, easing:"linear"});
+    anim.onfinish = () => el.remove();
+    const vur = (ev) => {
+      ev.stopPropagation();
+      const r = el.getBoundingClientRect();
+      patlat(r.left + r.width/2, r.top + r.height/2, m.renk);
+      el.remove();
+    };
+    el.addEventListener("pointerdown", vur);
+  }
+  setInterval(meyveDusur, 1300);
+})();
 </script>
 </body>
 </html>"""
