@@ -486,7 +486,8 @@ function ilceDegisti(){
 }
 illeriYukle();
 yukle(); konum();
-</script></body></html>""".replace("__ILLER_OPT__", "".join(f'<option value="{x}" {"selected" if x=="Bursa" else ""}>{x}</option>' for x in ILLER)).replace("__WP__", WP).replace("__MAP_DIR__", MAP_DIR)
+</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}</script>
+</body></html>""".replace("__ILLER_OPT__", "".join(f'<option value="{x}" {"selected" if x=="Bursa" else ""}>{x}</option>' for x in ILLER)).replace("__WP__", WP).replace("__MAP_DIR__", MAP_DIR)
 
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
@@ -520,17 +521,21 @@ class H(http.server.BaseHTTPRequestHandler):
                 self.send_response(200); self.send_header("Content-Type","audio/mpeg"); self.end_headers(); self.wfile.write(data)
             except:
                 self.send_response(404); self.end_headers()
+        elif u.path=="/sw.js":
+            sw_code = "self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => new Response('Cevrimdisi'))));"
+            self.send_response(200); self.send_header("Content-Type","application/javascript;charset=utf-8"); self.end_headers(); self.wfile.write(sw_code.encode("utf-8"))
         elif u.path=="/manifest.json":
             m = {"name":"Canlı Akaryakıt & Hal Fiyatları","short_name":"Akaryakıt Hal","start_url":"/","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","icons":[{"src":"/icon.svg","sizes":"512x512","type":"image/svg+xml"}]}
             self.send_response(200); self.send_header("Content-Type","application/manifest+json;charset=utf-8"); self.end_headers(); self.wfile.write(json.dumps(m,ensure_ascii=False).encode("utf-8"))
         elif u.path=="/icon.svg":
-            svg = '<svg xmlns="http://w3.org" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0f172a"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="270">⛽</text></svg>'
+            svg = '<svg xmlns="http://www." + "w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0f172a"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="270">⛽</text></svg>'
             self.send_response(200); self.send_header("Content-Type","image/svg+xml"); self.end_headers(); self.wfile.write(svg.encode("utf-8"))
         elif u.path=="/robots.txt": self.send_response(200); self.send_header("Content-Type","text/plain;charset=utf-8"); self.end_headers(); self.wfile.write(b"User-agent: *\nAllow: /\n")
     def log_message(self,*a): pass
 
 socketserver.TCPServer.allow_reuse_address=True
 with socketserver.TCPServer(("0.0.0.0",PORT),H) as s: s.serve_forever()
+
 
 
 
