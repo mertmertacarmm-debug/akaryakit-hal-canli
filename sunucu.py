@@ -327,6 +327,20 @@ const SES_MODLARI = [
   {ad: "Kadın Spiker", pitch: 1.05, rate: 0.98},
   {ad: "Erkek Spiker", pitch: 0.92, rate: 0.96}
 ];
+function sesYumusakGecis(hedefSes) {
+  const audio = document.getElementById("radyoAudio");
+  if (!audio || audio.paused) return;
+  clearInterval(window._sesTimer);
+  window._sesTimer = setInterval(() => {
+    const fark = hedefSes - audio.volume;
+    if (Math.abs(fark) < 0.04) {
+      audio.volume = hedefSes;
+      clearInterval(window._sesTimer);
+    } else {
+      audio.volume = Math.max(0, Math.min(1, audio.volume + fark * 0.25));
+    }
+  }, 50);
+}
 let sonrakiTimer = null;
 const spikerAudio = new Audio();
 function spikerKonus() {
@@ -337,18 +351,18 @@ function spikerKonus() {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   spikerAudio.pause();
   const audio = document.getElementById("radyoAudio");
-  if (audio && !audio.paused) audio.volume = 0.08;
+  sesYumusakGecis(0.32);
   spikerAudio.src = "/spiker-ses?metin=" + encodeURIComponent(cumle) + "&t=" + Date.now();
   spikerAudio.onended = () => {
-    if (audio && !audio.paused) audio.volume = 1.0;
+    sesYumusakGecis(1.0);
     const oto = document.getElementById("otoSpiker");
     if (oto && oto.checked) sonrakiTimer = setTimeout(spikerKonus, 6000);
   };
   spikerAudio.onerror = () => {
-    if (audio && !audio.paused) audio.volume = 1.0;
+    sesYumusakGecis(1.0);
   };
   spikerAudio.play().catch(() => {
-    if (audio && !audio.paused) audio.volume = 1.0;
+    sesYumusakGecis(1.0);
   });
 }
 
