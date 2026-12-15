@@ -429,7 +429,7 @@ function spikerKonus() {
   clearTimeout(sonrakiTimer);
   spikerAudio.onended = null;
   spikerAudio.onerror = null;
-  spikerAudio.pause();
+  if (window._aktifSes) { window._aktifSes.pause(); window._aktifSes = null; }
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 
   const cumle = siradakiAnons();
@@ -464,20 +464,25 @@ function spikerKonus() {
     if (pIdx >= parcalar.length) { bitir(); return; }
     const metinParca = parcalar[pIdx++];
     const hedefHiz = isErkek ? 0.78 : 0.83;
-    spikerAudio.src = "/spiker-ses?metin=" + encodeURIComponent(metinParca) + "&t=" + Date.now();
-    spikerAudio.onloadedmetadata = () => {
-      if ("preservesPitch" in spikerAudio) spikerAudio.preservesPitch = false;
-      spikerAudio.playbackRate = hedefHiz;
-      spikerAudio.volume = spikerSes;
+
+    if (window._aktifSes) { window._aktifSes.pause(); window._aktifSes = null; }
+    spikerAudio.src = "";
+
+    const tekSes = new Audio("/spiker-ses?metin=" + encodeURIComponent(metinParca) + "&t=" + Date.now());
+    tekSes.volume = spikerSes;
+    tekSes.onloadedmetadata = () => {
+      if ("preservesPitch" in tekSes) tekSes.preservesPitch = false;
+      tekSes.playbackRate = hedefHiz;
     };
-    spikerAudio.onended = () => {
+    tekSes.onended = () => {
       if (buId !== aktifKonusmaId) return;
       setTimeout(parcaOku, 900);
     };
-    spikerAudio.onerror = () => tarayiciYedekSes(cumle, buId, bitir);
-    spikerAudio.play().then(() => {
-      if ("preservesPitch" in spikerAudio) spikerAudio.preservesPitch = false;
-      spikerAudio.playbackRate = hedefHiz;
+    tekSes.onerror = () => tarayiciYedekSes(cumle, buId, bitir);
+    window._aktifSes = tekSes;
+    tekSes.play().then(() => {
+      if ("preservesPitch" in tekSes) tekSes.preservesPitch = false;
+      tekSes.playbackRate = hedefHiz;
     }).catch(() => tarayiciYedekSes(cumle, buId, bitir));
   }
   parcaOku();
