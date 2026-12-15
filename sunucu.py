@@ -522,7 +522,7 @@ function ilceleriDoldur() {
 }
 async function baslat() {
   try {
-    const ilApi = "https://turkiyeapi." + "dev/api/v1/provinces";
+    const ilApi = "https://" + "turkiyeapi.dev/api/v1/provinces";
     const res = await fetch(ilApi);
     const j = await res.json();
     ILLER = j.data.sort((a,b)=>a.name.localeCompare(b.name,"tr"));
@@ -551,17 +551,17 @@ async function baslat() {
   const audio = document.getElementById("radyoAudio");
   const rBtn = document.getElementById("radyoBtn");
   const DIREKT_URL = [
-    "https://" + "listen." + "powerapp.com.tr/powerturk/mpeg/icecast.audio",
-    "https://" + "listen." + "powerapp.com.tr/powerpop/mpeg/icecast.audio",
-    "https://" + "listen." + "powerapp.com.tr/powerfm/mpeg/icecast.audio",
-    "https://" + "listen." + "https://radyofenomen.com",
-    "https://" + "listen." + "https://radyofenomen.com",
-    "https://" + "playerservices." + "https://streamtheworld.com",
-    "https://" + "playerservices." + "https://streamtheworld.com",
-    "https://" + "playerservices." + "https://streamtheworld.com",
-    "https://" + "playerservices." + "https://streamtheworld.com",
-    "https://" + "bestfm." + "https://turkhosted.com",
-    "https://" + "windows." + "showradyo.com.tr/;stream.mp3"
+    "https://" + "https://powerapp.com.tr/powerturk/mpeg/icecast.audio",
+    "https://" + "https://powerapp.com.tr/powerpop/mpeg/icecast.audio",
+    "https://" + "https://powerapp.com.tr/powerfm/mpeg/icecast.audio",
+    "https://" + "https://radyofenomen.com",
+    "https://" + "https://radyofenomen.com",
+    "https://" + "https://streamtheworld.com",
+    "https://" + "https://streamtheworld.com",
+    "https://" + "https://streamtheworld.com",
+    "https://" + "https://streamtheworld.com",
+    "https://" + "https://turkhosted.com",
+    "https://" + "https://showradyo.com.tr/;stream.mp3"
   ];
   const sv = document.getElementById("spikerVol"); const st = document.getElementById("spikerVolTxt"); if(sv){ sv.addEventListener("input", () => { spikerSes = parseInt(sv.value)/100; if(st) st.textContent = "%" + sv.value; spikerAudio.volume = spikerSes; }); } const vs = document.getElementById("radyoVol"); const vt = document.getElementById("radyoVolTxt"); if(vs){ vs.addEventListener("input", () => { kullaniciSes = parseInt(vs.value)/100; if(vt) vt.textContent = "%" + vs.value; if(!audio.paused) audio.volume = kullaniciSes; }); } const rDurum = document.getElementById("radyoDurum");
   function radyoCal() {
