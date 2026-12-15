@@ -265,7 +265,7 @@ th{color:#94a3b8;font-size:12px;text-transform:uppercase}
 
 🎙️ Spiker Anonsu
  7/24 Oto
-let ILLER = [];
+<script>let ILLER = [];
 let KURLAR = {USD:38.45, EUR:41.80, GBP:49.50, GA:3435, CA:5630};
 const ANONSLAR = [
 "Depoyu fulleyenlerin yüzü gülüyor, ibre sona vurunca keyifler yerinde!",
