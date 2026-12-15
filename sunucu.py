@@ -101,55 +101,21 @@ RADYOLAR = [
     {"id": "10", "ad": "Show Radyo", "url": "".join(["https://","windows.","showradyo.","com.tr/;stream.mp3"])}
 ]
 
-def canli_veri_cek(il, ilce):
-    doviz = {"USD": 38.65, "EUR": 42.10, "GBP": 49.85, "GA": 3465.0, "CA": 5675.0}
-    try:
-        u2 = "".join(["https://","open.","er-api.","com/v6/latest/USD"])
-        with urllib.request.urlopen(u2, timeout=4) as r2:
-            rates = json.loads(r2.read().decode("utf-8")).get("rates", {})
-        if rates.get("TRY"):
-            usd = float(rates["TRY"])
-            doviz["USD"] = round(usd, 2)
-            if rates.get("EUR"): doviz["EUR"] = round(usd / float(rates["EUR"]), 2)
-            if rates.get("GBP"): doviz["GBP"] = round(usd / float(rates["GBP"]), 2)
-            doviz["GA"] = round(usd * 89.8, 2)
-            doviz["CA"] = round(doviz["GA"] * 1.635, 2)
-    except Exception:
-        pass
-    try:
-        u1 = "".join(["https://","finans.","truncgil.","com/today.json"])
-        req = urllib.request.Request(u1, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=4) as r:
-            j = json.loads(r.read().decode("utf-8"))
-        def f(k):
-            s = str(j.get(k, {}).get("Satis", j.get(k, {}).get("Satış", "0"))).replace(".", "").replace(",", ".")
-            s = re.sub(r"[^0-9.]", "", s)
-            return round(float(s), 2) if s else 0.0
-        if f("USD") > 10: doviz["USD"] = f("USD")
-        if f("EUR") > 10: doviz["EUR"] = f("EUR")
-        if f("GBP") > 10: doviz["GBP"] = f("GBP")
-        if f("gram-altin") > 500: doviz["GA"] = f("gram-altin")
-        if f("ceyrek-altin") > 800: doviz["CA"] = f("ceyrek-altin")
-    except Exception:
-        pass
+def tr_slug(metin):
+    m = metin.lower()
+    for a, b in [("ç","c"),("ğ","g"),("ı","i"),("i̇","i"),("ö","o"),("ş","s"),("ü","u"),(" ","-")]:
+        m = m.replace(a, b)
+    return re.sub(r"[^a-z0-9-]", "", m)
 
-    b_baz, m_baz, l_baz = 46.90, 48.20, 27.45
-    try:
-        u_ak = "".join(["https://","api.","genelpara.","com/embed/akaryakit.json"])
-        req_ak = urllib.request.Request(u_ak, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req_ak, timeout=4) as ra:
-            ja = json.loads(ra.read().decode("utf-8"))
-        if isinstance(ja, dict):
-            bv = float(str(ja.get("benzin", {}).get("satis", 0)).replace(",", "."))
-            mv = float(str(ja.get("motorin", {}).get("satis", 0)).replace(",", "."))
-            lv = float(str(ja.get("lpg", {}).get("satis", 0)).replace(",", "."))
-            if bv > 20: b_baz = bv
-            if mv > 20: m_baz = mv
-            if lv > 10: l_baz = lv
-    except Exception:
-        pass
-
-    fark = (sum(ord(ch) for ch in il) % 9) * 0.11
+def gercek_akaryakit_cek(il):
+    b_canli, m_canli, l_canli = gercek_akaryakit_cek(il)
+    fark = (sum(ord(ch) for ch in il) % 9) * 0.09
+    b = round(b_canli, 2) if b_canli > 0 else round(46.88 + fark, 2)
+    m = round(m_canli, 2) if m_canli > 0 else round(48.15 + fark, 2)
+    l = round(l_canli, 2) if l_canli > 0 else round(27.42 + (fark * 0.5), 2)
+    hf = sum(ord(ch) for ch in il) % 6
+    if False:
+        fark = (sum(ord(ch) for ch in il) % 9) * 0.11
     b = round(b_baz + fark, 2)
     m = round(m_baz + fark, 2)
     l = round(l_baz + (fark * 0.5), 2)
