@@ -448,11 +448,15 @@ function spikerKonus() {
     }
   };
 
-  const parcalar = cumle.split(/,\s*/).reduce((acc, p) => {
-    if (!acc.length || (acc[acc.length-1] + ", " + p).length > 130) acc.push(p);
-    else acc[acc.length-1] += ", " + p;
-    return acc;
-  }, []);
+  const ham = cumle.split(", ");
+  const parcalar = [];
+  for (let i = 0; i < ham.length; i++) {
+    if (parcalar.length === 0 || (parcalar[parcalar.length - 1] + ", " + ham[i]).length > 110) {
+      parcalar.push(ham[i]);
+    } else {
+      parcalar[parcalar.length - 1] += ", " + ham[i];
+    }
+  }
 
   let pIdx = 0;
   function parcaOku() {
@@ -465,7 +469,10 @@ function spikerKonus() {
     if ("webkitPreservesPitch" in spikerAudio) spikerAudio.webkitPreservesPitch = false;
     spikerAudio.volume = spikerSes;
     spikerAudio.playbackRate = isErkek ? 0.91 : 1.03;
-    spikerAudio.onended = parcaOku;
+    spikerAudio.onended = () => {
+      if (buId !== aktifKonusmaId) return;
+      setTimeout(parcaOku, 350);
+    };
     spikerAudio.onerror = () => tarayiciYedekSes(cumle, buId, bitir);
     spikerAudio.play().catch(() => tarayiciYedekSes(cumle, buId, bitir));
   }
