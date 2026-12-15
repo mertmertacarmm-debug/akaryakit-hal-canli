@@ -257,74 +257,44 @@ let ILLER = [];
 let KURLAR = {USD:38.45, EUR:41.80, GBP:49.50, GA:3435, CA:5630};
 
 const ANONSLAR = [
-  "Depoyu fulleyenlerin yuzu guluyor, ibre sona vurunca keyifler yerinde!",
-  "Dolar mi yukseldi, domates mi kizardi? Biz hepsini sizin icin takip ediyoruz!",
-  "Yola cikmadan lastik havasini, cebinize bakmadan doviz kurunu kontrol edin!",
-  "Kral muzikler burada, en taze piyasa rakamlari hemen ekraninizda!",
-  "Halden taze domates, pompadan taze yakit; keyifli surusler dileriz!",
-  "Ceyrek altin yine nazlaniyor ama moralinizi bozmayin, radyonun sesini acin!",
-  "Trafikte sabir, depoda yakit, cebinizde bereket eksik olmasin!",
-  "Sabah kahveniz bizden, gunun en sicak piyasa ozeti ekraninizdan!",
-  "Emniyet kemerinizi takin, hiz sinirini asmayin, keyfinize bakin!",
-  "Euro yukselmis olabilir ama bizim enerjimiz her zaman zirvede!",
-  "Manavda biber aci ama muziklerimiz bal gibi tatli, dinlemeye devam!",
-  "Benzin istasyonuna ugramadan once fiyatlari buradan kontrol edenler kazaniyor!",
-  "Bugun sansiniz acik, yolunuz hep yesil isik olsun!",
-  "Gram altin kosuyor, biz de en sevilen sarkilarla pesindeyiz!",
-  "Uzun yola cikan sofor kardeslerimize kazasiz belasiz yolculuklar dileriz!",
-  "Piyasa dalgali olabilir ama kaptaniniz saglam, yayindayiz!",
-  "Hafta sonu plani yapanlar, once yakit hesabini yapmayi unutmasin!",
-  "Salatalik tarlada serin, studyomuzda muzikler ates gibi!",
-  "Cuzdani hafifleten tek sey guzel bir sarki olsun, iyi dinlemeler!",
-  "Sterlin yine aristokrat takiliyor, biz halkin radyosu olarak buradayiz!",
-  "Aracinizin motoru saat gibi calissin, keyfiniz hic bozulmasin!",
-  "Hal fiyatlari guncellendi, mutfak alisverisine cikmadan mutlaka goz atin!",
-  "Kirmizi isikta beklerken caniniz sikilmasin, spikeriniz yaninizda!",
-  "Doviz cevirici hazir, hayalinizdeki tatilin butcesini hemen hesaplayin!",
-  "Yollarin ustasiyiz, canli radyonun hastasiyiz, yayina devam!",
-  "Patates sogan mutfagin bas taci, guzel muzik ruhun ilaci!",
-  "Gece vardiyasindaki tum emekcilere selam olsun, mikrofon sizde!",
-  "Depoda ceyrek depo kaldiysa panik yok, en yakin istasyon haritada!",
-  "Reklam vitrinlerimizde yerinizi alin, isinizi tum Turkiye'ye duyurun!",
-  "Sicak havalarda klimayi acin, soguk havalarda kaloriferi; ama radyoyu hep acik tutun!",
-  "Borsa iner cikar, dostluk ve guzel muzik baki kalir!",
-  "Elma yanakli dinleyicilerimize gunun en neseli saatlerinden merhaba!",
-  "Direksiyon basindaysaniz gozunuz yolda, kulaginiz bizde olsun!",
-  "Altin bozduracaklar dikkat, guncel rakamlar tam karsinizda!",
-  "Sehirler arasi yollarda radyo frekansi aramaya son, 11 kanal tek tikla cebinizde!",
-  "Bugun kendinize bir iyilik yapin ve en sevdiginiz sarkiya eslik edin!",
-  "Motorin fiyatlari guncellendi, rotanizi Google Maps ile hemen cizin!",
-  "Pazar cantasi dolsun, yuzunuzden gulumseme hic eksik olmasin!",
-  "Studyoda kahveler tazelendi, en hit parcalar siraya dizildi!",
-  "Dolar kuru yerinde durmuyor ama siz keyfinizi hic bozmayin!",
-  "Yol kenarinda mola verenlere afiyet olsun, yayinimiz kesintisiz suruyor!",
-  "Hangi ilde olursaniz olun, ilcenizin tum verileri bir tik uzaginizda!",
-  "Gunun yorgunlugunu atmanin en guzel yolu sevdiginiz radyoyu acmaktir!",
-  "Bereketli kazanclar, huzurlu yolculuklar ve harika bir gun dileriz!",
-  "Pompacıya bin liralik at deyip ibrenin milim oynamasini izleyenlere selam olsun!",
-  "Ekrandan dusen meyveleri patlatmayi denediniz mi? Stres atmak bedava!",
-  "Muzun fiyati ucmus olabilir ama ekrandaki muzu patlatmak tamamen ucretsiz!",
-  "Karpuz secerken vurup sesini dinleyen dayilar, bu yayin sizin icin!",
-  "Carliston biber aci ciktiysa ustune bir bardak soguk su ve guzel bir sarki iyi gider!",
-  "Portakal vitamini deposudur, bizim spiker ise enerji deposu!",
-  "Trafikte korna basinca onundeki araba isinlanmiyor arkadaslar, sakin olalim!",
-  "Depo kapagini acik unutup yola cikanlara buradan sevgiyle el salliyoruz!",
-  "Sinyal vermeden serit degistirenler, sinyal kolu ekstra ucretli degil haberiniz olsun!",
-  "Yagmurlu havada araba yikatanlarin duasi kabul olsun, gunes acsin!",
-  "Sabah alarmini beser dakika erteleye erteleye ise gec kalanlar gunaydin!",
-  "Cay demlendiyse piyasa ekranini acin, keyif kahvesi kivaminda haberler bizde!",
-  "Yastik altinda altini olanlar gulumsuyor, olmayanlar ise sarkilara eslik ediyor!",
-  "Bugun diyet bozulur mu? Haldeki taze meyveleri gorunce insanin cani cekiyor!",
-  "Arabanin arka camina yazilan kamyon arkasi sozler kadar derin bir yayin yapiyoruz!",
-  "Klima acikken cami acan babalarin ruhu su an studyomuzda bizimle!",
-  "Butce dostu alisverisin tek adresi canli hal fiyat listemiz!",
-  "Yolda radar gorunce aniden melege donusen suruculere selamlar!",
-  "Aksam yemeginde ne var diye dusunenler, hal listesine bakip menuyu kursun!",
-  "Doviz burosunun onunden gecerken goz ucuyla tabelaya bakanlar yalniz degilsiniz!",
-  "Sarkilar bizden, keyifli yolculuklar sizden, kazasiz surusler hepimizden!",
-  "Lastik basinci tamam, silecek suyu tamam, radyo acik; artik yola cikabilirsiniz!",
-  "Mikrofon basinda cenemiz dustu ama dinleyenlerin keyfi yerinde!",
-  "Bir sonraki anonsa kadar muzigin tadini cikarin, birazdan yine buradayim!"
+  "Depoyu fulleyenlerin yüzü gülüyor, ibre sona vurunca keyifler yerinde!",
+  "Dolar mı yükseldi, domates mi kızardı? Biz hepsini sizin için takip ediyoruz!",
+  "Yola çıkmadan lastik havasını, cebinize bakmadan döviz kurunu kontrol edin!",
+  "Kral müzikler burada, en taze piyasa rakamları hemen ekranınızda!",
+  "Halden taze domates, pompadan taze yakıt; keyifli sürüşler dileriz!",
+  "Çeyrek altın yine nazlanıyor ama moralinizi bozmayın, radyonun sesini açın!",
+  "Trafikte sabır, depoda yakıt, cebinizde bereket eksik olmasın!",
+  "Sabah kahveniz bizden, günün en sıcak piyasa özeti ekranınızdan!",
+  "Emniyet kemerinizi takın, hız sınırını aşmayın, keyfinize bakın!",
+  "Euro yükselmiş olabilir ama bizim enerjimiz her zaman zirvede!",
+  "Manavda biber acı ama müziklerimiz bal gibi tatlı, dinlemeye devam!",
+  "Benzin istasyonuna uğramadan önce fiyatları buradan kontrol edenler kazanıyor!",
+  "Bugün şansınız açık, yolunuz hep yeşil ışık olsun!",
+  "Gram altın koşuyor, biz de en sevilen şarkılarla peşindeyiz!",
+  "Uzun yola çıkan şoför kardeşlerimize kazasız belasız yolculuklar dileriz!",
+  "Piyasa dalgalı olabilir ama kaptanınız sağlam, yayındayız!",
+  "Hafta sonu planı yapanlar, önce yakıt hesabını yapmayı unutmasın!",
+  "Salatalık tarlada serin, stüdyomuzda müzikler ateş gibi!",
+  "Cüzdanı hafifleten tek şey güzel bir şarkı olsun, iyi dinlemeler!",
+  "Sterlin yine aristokrat takılıyor, biz halkın radyosu olarak buradayız!",
+  "Aracınızın motoru saat gibi çalışsın, keyfiniz hiç bozulmasın!",
+  "Hal fiyatları güncellendi, mutfak alışverişine çıkmadan mutlaka göz atın!",
+  "Kırmızı ışıkta beklerken canınız sıkılmasın, spikeriniz yanınızda!",
+  "Döviz çevirici hazır, hayalinizdeki tatilin bütçesini hemen hesaplayın!",
+  "Yolların ustasıyız, canlı radyonun hastasıyız, yayına devam!",
+  "Patates soğan mutfağın baş tacı, güzel müzik ruhun ilacı!",
+  "Gece vardiyasındaki tüm emekçilere selam olsun, mikrofon sizde!",
+  "Depoda çeyrek depo kaldıysa panik yok, en yakın istasyon haritada!",
+  "Pompacıya bin liralık at deyip ibrenin milim oynamasını izleyenlere selam olsun!",
+  "Ekrandan düşen meyveleri patlatmayı denediniz mi? Stres atmak bedava!",
+  "Karpuz seçerken vurup sesini dinleyen dayılar, bu yayın sizin için!",
+  "Trafikte korna basınca önündeki araba ışınlanmıyor arkadaşlar, sakin olalım!",
+  "Sinyal vermeden şerit değiştirenler, sinyal kolu ekstra ücretli değil haberiniz olsun!",
+  "Yağmurlu havada araba yıkatanların duası kabul olsun, güneş açsın!",
+  "Çay demlendiyse piyasa ekranını açın, keyif kahvesi kıvamında haberler bizde!",
+  "Yolda radar görünce aniden meleğe dönüşen sürücülere selamlar!",
+  "Akşam yemeğinde ne var diye düşünenler, hal listesine bakıp menüyü kursun!",
+  "Lastik basıncı tamam, silecek suyu tamam, radyo açık; artık yola çıkabilirsiniz!"
 ];
 
 let havuz = [];
@@ -341,8 +311,8 @@ function siradakiAnons() {
 
 let sesModu = 0;
 const SES_MODLARI = [
-  {ad: "Kadın Spiker", pitch: 1.06, rate: 1.00},
-  {ad: "Erkek Spiker", pitch: 0.94, rate: 0.98}
+  {ad: "Kadın Spiker", pitch: 1.05, rate: 0.98},
+  {ad: "Erkek Spiker", pitch: 0.92, rate: 0.96}
 ];
 let sonrakiTimer = null;
 function spikerKonus() {
@@ -355,7 +325,7 @@ function spikerKonus() {
     const u = new SpeechSynthesisUtterance(cumle);
     u.lang = "tr-TR";
     const sesler = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().includes("tr"));
-    if (sesler.length > 0) u.voice = sesler[sesModu % sesler.length];
+    const kadin = sesler.find(v => /emel|ayse|yelda|filiz|female|woman/i.test(v.name)); const erkek = sesler.find(v => /ahmet|tolga|cem|male|man/i.test(v.name)); if (sesModu % 2 === 0 && kadin) u.voice = kadin; else if (sesModu % 2 === 1 && erkek) u.voice = erkek; else if (sesler.length > 0) u.voice = sesler[sesModu % sesler.length];
     const mod = SES_MODLARI[sesModu % SES_MODLARI.length]; u.pitch = mod.pitch; u.volume = 1.0;
     u.rate = mod.rate;
     const audio = document.getElementById("radyoAudio");
