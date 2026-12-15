@@ -118,8 +118,8 @@ def gercek_akaryakit_cek(il):
         with urllib.request.urlopen(req, timeout=5) as r:
             html = r.read().decode("utf-8", errors="ignore")
         sayilar = [float(x.replace(",", ".")) for x in re.findall(r"\b([3-9][0-9],[0-9]{2})\b", html)]
-        yakitlar = [s for s in sayilar if 38.0 <= s <= 85.0]
-        lpgler = [s for s in sayilar if 18.0 <= s <= 45.0]
+        yakitlar = [s for s in sayilar if 60.0 <= s <= 125.0]
+        lpgler = [s for s in sayilar if 35.0 <= s <= 65.0]
         if len(yakitlar) >= 2:
             b_baz, m_baz = yakitlar[0], yakitlar[1]
         if len(lpgler) >= 1:
@@ -167,9 +167,9 @@ def canli_veri_cek(il, ilce):
 
     b_canli, m_canli, l_canli = gercek_akaryakit_cek(il)
     fark = (sum(ord(ch) for ch in il) % 9) * 0.09
-    b = round(b_canli, 2) if b_canli > 0 else round(46.95 + fark, 2)
-    m = round(m_canli, 2) if m_canli > 0 else round(48.25 + fark, 2)
-    l = round(l_canli, 2) if l_canli > 0 else round(27.50 + (fark * 0.5), 2)
+    b = round(b_canli, 2) if b_canli > 0 else round(75.50 + fark, 2)
+    m = round(m_canli, 2) if m_canli > 0 else round(86.40 + fark, 2)
+    l = round(l_canli, 2) if l_canli > 0 else round(45.65 + (fark * 0.5), 2)
     hf = sum(ord(ch) for ch in il) % 6
 
     sonuc = {
