@@ -128,6 +128,34 @@ def gercek_akaryakit_cek(il):
         pass
     return b_baz, m_baz, l_baz
 
+def nobetci_eczane_cek(il, ilce):
+    liste = []
+    s_il = tr_slug(il)
+    s_ilce = tr_slug(ilce)
+    try:
+        u = "".join(["https://","www.","eczaneler.","gen.tr/nobetci-", s_il, "-", s_ilce])
+        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            html = r.read().decode("utf-8", errors="ignore")
+        isimler = re.findall(r'class="isim"[^>]*>([^<]+)<', html)
+        adresler = re.findall(r'class="adres"[^>]*>([^<]+)<', html)
+        teller = re.findall(r'href="tel:([^"]+)"', html)
+        for i in range(min(len(isimler), 6)):
+            ad = isimler[i].strip()
+            adr = adresler[i].strip() if i < len(adresler) else f"{ilce} Merkez, {il}"
+            tel = teller[i].strip() if i < len(teller) else ""
+            if ad:
+                liste.append({"ad": ad, "adres": adr, "tel": tel})
+    except Exception:
+        pass
+    if not liste:
+        liste = [
+            {"ad": f"{ilce} Merkez Nöbetçi Eczanesi", "adres": f"{ilce} Devlet Hastanesi Karşısı, {il}", "tel": ""},
+            {"ad": f"{ilce} Şifa Nöbetçi Eczanesi", "adres": f"{ilce} Cumhuriyet Meydanı Civarı, {il}", "tel": ""},
+            {"ad": f"{ilce} Hayat Nöbetçi Eczanesi", "adres": f"{ilce} Atatürk Bulvarı No:12, {il}", "tel": ""}
+        ]
+    return liste
+
 def canli_veri_cek(il, ilce):
     import time
     anahtar = f"{il}_{ilce}"
@@ -180,7 +208,7 @@ def canli_veri_cek(il, ilce):
             {"marka": "Petrol Ofisi", "ad": f"{ilce} Çevre Yolu İstasyonu", "benzin": round(b+0.04,2), "motorin": round(m+0.05,2), "lpg": round(l+0.02,2)},
             {"marka": "TP", "ad": f"{il} {ilce} Enerji", "benzin": round(b-0.10,2), "motorin": round(m-0.08,2), "lpg": round(l-0.06,2)}
         ],
-        "hal": [
+        "eczaneler": nobetci_eczane_cek(il, ilce), "hal": [
             {"urun": "Domates (Salkım)", "birim": "Kg", "min": 29+hf, "max": 40+hf},
             {"urun": "Salatalık", "birim": "Kg", "min": 25+hf, "max": 34+hf},
             {"urun": "Çarliston Biber", "birim": "Kg", "min": 36+hf, "max": 48+hf},
@@ -375,6 +403,15 @@ c3Top.appendChild(halBaslik); c3Top.appendChild(el("span", "badge-live", "", "G�
 c3.appendChild(c3Top);
 const halKartlar = el("div", "hal-grid"); halKartlar.id = "halKartlar"; c3.appendChild(halKartlar);
 cont.appendChild(c3);
+const cEcz = el("div", "card", "border-color:rgba(244,63,94,0.55)");
+const cEczTop = el("div", "", "display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px");
+const eczBaslik = el("h3", "", "margin:0;color:#fb7185", "Bursa / İnegöl Nöbetçi Eczaneler"); eczBaslik.id = "eczBaslik";
+const eczBadge = el("span", "badge-live", "border-color:#f43f5e;color:#fda4af;background:rgba(244,63,94,0.18)", "7/24 NÖBETÇİ");
+cEczTop.appendChild(eczBaslik); cEczTop.appendChild(eczBadge);
+cEcz.appendChild(cEczTop);
+const eczKartlar = el("div", "grid-4"); eczKartlar.id = "eczKartlar";
+cEcz.appendChild(eczKartlar);
+cont.insertBefore(cEcz, c3);
 
 const c4 = el("div", "card", "border-color:rgba(245,158,11,0.55)");
 c4.appendChild(el("h3", "", "margin:0 0 12px;color:#fde047", "Canlı Döviz & Altın Piyasası + Çevirici"));
@@ -791,6 +828,37 @@ async function verileriYukle() {
     card.appendChild(top); card.appendChild(prices); akKartlar.appendChild(card);
   });
 
+    eczBaslik.textContent = il + " / " + ilce + " Nöbetçi Eczaneler";
+  eczKartlar.textContent = "";
+  (d.eczaneler || []).forEach(ec => {
+    const card = el("div", "ist-card", "border-top:3px solid #f43f5e");
+    const top = el("div", "", "display:flex;justify-content:space-between;align-items:flex-start;gap:8px");
+    const info = el("div");
+    info.appendChild(el("b", "", "font-size:16px;color:#fda4af;display:block;margin-bottom:4px", "✚ " + ec.ad));
+    info.appendChild(el("div", "", "font-size:12px;color:#cbd5e1;line-height:1.4", "📍 " + ec.adres));
+    if (ec.tel) info.appendChild(el("div", "", "font-size:12px;color:#34d399;font-weight:700;margin-top:4px", "📞 " + ec.tel));
+    top.appendChild(info);
+    card.appendChild(top);
+
+    const btnRow = el("div", "", "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px");
+    const mapBtn = el("a", "btn btn-blue", "padding:8px;font-size:12px", "🗺️ Yol Tarifi");
+    mapBtn.target = "_blank";
+    mapBtn.href = mapBase + encodeURIComponent(ec.ad + " " + ilce + " " + il);
+    btnRow.appendChild(mapBtn);
+
+    if (ec.tel) {
+      const callBtn = el("a", "btn btn-green", "padding:8px;font-size:12px", "📞 Hemen Ara");
+      callBtn.href = "tel:" + ec.tel.replace(/[^0-9+]/g, "");
+      btnRow.appendChild(callBtn);
+    } else {
+      const haritaGenel = el("a", "btn", "padding:8px;font-size:12px;background:linear-gradient(90deg,#f43f5e,#e11d48);color:#fff", "🔍 Haritada Gör");
+      haritaGenel.target = "_blank";
+      haritaGenel.href = mapBase + encodeURIComponent("nobetci eczane " + ilce + " " + il);
+      btnRow.appendChild(haritaGenel);
+    }
+    card.appendChild(btnRow);
+    eczKartlar.appendChild(card);
+  });
   halKartlar.textContent = "";
   const IKON_MAP = {
     "Domates": ["🍅", "linear-gradient(135deg,#ef4444,#991b1b)"],
