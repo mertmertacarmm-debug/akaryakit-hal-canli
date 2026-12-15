@@ -232,8 +232,8 @@ HTML_SAYFA = """<!DOCTYPE html>
 <meta name="theme-color" content="#0284c7">
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
-body{margin:0;background:radial-gradient(circle at top,#1e1b4b 0%,#090d16 55%,#05070c 100%);color:#f8fafc;padding:0 245px 125px}
-.ticker{background:linear-gradient(90deg,#0284c7,#7c3aed,#db2777);padding:10px 0;overflow:hidden;white-space:nowrap;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
+body{margin:0;background:radial-gradient(circle at 20% 0%,#064e3b 0%,#0f172a 45%,#020617 100%);color:#f8fafc;padding:0 245px 125px}
+.ticker{background:linear-gradient(90deg,#059669,#d97706,#0284c7);padding:10px 0;overflow:hidden;white-space:nowrap;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
 .ticker-inner{display:inline-block;animation:kay 28s linear infinite;font-weight:800;font-size:14px}
 .ticker-inner span{margin:0 22px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.4)}
 @keyframes kay{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
@@ -245,20 +245,20 @@ body{margin:0;background:radial-gradient(circle at top,#1e1b4b 0%,#090d16 55%,#0
 .ad-box.amber{border-color:#f59e0b;box-shadow:0 8px 24px rgba(245,158,11,0.2)}
 .mid-ads{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
 .container{max-width:960px;margin:18px auto;padding:0 14px}
-.card{background:linear-gradient(180deg,rgba(30,41,59,0.92),rgba(15,23,42,0.96));border:1px solid rgba(56,189,248,0.35);border-radius:18px;padding:18px;margin-bottom:18px;box-shadow:0 10px 30px rgba(0,0,0,0.45)}
+.card{background:rgba(15,23,42,0.78);backdrop-filter:blur(12px);border:1px solid rgba(251,191,36,0.35);border-radius:24px;padding:18px;margin-bottom:18px;box-shadow:0 10px 30px rgba(0,0,0,0.45)}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid-4{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
 select,input{width:100%;padding:11px;border-radius:11px;border:1px solid #475569;background:#090d16;color:#fff;font-size:15px}
 .btn{background:linear-gradient(90deg,#f59e0b,#ea580c);color:#fff;border:none;padding:10px 14px;border-radius:11px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
 .btn-blue{background:linear-gradient(90deg,#0284c7,#2563eb);color:#fff}
 .btn-green{background:linear-gradient(90deg,#10b981,#059669);color:#fff}
-.ist-card{background:rgba(9,13,22,0.85);border:1px solid #334155;border-left:5px solid #38bdf8;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ist-card{background:rgba(9,13,22,0.85);border:1px solid #334155;border-top:3px solid #f59e0b;border-left:none;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .ist-prices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .p-pill{background:#1e293b;padding:8px 4px;border-radius:10px}
 .p-pill span{display:block;font-size:11px;color:#94a3b8}
 .p-pill b{font-size:15px;color:#fde047}
 .hal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
-.hal-item{background:rgba(9,13,22,0.85);border:1px solid #334155;border-left:4px solid #10b981;border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hal-item{background:rgba(9,13,22,0.85);border:1px solid #334155;border-bottom:3px solid #10b981;border-left:none;border-radius:18px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .hal-left{display:flex;align-items:center;gap:12px}
 .hal-img{width:54px;height:54px;border-radius:12px;object-fit:cover;border:2px solid #10b981;background:#0f172a}
 .kur-kutular{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}.kur-kutu{background:linear-gradient(145deg,#1e1b4b,#0f172a);border:1px solid rgba(250,204,21,0.4);border-radius:14px;padding:12px 8px;text-align:center;cursor:pointer}.kur-kutu:hover{border-color:#fde047}.kur-kutu small{display:block;color:#cbd5e1;font-size:11px;font-weight:800;margin-bottom:4px}.kur-kutu b{color:#fde047;font-size:16px}.hizli-btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.hizli-btn{background:#1e293b;color:#fde047;border:1px solid #475569;padding:5px 11px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer}.hizli-btn:hover{background:#f59e0b;color:#000}.doviz-box{display:grid;grid-template-columns:1fr 1fr auto 1.4fr;gap:10px;align-items:center;background:#090d16;padding:14px;border-radius:14px;border:1px solid #334155}
@@ -437,6 +437,7 @@ function siradakiAnons() {
 }
 
 let sonrakiTimer = null;
+let emniyetTimer = null;
 let anonsKilit = false;
 const spikerAudio = new Audio();
 let kullaniciSes = 0.80;
@@ -458,10 +459,11 @@ function sesYumusakGecis(hedefOran) {
   }, 50);
 }
 
-function spikerKonus() {
-  if (anonsKilit) return;
+function spikerKonus(zorla) {
+  if (anonsKilit && !zorla) return;
   anonsKilit = true;
   clearTimeout(sonrakiTimer);
+  clearTimeout(emniyetTimer);
   spikerAudio.pause();
   spikerAudio.onended = null;
   spikerAudio.onerror = null;
@@ -482,11 +484,13 @@ function spikerKonus() {
 
   const bitir = () => {
     anonsKilit = false;
+    clearTimeout(emniyetTimer);
     sesYumusakGecis(1.0);
     clearTimeout(sonrakiTimer);
     const oto = document.getElementById("otoSpiker");
-    if (oto && oto.checked) sonrakiTimer = setTimeout(spikerKonus, 3000);
+    if (oto && oto.checked) sonrakiTimer = setTimeout(() => spikerKonus(false), 3000);
   };
+  emniyetTimer = setTimeout(bitir, 14000);
   spikerAudio.onended = bitir;
   spikerAudio.onerror = bitir;
   spikerAudio.play().catch(bitir);
@@ -683,14 +687,14 @@ async function baslat() {
     }
   });
   document.getElementById("radyoSec").addEventListener("change", () => { radyoCal(); });
-  document.getElementById("spikerBtn").addEventListener("click", spikerKonus);
+  document.getElementById("spikerBtn").addEventListener("click", () => spikerKonus(true));
 
   function sesModuDegistir() {
     sesModu++;
     const mod = SES_MODLARI[sesModu % SES_MODLARI.length];
     const sdBtn = document.getElementById("sesDegisBtn");
     if (sdBtn) sdBtn.textContent = "🎭 " + mod.ad;
-    spikerKonus();
+    spikerKonus(true);
   }
   const sdBtn = document.getElementById("sesDegisBtn");
   if (sdBtn) sdBtn.addEventListener("click", sesModuDegistir);
@@ -700,7 +704,7 @@ async function baslat() {
   document.addEventListener("pointerdown", () => {
     if (!ilkDokunus) {
       ilkDokunus = true;
-      if (document.getElementById("otoSpiker").checked) spikerKonus();
+      if (document.getElementById("otoSpiker").checked) spikerKonus(true);
     }
   }, { once: true });
 }
