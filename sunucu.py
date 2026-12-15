@@ -285,6 +285,24 @@ const ilSec = el("select"); ilSec.id = "ilSec"; dIl.appendChild(ilSec);
 const dIlce = el("div"); dIlce.appendChild(el("label", "", "font-size:12px;color:#94a3b8", "İlçe Seçiniz"));
 const ilceSec = el("select"); ilceSec.id = "ilceSec"; dIlce.appendChild(ilceSec);
 g2.appendChild(dIl); g2.appendChild(dIlce); c1.appendChild(g2);
+
+const havaBar = el("div", "", "margin-top:14px;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#090d16,#172554);border:1px solid rgba(56,189,248,0.45);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap");
+const havaSol = el("div", "", "display:flex;align-items:center;gap:12px");
+const havaIkon = el("div", "", "font-size:36px", "⛅"); havaIkon.id = "havaIkon";
+const havaBilgi = el("div");
+const havaBaslik = el("b", "", "font-size:15px;color:#7dd3fc;display:block", "Bursa / İnegöl Canlı Hava Durumu"); havaBaslik.id = "havaBaslik";
+const havaDetay = el("span", "", "font-size:12px;color:#cbd5e1", "Sıcaklık ve hava durumu ölçülüyor..."); havaDetay.id = "havaDetay";
+havaBilgi.appendChild(havaBaslik); havaBilgi.appendChild(havaDetay);
+havaSol.appendChild(havaIkon); havaSol.appendChild(havaBilgi);
+
+const termoWrap = el("div", "", "display:flex;align-items:center;gap:12px");
+const termoDis = el("div", "", "width:16px;height:52px;border-radius:10px;background:#0f172a;border:2px solid #475569;padding:2px;display:flex;align-items:flex-end");
+const termoCiva = el("div", "", "width:100%;height:50%;border-radius:6px;background:linear-gradient(0deg,#0284c7,#f59e0b,#ef4444);transition:height .5s"); termoCiva.id = "termoCiva";
+termoDis.appendChild(termoCiva);
+const dereceYazi = el("div", "", "font-size:26px;font-weight:900;color:#fde047", "--°C"); dereceYazi.id = "dereceYazi";
+termoWrap.appendChild(termoDis); termoWrap.appendChild(dereceYazi);
+havaBar.appendChild(havaSol); havaBar.appendChild(termoWrap);
+c1.appendChild(havaBar);
 cont.appendChild(c1);
 
 const c2 = el("div", "card");
@@ -511,6 +529,72 @@ function hesapla() {
   }
 }
 
+window._gercekYagmurVar = false;
+function havaSahnesiGuncelle(durum) {
+  let sahne = document.getElementById("havaSahne");
+  if (!sahne) {
+    sahne = document.createElement("div");
+    sahne.id = "havaSahne";
+    sahne.style.cssText = "position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:0;overflow:hidden";
+    document.body.insertBefore(sahne, document.body.firstChild);
+  }
+  sahne.textContent = "";
+  document.body.style.animation = "none";
+  if (durum === "yagmur") {
+    document.body.style.background = "linear-gradient(160deg,#020617 0%,#0f172a 45%,#064e3b 100%)";
+    ["☁️","🌧️","☁️"].forEach((b, i) => sahne.appendChild(el("div", "bulut-efekt", "top:" + (6 + i*14) + "%;animation-delay:" + (-i*11) + "s", b)));
+  } else if (durum === "kar") {
+    document.body.style.background = "linear-gradient(160deg,#082f49 0%,#0f172a 55%,#1e1b4b 100%)";
+    ["❄️","🌨️","❄️"].forEach((b, i) => sahne.appendChild(el("div", "bulut-efekt", "top:" + (8 + i*16) + "%;animation-delay:" + (-i*10) + "s", b)));
+  } else if (durum === "kapali") {
+    document.body.style.background = "linear-gradient(160deg,#1e293b 0%,#0f172a 55%,#334155 100%)";
+    ["☁️","⛅","☁️"].forEach((b, i) => sahne.appendChild(el("div", "bulut-efekt", "top:" + (5 + i*15) + "%;opacity:0.22;animation-delay:" + (-i*8) + "s", b)));
+  } else {
+    document.body.style.background = "linear-gradient(160deg,#451a03 0%,#0f172a 52%,#064e3b 100%)";
+    sahne.appendChild(el("div", "gunes-efekt"));
+    sahne.appendChild(el("div", "", "position:absolute;top:58px;right:11%;font-size:68px;opacity:0.35", "☀️"));
+  }
+}
+
+async function havaDurumuCek(il, ilce) {
+  const hb = document.getElementById("havaBaslik");
+  const hd = document.getElementById("havaDetay");
+  const hi = document.getElementById("havaIkon");
+  const dy = document.getElementById("dereceYazi");
+  const tc = document.getElementById("termoCiva");
+  if (hb) hb.textContent = il + " / " + ilce + " Canlı Hava Durumu";
+  try {
+    let lat = 40.0781, lon = 29.5133;
+    const g1 = await fetch("https://" + "https://open-meteo.com" + encodeURIComponent(ilce + " " + il) + "&count=1&language=tr&format=json").then(r=>r.json());
+    if (g1.results && g1.results[0]) { lat = g1.results[0].latitude; lon = g1.results[0].longitude; }
+    else {
+      const g2 = await fetch("https://" + "https://open-meteo.com" + encodeURIComponent(il) + "&count=1&language=tr&format=json").then(r=>r.json());
+      if (g2.results && g2.results[0]) { lat = g2.results[0].latitude; lon = g2.results[0].longitude; }
+    }
+    const wj = await fetch("https://" + "https://open-meteo.com" + lat + "&longitude=" + lon + "&current=temperature_2m,relative_humidity_2m,precipitation,rain,weather_code,wind_speed_10m&timezone=auto").then(r=>r.json());
+    const cur = wj.current;
+    const sicaklik = Math.round(cur.temperature_2m);
+    const kod = cur.weather_code;
+    const yagis = (cur.rain || 0) + (cur.precipitation || 0);
+    const yagmurlu = (yagis > 0) || [51,53,55,61,63,65,80,81,82,95,96,99].includes(kod);
+    window._gercekYagmurVar = yagmurlu;
+
+    let durumTxt = "Açık / Güneşli", ikon = "☀️", temaTip = "gunes";
+    if ([1,2,3].includes(kod)) { durumTxt = "Parçalı Bulutlu"; ikon = "⛅"; temaTip = "kapali"; }
+    else if ([45,48].includes(kod)) { durumTxt = "Sisli / Puslu"; ikon = "🌫️"; temaTip = "kapali"; }
+    else if ([71,73,75,77,85,86].includes(kod) || sicaklik <= 0) { durumTxt = "Kar Yağışlı / Soğuk"; ikon = "❄️"; temaTip = "kar"; }
+    else if (yagmurlu) { durumTxt = "Yağmurlu (Arka plan yağmuru aktif)"; ikon = "🌧️"; temaTip = "yagmur"; }
+
+    havaSahnesiGuncelle(temaTip);
+    if (hi) hi.textContent = ikon;
+    if (dy) { dy.textContent = sicaklik + "°C"; dy.style.color = sicaklik <= 5 ? "#38bdf8" : (sicaklik >= 25 ? "#f87171" : "#fde047"); }
+    if (hd) hd.textContent = durumTxt + " • Nem: %" + cur.relative_humidity_2m + " • Rüzgar: " + Math.round(cur.wind_speed_10m) + " km/s";
+    if (tc) tc.style.height = Math.max(8, Math.min(100, Math.round(((sicaklik + 10) / 55) * 100))) + "%";
+  } catch (e) {
+    if (hd) hd.textContent = "Hava durumu güncelleniyor...";
+  }
+}
+
 async function verileriYukle() {
   const ilIdx = ilSec.value || 0;
   const il = ILLER[ilIdx] ? ILLER[ilIdx].name : "Bursa";
@@ -518,7 +602,7 @@ async function verileriYukle() {
   akBaslik.textContent = il + " / " + ilce + " Akaryakıt Fiyatları";
   halBaslik.textContent = il + " / " + ilce + " Hal Sebze & Meyve Fiyatları";
 
-  const r = await fetch("/api/veri?il=" + encodeURIComponent(il) + "&ilce=" + encodeURIComponent(ilce));
+  havaDurumuCek(il, ilce); const r = await fetch("/api/veri?il=" + encodeURIComponent(il) + "&ilce=" + encodeURIComponent(ilce));
   const d = await r.json();
   KURLAR = d.doviz;
   if (d.istasyonlar && d.istasyonlar[0]) {
@@ -614,7 +698,7 @@ async function baslat() {
   const bursaIdx = ILLER.findIndex(p => p.name === "Bursa");
   if (bursaIdx >= 0) ilSec.value = bursaIdx;
   ilceleriDoldur();
-  if (bursaIdx >= 0) { ilceSec.value = "İnegöl"; verileriYukle(); }
+  if (bursaIdx >= 0) { setTimeout(() => { ilceSec.value = "İnegöl"; verileriYukle(); }, 50); }
 
   ilSec.addEventListener("change", ilceleriDoldur);
   ilceSec.addEventListener("change", verileriYukle);
