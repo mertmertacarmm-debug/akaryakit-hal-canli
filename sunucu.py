@@ -1521,6 +1521,19 @@ setInterval(verileriYukle, 60000);
   });
 })();
 </script>
+
+<script>
+(function(){
+  document.querySelectorAll("button, select, span, div").forEach(el => {
+    if (el.children.length === 0) {
+      const txt = (el.textContent || "").trim();
+      if (txt === "Kadın Spiker" || txt === "Erkek Spiker" || txt === "Kadın ↔ Erkek") {
+        el.style.display = "none";
+      }
+    }
+  });
+})();
+</script>
 </body>
 </html>
 
