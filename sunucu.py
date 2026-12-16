@@ -1534,6 +1534,95 @@ setInterval(verileriYukle, 60000);
   });
 })();
 </script>
+<!-- yeni_yagmur_akaryakit_aktif -->
+<script>
+(function(){
+  // Eski varsa durdur
+  if (window._eskiYagmurInterval) clearInterval(window._eskiYagmurInterval);
+  const OGELER = [
+    { sembol: "🪙", etiket: "ALTIN", renk: "#fbbf24", puan: 100 },
+    { sembol: "🟨", etiket: "KÜLÇE", renk: "#f59e0b", puan: 250 },
+    { sembol: "💵", etiket: "DOLAR", renk: "#22c55e", puan: 100 },
+    { sembol: "💶", etiket: "EURO", renk: "#38bdf8", puan: 120 },
+    { sembol: "💷", etiket: "STERLİN", renk: "#c084fc", puan: 150 },
+    { sembol: "💎", etiket: "ELMAS", renk: "#2dd4bf", puan: 300 }
+  ];
+
+  // Mevcut skor kutusunu bul veya olustur
+  let skorEl = document.getElementById("yagmurSkor");
+  if (!skorEl) {
+    const rozet = document.createElement("div");
+    rozet.style.cssText = "position:fixed;top:12px;right:12px;z-index:9998;background:rgba(15,23,42,0.88);border:1px solid #fbbf24;color:#fde68a;padding:6px 12px;border-radius:12px;font-weight:800;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.4)";
+    rozet.innerHTML = '🪙 Kasa: <span id="yagmurSkor">0</span> TL';
+    document.body.appendChild(rozet);
+    skorEl = document.getElementById("yagmurSkor");
+  }
+  let skor = parseInt((skorEl.textContent || "0").replace(/\D/g, ""), 10) || 0;
+
+  function renkliPatlama(x, y, renk, yazi) {
+    const lbl = document.createElement("div");
+    lbl.textContent = yazi;
+    lbl.style.cssText = "position:fixed;left:" + x + "px;top:" + y + "px;transform:translate(-50%,-50%);color:" + renk + ";font-weight:900;font-size:16px;text-shadow:0 0 10px " + renk + ";pointer-events:none;z-index:10001;transition:all .75s ease-out";
+    document.body.appendChild(lbl);
+    requestAnimationFrame(() => { lbl.style.top = (y - 48) + "px"; lbl.style.opacity = "0"; });
+    setTimeout(() => lbl.remove(), 800);
+
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement("div");
+      const aci = (Math.PI * 2 * i) / 18 + (Math.random() * 0.3);
+      const mesafe = 45 + Math.random() * 65;
+      const dx = Math.cos(aci) * mesafe;
+      const dy = Math.sin(aci) * mesafe;
+      const boyut = 5 + Math.random() * 6;
+      p.style.cssText = "position:fixed;left:" + x + "px;top:" + y + "px;width:" + boyut + "px;height:" + boyut + "px;border-radius:50%;background:" + renk + ";box-shadow:0 0 8px " + renk + ";pointer-events:none;z-index:10000;transition:all .65s cubic-bezier(.16,1,.3,1)";
+      document.body.appendChild(p);
+      requestAnimationFrame(() => {
+        p.style.transform = "translate(" + dx + "px," + dy + "px) scale(0.2)";
+        p.style.opacity = "0";
+      });
+      setTimeout(() => p.remove(), 700);
+    }
+  }
+
+  function damlaOlustur() {
+    if (document.hidden) return;
+    const item = OGELER[Math.floor(Math.random() * OGELER.length)];
+    const el = document.createElement("div");
+    const sol = 5 + Math.random() * 90;
+    const sure = 5.5 + Math.random() * 3.5;
+    el.textContent = item.sembol;
+    el.title = item.etiket + " (+" + item.puan + " TL)";
+    el.style.cssText = "position:fixed;top:-45px;left:" + sol + "vw;font-size:28px;cursor:pointer;user-select:none;z-index:9990;filter:drop-shadow(0 0 8px " + item.renk + ");transition:top " + sure + "s linear, transform .2s";
+    document.body.appendChild(el);
+
+    requestAnimationFrame(() => { el.style.top = "105vh"; });
+
+    const patlat = (e) => {
+      e.stopPropagation();
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      skor += item.puan;
+      if (skorEl) skorEl.textContent = skor.toLocaleString("tr-TR");
+      renkliPatlama(cx, cy, item.renk, "+" + item.puan + " TL (" + item.etiket + ")");
+      el.remove();
+    };
+    el.addEventListener("pointerdown", patlat);
+    setTimeout(() => { if (el.parentNode) el.remove(); }, sure * 1000 + 200);
+  }
+
+  // Eski meyveli damlalari temizle
+  setInterval(() => {
+    document.querySelectorAll("div, span").forEach(n => {
+      if (n.children.length === 0 && /[🍎🍌🍓🍊🍉🍇🍒🍑🍅]/.test(n.textContent)) {
+        if (n.style && (n.style.position === "fixed" || n.style.position === "absolute")) n.remove();
+      }
+    });
+  }, 600);
+
+  setInterval(damlaOlustur, 1350);
+})();
+</script>
 </body>
 </html>
 
