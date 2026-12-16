@@ -101,7 +101,7 @@ RADYOLAR = [
     {"id": "10", "ad": "Show Radyo", "url": "".join(["https://","windows.","showradyo.","com.tr/;stream.mp3"])}
 ]
 
-VERI_CACHE = {}
+VERI_CACHE = {} # v2
 
 def tr_slug(metin):
     m = metin.lower()
@@ -130,39 +130,64 @@ def gercek_akaryakit_cek(il):
 
 def nobetci_eczane_cek(il, ilce):
     liste = []
-    try:
-        q = urllib.parse.urlencode({"il": il, "ilce": ilce})
-        u = "".join(["https://","nobetci-eczane-0oko.","onrender.","com/api/eczaneler?", q])
-        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=7) as r:
-            data = json.loads(r.read().decode("utf-8"))
-        kaynak = data if isinstance(data, list) else data.get("eczaneler", data.get("data", []))
-        for item in kaynak:
-            ad = item.get("ad") or item.get("name") or item.get("eczane") or ""
-            adr = item.get("adres") or item.get("address") or f"{ilce}, {il}"
-            tel = item.get("tel") or item.get("telefon") or item.get("phone") or ""
-            if ad:
-                liste.append({"ad": ad.strip(), "adres": adr.strip(), "tel": tel.strip(), "gercek": True})
-    except Exception:
-        pass
+    s_il = tr_slug(il)
+    s_ilce = tr_slug(ilce)
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "tr-TR,tr;q=0.9"
+    }
 
-    if not liste:
+    kaynaklar = [
+        "".join(["https://","www.","eczaneler.","gen.tr/nobetci-", s_ilce]),
+        "".join(["https://","www.","eczaneler.","gen.tr/nobetci-", s_il, "-", s_ilce]),
+        "".join(["https://","www.","eczaneler.","gen.tr/nobetci-", s_il]),
+        "".join(["https://","www.","nobetcieczaneler.","org/", s_il, "/", s_ilce, "-nobetci-eczaneleri"]),
+        "".join(["https://","www.","nobetcieczaneler.","org/", s_il, "-nobetci-eczaneleri"])
+    ]
+
+    for u in kaynaklar:
         try:
-            u2 = "".join(["https://","nobetci-eczane-0oko.","onrender.","com/?", urllib.parse.urlencode({"il": il, "ilce": ilce})])
-            req2 = urllib.request.Request(u2, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req2, timeout=6) as r2:
-                html = r2.read().decode("utf-8", errors="ignore")
-            adlar = re.findall(r'([A-ZÇĞİÖŞÜ0-9\s\.\-]{3,35}\s+ECZANESİ)', html)
-            for a in adlar[:6]:
-                if not any(x["ad"] == a.strip() for x in liste):
-                    liste.append({"ad": a.strip(), "adres": f"{ilce} / {il}", "tel": "", "gercek": True})
+            req = urllib.request.Request(u, headers=headers)
+            with urllib.request.urlopen(req, timeout=6) as r:
+                html = r.read().decode("utf-8", errors="ignore")
+
+            il_geneli = u.endswith("nobetci-" + s_il) or u.endswith(s_il + "-nobetci-eczaneleri")
+            satirlar = re.split(r'<tr[^>]*>|<div[^>]*class="[^"]*(?:card|eczane|border-bottom)[^"]*"[^>]*>', html)
+
+            for s in satirlar:
+                duz = re.sub(r'<[^>]+>', ' ', s)
+                duz = re.sub(r'\s+', ' ', duz).strip()
+                if len(duz) < 15 or len(duz) > 600:
+                    continue
+                if il_geneli and s_il != s_ilce:
+                    if s_ilce not in tr_slug(duz):
+                        continue
+
+                ad_m = re.search(r'([A-ZÇĞİÖŞÜa-zçğıöşü0-9\s\.\-]{2,35}\s+(?:Eczanesi|ECZANESİ))', duz)
+                if ad_m:
+                    ad = ad_m.group(1).strip()
+                    if any(k in ad.lower() for k in ["nöbetçi", "nobetci", "eczaneler", "listesi", "bugün", "yarın", "tüm"]):
+                        continue
+                    tel_m = re.search(r'(0\s*\(?[2-5][0-9]{2}\)?[\s\-]*[0-9]{3}[\s\-]*[0-9]{2}[\s\-]*[0-9]{2})', duz)
+                    tel = tel_m.group(1).strip() if tel_m else ""
+                    adr = duz.replace(ad, "")
+                    if tel:
+                        adr = adr.replace(tel, "")
+                    adr = re.sub(r'(?:Haritada\s*Gör|Yol\s*Tarifi|Ara|Detay|Telefon|Adres|:)', '', adr, flags=re.I).strip(" -|,.")
+                    if len(adr) < 6:
+                        adr = f"{ilce} / {il}"
+                    if not any(x["ad"].lower() == ad.lower() for x in liste):
+                        liste.append({"ad": ad.upper(), "adres": adr[:130], "tel": tel, "gercek": True})
+            if liste:
+                break
         except Exception:
-            pass
+            continue
 
     if not liste:
         liste = [{
             "ad": f"{il} / {ilce} Nöbetçi Eczaneleri Canlı Aç",
-            "adres": "Resmi nöbetçi eczane listesini tek tıkla görüntülemek için butona basın.",
+            "adres": "Anlık eczane listesini görüntülemek için sağdaki Canlı Listeyi Aç butonuna tıklayın.",
             "tel": "",
             "gercek": False
         }]
