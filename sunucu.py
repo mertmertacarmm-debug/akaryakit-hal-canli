@@ -801,6 +801,10 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(b)
 
     def do_GET(self):
+        if getattr(self, "path", "").startswith("/sitemap.xml"):
+            data = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://akaryakit-hal-canli.onrender.com/</loc><changefreq>daily</changefreq><priority>1.0</priority></url></urlset>'.encode("utf-8")
+            self.send_response(200); self.send_header("Content-Type", "application/xml; charset=utf-8"); self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data); return
+
         u = urllib.parse.urlparse(self.path)
         yol, qs = u.path, urllib.parse.parse_qs(u.query)
         if yol == "/ads.txt":
