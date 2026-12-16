@@ -615,6 +615,10 @@ def canli_veri_cek(il, ilce):
     VERI_CACHE[anahtar] = {"t": simdi, "d": sonuc}
     return sonuc
 
+def yasal_sayfa_html(baslik, icerik):
+    return f"""<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>{baslik}</title><style>body{{background:#070b14;color:#e2e8f0;font-family:system-ui,sans-serif;line-height:1.7;margin:0;padding:20px}}.kutu{{max-width:860px;margin:20px auto;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:28px}}h1{{color:#38bdf8;margin-top:0}}h2{{color:#fbbf24;font-size:1.1rem}}a{{color:#38bdf8;text-decoration:none}}.btn{{display:inline-block;background:#1e293b;color:#fff;padding:8px 16px;border-radius:10px;margin-bottom:16px}}</style></head><body><div class="kutu"><a href="/" class="btn">? Ana Sayfaya D?n</a><h1>{baslik}</h1>{icerik}<hr style="border-color:#1e293b;margin:24px 0"><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem"><a href="/">Ana Sayfa</a><a href="/hakkimizda">Hakk?m?zda</a><a href="/gizlilik-politikasi">Gizlilik Politikas?</a><a href="/kullanim-kosullari">Kullan?m Ko?ullar?</a><a href="/iletisim">?leti?im</a></div></div></body></html>"""
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
@@ -628,9 +632,6 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(b)
 
 ADSENSE_PUB_ID = os.environ.get("ADSENSE_PUB_ID", "")
-
-def yasal_sayfa_html(baslik, icerik):
-    return f"""<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>{baslik}</title><style>body{{background:#070b14;color:#e2e8f0;font-family:system-ui,sans-serif;line-height:1.7;margin:0;padding:20px}}.kutu{{max-width:860px;margin:20px auto;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:28px}}h1{{color:#38bdf8;margin-top:0}}h2{{color:#fbbf24;font-size:1.1rem}}a{{color:#38bdf8;text-decoration:none}}.btn{{display:inline-block;background:#1e293b;color:#fff;padding:8px 16px;border-radius:10px;margin-bottom:16px}}</style></head><body><div class="kutu"><a href="/" class="btn">? Ana Sayfaya D?n</a><h1>{baslik}</h1>{icerik}<hr style="border-color:#1e293b;margin:24px 0"><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem"><a href="/">Ana Sayfa</a><a href="/hakkimizda">Hakk?m?zda</a><a href="/gizlilik-politikasi">Gizlilik Politikas?</a><a href="/kullanim-kosullari">Kullan?m Ko?ullar?</a><a href="/iletisim">?leti?im</a></div></div></body></html>"""
 
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
