@@ -101,7 +101,7 @@ RADYOLAR = [
     {"id": "10", "ad": "Show Radyo", "url": "".join(["https://","windows.","showradyo.","com.tr/;stream.mp3"])}
 ]
 
-VERI_CACHE = {} # v2
+VERI_CACHE = {} # v3
 
 def tr_slug(metin):
     m = metin.lower()
@@ -134,55 +134,70 @@ def nobetci_eczane_cek(il, ilce):
     s_ilce = tr_slug(ilce)
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "tr-TR,tr;q=0.9"
     }
 
-    kaynaklar = [
-        "".join(["https://","www.","eczaneler.","gen.tr/nobetci-", s_ilce]),
-        "".join(["https://","www.","eczaneler.","gen.tr/nobetci-", s_il, "-", s_ilce]),
-        "".join(["https://","www.","eczaneler.","gen.tr/nobetci-", s_il]),
-        "".join(["https://","www.","nobetcieczaneler.","org/", s_il, "/", s_ilce, "-nobetci-eczaneleri"]),
-        "".join(["https://","www.","nobetcieczaneler.","org/", s_il, "-nobetci-eczaneleri"])
-    ]
+    try:
+        base_kendi = "".join(["https://","nobetci-eczane-0oko.","onrender.","com"])
+        r0 = urllib.request.urlopen(urllib.request.Request(base_kendi + "/", headers=headers), timeout=5)
+        html0 = r0.read().decode("utf-8", errors="ignore")
+        api_yollari = re.findall(r'["\'](/api/[^"\'\?]+)', html0)
+        for yol_api in (api_yollari + ["/api/nobetci", "/api/eczaneler", "/api/sorgula", "/api/veri"]):
+            try:
+                u_api = base_kendi + yol_api + "?" + urllib.parse.urlencode({"il": il, "ilce": ilce})
+                ra = urllib.request.urlopen(urllib.request.Request(u_api, headers=headers), timeout=4)
+                jd = json.loads(ra.read().decode("utf-8"))
+                arr = jd if isinstance(jd, list) else (jd.get("eczaneler") or jd.get("result") or jd.get("data") or [])
+                for it in arr:
+                    if isinstance(it, dict):
+                        ad = it.get("ad") or it.get("name") or it.get("eczane") or ""
+                        adr = it.get("adres") or it.get("address") or f"{ilce} / {il}"
+                        tel = it.get("tel") or it.get("telefon") or it.get("phone") or ""
+                        if ad and len(ad) > 2:
+                            liste.append({"ad": ad.strip().upper(), "adres": adr.strip(), "tel": tel.strip(), "gercek": True})
+                if liste:
+                    break
+            except Exception:
+                continue
+    except Exception:
+        pass
 
-    for u in kaynaklar:
-        try:
-            req = urllib.request.Request(u, headers=headers)
-            with urllib.request.urlopen(req, timeout=6) as r:
-                html = r.read().decode("utf-8", errors="ignore")
-
-            il_geneli = u.endswith("nobetci-" + s_il) or u.endswith(s_il + "-nobetci-eczaneleri")
-            satirlar = re.split(r'<tr[^>]*>|<div[^>]*class="[^"]*(?:card|eczane|border-bottom)[^"]*"[^>]*>', html)
-
-            for s in satirlar:
-                duz = re.sub(r'<[^>]+>', ' ', s)
-                duz = re.sub(r'\s+', ' ', duz).strip()
-                if len(duz) < 15 or len(duz) > 600:
-                    continue
-                if il_geneli and s_il != s_ilce:
-                    if s_ilce not in tr_slug(duz):
+    if not liste:
+        yedek_urller = [
+            "".join(["https://","www.","haberler.","com/nobetci-eczaneler/", s_il, "/", s_ilce, "/"]),
+            "".join(["https://","www.","haberler.","com/nobetci-eczaneler/", s_il, "/"]),
+            "".join(["https://","www.","mynet.","com/nobetci-eczaneler/", s_il, "-", s_ilce, "-nobetci-eczaneleri"]),
+            "".join(["https://","www.","eczaneler.","gen.tr/nobetci-", s_ilce])
+        ]
+        for u in yedek_urller:
+            try:
+                req = urllib.request.Request(u, headers=headers)
+                with urllib.request.urlopen(req, timeout=6) as r:
+                    html = r.read().decode("utf-8", errors="ignore")
+                bloklar = re.split(r'<tr[^>]*>|<li[^>]*>|<div[^>]*class="[^"]*(?:card|item|eczane|list)[^"]*"[^>]*>', html)
+                for b in bloklar:
+                    duz = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', b)).strip()
+                    if len(duz) < 18 or len(duz) > 550:
                         continue
-
-                ad_m = re.search(r'([A-ZÇĞİÖŞÜa-zçğıöşü0-9\s\.\-]{2,35}\s+(?:Eczanesi|ECZANESİ))', duz)
-                if ad_m:
-                    ad = ad_m.group(1).strip()
-                    if any(k in ad.lower() for k in ["nöbetçi", "nobetci", "eczaneler", "listesi", "bugün", "yarın", "tüm"]):
+                    if u.endswith("/" + s_il + "/") and s_il != s_ilce and s_ilce not in tr_slug(duz):
                         continue
-                    tel_m = re.search(r'(0\s*\(?[2-5][0-9]{2}\)?[\s\-]*[0-9]{3}[\s\-]*[0-9]{2}[\s\-]*[0-9]{2})', duz)
-                    tel = tel_m.group(1).strip() if tel_m else ""
-                    adr = duz.replace(ad, "")
-                    if tel:
-                        adr = adr.replace(tel, "")
-                    adr = re.sub(r'(?:Haritada\s*Gör|Yol\s*Tarifi|Ara|Detay|Telefon|Adres|:)', '', adr, flags=re.I).strip(" -|,.")
-                    if len(adr) < 6:
-                        adr = f"{ilce} / {il}"
-                    if not any(x["ad"].lower() == ad.lower() for x in liste):
-                        liste.append({"ad": ad.upper(), "adres": adr[:130], "tel": tel, "gercek": True})
-            if liste:
-                break
-        except Exception:
-            continue
+                    ad_m = re.search(r'([A-ZÇĞİÖŞÜa-zçğıöşü0-9\s\.\-]{2,32}\s+(?:Eczanesi|ECZANESİ))', duz)
+                    if ad_m:
+                        ad = ad_m.group(1).strip()
+                        if any(w in ad.lower() for w in ["nöbetçi", "nobetci", "eczaneler", "listesi", "bugün", "yarın", "tüm", "ilçe"]):
+                            continue
+                        tel_m = re.search(r'(0\s*\(?[2-5][0-9]{2}\)?[\s\-]*[0-9]{3}[\s\-]*[0-9]{2}[\s\-]*[0-9]{2})', duz)
+                        tel = tel_m.group(1).strip() if tel_m else ""
+                        adr = duz.replace(ad, "").replace(tel, "")
+                        adr = re.sub(r'(?:Haritada\s*Gör|Yol\s*Tarifi|Ara|Detay|Telefon|Adres|:)', '', adr, flags=re.I).strip(" -|,.")
+                        if len(adr) < 6:
+                            adr = f"{ilce} / {il}"
+                        if not any(x["ad"].lower() == ad.lower() for x in liste):
+                            liste.append({"ad": ad.upper(), "adres": adr[:130], "tel": tel, "gercek": True})
+                if liste:
+                    break
+            except Exception:
+                continue
 
     if not liste:
         liste = [{
