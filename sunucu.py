@@ -1498,7 +1498,7 @@ setInterval(verileriYukle, 60000);
       var ust = document.createElement("div");
       ust.id = "ads-slot-top";
       ust.style.cssText = "margin:10px auto;max-width:1280px;background:rgba(15,23,42,.8);border:1px dashed rgba(148,163,184,.35);border-radius:12px;padding:10px;text-align:center";
-      ust.innerHTML = '<div style="font-size:10px;letter-spacing:1.2px;color:#64748b">REKLAM ALANI (GOOGLE ADSENSE - ?ST BANNER)</div><div style="font-size:12px;color:#94a3b8;margin-top:3px">Sponsorlu Alan ? 728x90 / Mobil Duyarl?</div>';
+      ust.innerHTML = '<div style="font-size:10px;letter-spacing:1.2px;color:#64748b">REKLAM ALANI (GOOGLE ADSENSE - ÜST BANNER)</div><div style="font-size:12px;color:#94a3b8;margin-top:3px">Sponsorlu Alan &bull; 728x90 / Mobil Duyarlı</div>';
       ilk.parentNode.insertBefore(ust, ilk);
     }
     var kartlar = ana.querySelectorAll(".card, .box, .panel");
@@ -1653,7 +1653,7 @@ if ("serviceWorker" in navigator) {
   kurBtn.id = "pwaKurBtnAna";
   kurBtn.type = "button";
   kurBtn.textContent = "📲 Uygulamayı Kur";
-  kurBtn.style.cssText = "position:fixed;top:12px;left:12px;z-index:9999;background:linear-gradient(90deg,#0284c7,#1d4ed8);color:#fff;border:1px solid #7dd3fc;border-radius:10px;padding:6px 11px;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.45)";
+  kurBtn.style.cssText = "display:none !important;position:fixed;top:12px;left:12px;z-index:9999;background:linear-gradient(90deg,#0284c7,#1d4ed8);color:#fff;border:1px solid #7dd3fc;border-radius:10px;padding:6px 11px;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.45)";
   document.body.appendChild(kurBtn);
 
   window.addEventListener("beforeinstallprompt", (e) => {
