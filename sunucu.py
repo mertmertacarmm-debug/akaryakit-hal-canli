@@ -1623,6 +1623,37 @@ setInterval(verileriYukle, 60000);
   setInterval(damlaOlustur, 1350);
 })();
 </script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(()=>{});
+}
+(function(){
+  if (document.getElementById("pwaKurBtnAna")) return;
+  let deferredPrompt = null;
+  const kurBtn = document.createElement("button");
+  kurBtn.id = "pwaKurBtnAna";
+  kurBtn.type = "button";
+  kurBtn.textContent = "📲 Uygulamayı Kur";
+  kurBtn.style.cssText = "position:fixed;top:12px;left:12px;z-index:9999;background:linear-gradient(90deg,#0284c7,#1d4ed8);color:#fff;border:1px solid #7dd3fc;border-radius:10px;padding:6px 11px;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.45)";
+  document.body.appendChild(kurBtn);
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+
+  kurBtn.addEventListener("click", async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+    } else {
+      alert("Telefon tarayıcınızın sağ üst menüsünden (⋮) 'Uygulamayı Yükle' veya 'Ana Ekrana Ekle' seçeneğine basarak telefona uygulama olarak kurabilirsiniz!");
+    }
+  });
+})();
+</script>
 </body>
 </html>
 
