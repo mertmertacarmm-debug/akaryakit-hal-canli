@@ -1672,6 +1672,40 @@ if ("serviceWorker" in navigator) {
   });
 })();
 </script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(()=>{});
+}
+(function(){
+  if (document.getElementById("ustAppBanner")) return;
+  let deferredPrompt = null;
+  const banner = document.createElement("div");
+  banner.id = "ustAppBanner";
+  banner.style.cssText = "background:linear-gradient(90deg,#0f172a,#1e3a8a,#0f172a);border-bottom:1.5px solid #38bdf8;color:#f8fafc;padding:8px 14px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-family:system-ui,sans-serif;font-size:13px;position:relative;z-index:9999";
+  banner.innerHTML = '<span>📱 <strong>Akaryakıt, Hal &amp; Nöbetçi Eczane</strong> cebinizde!</span><button type="button" id="ustKurBtn" style="background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-weight:800;font-size:12.5px;cursor:pointer;box-shadow:0 2px 10px rgba(34,197,94,.4)">⬇️ Uygulamayı İndir / Kur</button>';
+  document.body.insertBefore(banner, document.body.firstChild);
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+
+  document.getElementById("ustKurBtn").addEventListener("click", async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const res = await deferredPrompt.userChoice;
+      if (res && res.outcome === "accepted") banner.style.display = "none";
+      deferredPrompt = null;
+    } else {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      alert(isIOS
+        ? "iPhone Kurulumu: Alt menüden Paylaş (⬆️) simgesine dokunun ve 'Ana Ekrana Ekle' seçeneğine basın."
+        : "Android Kurulumu: Tarayıcının sağ üst üç nokta (⋮) menüsüne dokunun ve 'Uygulamayı Yükle' veya 'Ana Ekrana Ekle' seçeneğine basın.");
+    }
+  });
+})();
+</script>
 </body>
 </html>
 
