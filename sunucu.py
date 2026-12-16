@@ -1868,6 +1868,45 @@ if ("serviceWorker" in navigator) {
   document.addEventListener("click", sadeceTikla2, { capture: true, passive: true });
 })();
 </script>
+
+<style id="mobil-kesin-sondaki">
+@media (max-width: 768px) {
+  .radyo-bar, .alt-ad-bar, .spiker-bar {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    padding: 10px 8px !important;
+    overflow: hidden !important;
+  }
+  .radyo-bar > div, .alt-ad-bar > div, .spiker-bar > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+  }
+  #radyoVol, #spikerVol {
+    width: 56px !important;
+    max-width: 56px !important;
+    min-width: 45px !important;
+  }
+  #radyoVolTxt, #spikerVolTxt {
+    width: auto !important;
+    font-size: 10.5px !important;
+  }
+  .radyo-bar select, .spiker-bar select {
+    max-width: 125px !important;
+    min-width: 0 !important;
+    font-size: 11.5px !important;
+  }
+  .radyo-bar *, .alt-ad-bar *, .spiker-bar * {
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+}
+</style>
 </body>
 </html>
 
