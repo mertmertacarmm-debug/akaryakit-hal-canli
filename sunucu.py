@@ -627,10 +627,36 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b)
 
+ADSENSE_PUB_ID = os.environ.get("ADSENSE_PUB_ID", "")
+
+def yasal_sayfa_html(baslik, icerik):
+    return f"""<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>{baslik}</title><style>body{{background:#070b14;color:#e2e8f0;font-family:system-ui,sans-serif;line-height:1.7;margin:0;padding:20px}}.kutu{{max-width:860px;margin:20px auto;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:28px}}h1{{color:#38bdf8;margin-top:0}}h2{{color:#fbbf24;font-size:1.1rem}}a{{color:#38bdf8;text-decoration:none}}.btn{{display:inline-block;background:#1e293b;color:#fff;padding:8px 16px;border-radius:10px;margin-bottom:16px}}</style></head><body><div class="kutu"><a href="/" class="btn">? Ana Sayfaya D?n</a><h1>{baslik}</h1>{icerik}<hr style="border-color:#1e293b;margin:24px 0"><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem"><a href="/">Ana Sayfa</a><a href="/hakkimizda">Hakk?m?zda</a><a href="/gizlilik-politikasi">Gizlilik Politikas?</a><a href="/kullanim-kosullari">Kullan?m Ko?ullar?</a><a href="/iletisim">?leti?im</a></div></div></body></html>"""
+
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
         yol, qs = u.path, urllib.parse.parse_qs(u.query)
-        if yol == "/manifest.json":
+        if yol == "/ads.txt":
+            pid = ADSENSE_PUB_ID.strip()
+            satir = f"google.com, {pid.replace('ca-', '')}, DIRECT, f08c47fec0942fa0" if pid else "# Google AdSense yayinci kimligi onay sonrasi eklenecektir"
+            self.gonder(satir, "text/plain; charset=utf-8")
+            return
+        elif yol == "/gizlilik-politikasi":
+            ic = "<p>Ziyaret?ilerimizin gizlili?i bizim i?in ?nemlidir. Se?ti?iniz il ve il?e bilgisi yaln?zca taray?c?n?z?n yerel haf?zas?nda (LocalStorage) saklan?r.</p><h2>?erezler ve Google AdSense</h2><p>Sitemizde reklam sunumu i?in Google AdSense ?erezleri kullan?lmaktad?r. Kullan?c?lar Google Reklam Ayarlar? ?zerinden ki?iselle?tirilmi? reklamlar? y?netebilir.</p>"
+            self.gonder(yasal_sayfa_html("Gizlilik Politikas?", ic), "text/html; charset=utf-8")
+            return
+        elif yol == "/hakkimizda":
+            ic = "<p>T?rkiye'nin 81 ili ve 973 il?esindeki vatanda?lar?m?z?n n?bet?i eczane, akaryak?t fiyatlar?, canl? hava durumu, d?viz/alt?n piyasas? ve hal fiyatlar?na tek ekrandan ?cretsiz ula?mas? amac?yla kurulmu? yerel bilgi portal?y?z.</p>"
+            self.gonder(yasal_sayfa_html("Hakk?m?zda", ic), "text/html; charset=utf-8")
+            return
+        elif yol == "/kullanim-kosullari":
+            ic = "<p>Sitedeki t?m n?bet?i eczane, yak?t ve piyasa verileri bilgilendirme ama?l?d?r. Acil durumlarda eczane ile telefonla teyit alman?z ?nerilir.</p>"
+            self.gonder(yasal_sayfa_html("Kullan?m Ko?ullar?", ic), "text/html; charset=utf-8")
+            return
+        elif yol == "/iletisim":
+            ic = "<p>G?r??, ?neri ve reklam i? birlikleri i?in 7/24 WhatsApp Destek Hatt?m?z: <strong>0530 728 91 16</strong></p>"
+            self.gonder(yasal_sayfa_html("?leti?im", ic), "text/html; charset=utf-8")
+            return
+        elif yol == "/manifest.json":
             self.gonder(json.dumps({"name": "Pro Max Akaryakıt, Hal & Piyasa", "short_name": "AkaryakıtHal", "start_url": "/", "display": "standalone", "background_color": "#050811", "theme_color": "#d97706", "icons": [{"src": "/icon.svg", "sizes": "512x512", "type": "image/svg+xml"}]}, ensure_ascii=False), "application/manifest+json; charset=utf-8")
         elif yol == "/sw.js":
             self.gonder("self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('fetch',e=>{});", "application/javascript; charset=utf-8")
@@ -1413,6 +1439,59 @@ baslat();
 setInterval(verileriYukle, 60000);
 </script>
 
+
+<section id="adsense-rehber-alani" style="max-width:1280px;margin:24px auto 95px auto;padding:0 14px;color:#cbd5e1;font-family:system-ui,sans-serif">
+  <div style="margin:16px 0 24px 0;background:rgba(15,23,42,.8);border:1px dashed rgba(148,163,184,.35);border-radius:14px;padding:12px;text-align:center;min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+    <span style="font-size:10px;letter-spacing:1.2px;color:#64748b;text-transform:uppercase;margin-bottom:4px">REKLAM ALANI (GOOGLE ADSENSE - ALT GEN??)</span>
+    <div id="ads-slot-bottom" style="color:#94a3b8;font-size:12px">Sponsorlu Alan ? Reklam Vermek ??in: 0530 728 91 16</div>
+  </div>
+  <div style="background:rgba(15,23,42,.88);border:1px solid rgba(56,189,248,.2);border-radius:16px;padding:22px;margin-bottom:18px;line-height:1.7">
+    <h2 style="color:#38bdf8;font-size:1.2rem;margin:0 0 10px 0">81 ?l Canl? N?bet?i Eczane, Akaryak?t ve Piyasa Rehberi</h2>
+    <p style="font-size:.92rem;color:#cbd5e1;margin:0 0 14px 0">T?rkiye genelinde 81 il ve 973 il?enin tamam?n? kapsayan bu platform; n?bet?i eczanelere, g?ncel benzin/motorin/LPG pompa fiyatlar?na, canl? hava durumuna, d?viz/alt?n kurlar?na ve sebze-meyve hal fiyatlar?na tek ekrandan ?cretsiz ula?man?z? sa?lar.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+      <div style="background:rgba(30,41,59,.55);padding:12px;border-radius:12px"><h3 style="color:#fbbf24;font-size:.98rem;margin:0 0 4px 0">N?bet?i Eczane Sorgulama</h3><p style="font-size:.84rem;margin:0;color:#94a3b8">?l ve il?enizi se?ti?inizde aktif n?bet?i eczaneler listelenir; tek t?kla arayabilir veya haritadan yol tarifi alabilirsiniz.</p></div>
+      <div style="background:rgba(30,41,59,.55);padding:12px;border-radius:12px"><h3 style="color:#34d399;font-size:.98rem;margin:0 0 4px 0">Yak?t ve Yol Hesaplama</h3><p style="font-size:.84rem;margin:0;color:#94a3b8">G?ncel akaryak?t pompa fiyatlar?yla arac?n?z?n 100 km t?ketimini ve mesafeyi girerek toplam yol maliyetinizi hesaplay?n.</p></div>
+      <div style="background:rgba(30,41,59,.55);padding:12px;border-radius:12px"><h3 style="color:#f472b6;font-size:.98rem;margin:0 0 4px 0">Canl? Borsa ve Hal Fiyatlar?</h3><p style="font-size:.84rem;margin:0;color:#94a3b8">Dolar, Euro, Gram/?eyrek Alt?n kurlar?n? ?ift y?nl? ?evirici ile hesaplay?n ve g?nl?k hal fiyatlar?n? takip edin.</p></div>
+    </div>
+  </div>
+  <footer style="background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.15);border-radius:14px;padding:14px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:.84rem;color:#94a3b8">
+    <div>? 2026 T?rkiye 81 ?l Canl? Bilgi Portal?</div>
+    <nav style="display:flex;flex-wrap:wrap;gap:14px">
+      <a href="/hakkimizda" style="color:#38bdf8;text-decoration:none">Hakk?m?zda</a>
+      <a href="/gizlilik-politikasi" style="color:#38bdf8;text-decoration:none">Gizlilik Politikas?</a>
+      <a href="/kullanim-kosullari" style="color:#38bdf8;text-decoration:none">Kullan?m Ko?ullar?</a>
+      <a href="/iletisim" style="color:#38bdf8;text-decoration:none">?leti?im</a>
+      <a href="/ads.txt" style="color:#38bdf8;text-decoration:none">ads.txt</a>
+    </nav>
+  </footer>
+</section>
+
+<script>
+(function(){
+  function ekleAdYuvalari(){
+    if(document.getElementById("ads-slot-top")) return;
+    var ana = document.querySelector(".container, .wrap, main") || document.body;
+    var ilk = ana.querySelector(".card, .box, .panel, section");
+    if(ilk && ilk.parentNode){
+      var ust = document.createElement("div");
+      ust.id = "ads-slot-top";
+      ust.style.cssText = "margin:10px auto;max-width:1280px;background:rgba(15,23,42,.8);border:1px dashed rgba(148,163,184,.35);border-radius:12px;padding:10px;text-align:center";
+      ust.innerHTML = '<div style="font-size:10px;letter-spacing:1.2px;color:#64748b">REKLAM ALANI (GOOGLE ADSENSE - ?ST BANNER)</div><div style="font-size:12px;color:#94a3b8;margin-top:3px">Sponsorlu Alan ? 728x90 / Mobil Duyarl?</div>';
+      ilk.parentNode.insertBefore(ust, ilk);
+    }
+    var kartlar = ana.querySelectorAll(".card, .box, .panel");
+    if(kartlar.length >= 2 && kartlar[1].parentNode){
+      var orta = document.createElement("div");
+      orta.id = "ads-slot-mid";
+      orta.style.cssText = "grid-column:1/-1;margin:8px 0;background:rgba(15,23,42,.8);border:1px dashed rgba(148,163,184,.35);border-radius:12px;padding:10px;text-align:center";
+      orta.innerHTML = '<div style="font-size:10px;letter-spacing:1.2px;color:#64748b">REKLAM ALANI (GOOGLE ADSENSE - ??ER?K ARASI)</div><div style="font-size:12px;color:#94a3b8;margin-top:3px">Sponsorlu Alan ? Otomatik Boyut</div>';
+      kartlar[1].parentNode.insertBefore(orta, kartlar[1]);
+    }
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", ekleAdYuvalari);
+  else ekleAdYuvalari();
+})();
+</script>
 </body>
 </html>
 
