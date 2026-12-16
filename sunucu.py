@@ -1975,6 +1975,55 @@ if ("serviceWorker" in navigator) {
   });
 })();
 </script>
+
+<script>
+(function(){
+  function eczaneSeciciKur() {
+    if (document.getElementById("ecOzelSecici")) return;
+    const anaIl = document.getElementById("ilSec");
+    const anaIlce = document.getElementById("ilceSec");
+    const hedefBaslik = Array.from(document.querySelectorAll("h2, h3, div")).find(
+      el => el.children.length <= 3 && (el.textContent || "").includes("Nöbetçi Eczaneler")
+    );
+    if (!anaIl || !anaIlce || !hedefBaslik) return;
+
+    const kutu = document.createElement("div");
+    kutu.id = "ecOzelSecici";
+    kutu.style.cssText = "display:flex;gap:8px;margin:10px 0 8px 0;flex-wrap:wrap;width:100%;box-sizing:border-box";
+
+    const ecIl = document.createElement("select");
+    const ecIlce = document.createElement("select");
+    const stil = "flex:1;min-width:130px;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;cursor:pointer";
+    ecIl.style.cssText = stil;
+    ecIlce.style.cssText = stil;
+
+    function kopyalaSecenekler(kaynak, hedef) {
+      hedef.innerHTML = kaynak.innerHTML;
+      hedef.selectedIndex = kaynak.selectedIndex;
+    }
+    kopyalaSecenekler(anaIl, ecIl);
+    kopyalaSecenekler(anaIlce, ecIlce);
+
+    ecIl.addEventListener("change", () => {
+      anaIl.selectedIndex = ecIl.selectedIndex;
+      anaIl.dispatchEvent(new Event("change"));
+      setTimeout(() => kopyalaSecenekler(anaIlce, ecIlce), 350);
+    });
+    ecIlce.addEventListener("change", () => {
+      anaIlce.selectedIndex = ecIlce.selectedIndex;
+      anaIlce.dispatchEvent(new Event("change"));
+    });
+
+    anaIl.addEventListener("change", () => setTimeout(() => { kopyalaSecenekler(anaIl, ecIl); kopyalaSecenekler(anaIlce, ecIlce); }, 400));
+    anaIlce.addEventListener("change", () => setTimeout(() => kopyalaSecenekler(anaIlce, ecIlce), 200));
+
+    kutu.appendChild(ecIl);
+    kutu.appendChild(ecIlce);
+    hedefBaslik.parentNode.insertBefore(kutu, hedefBaslik.nextSibling);
+  }
+  window.addEventListener("load", () => setTimeout(eczaneSeciciKur, 800));
+})();
+</script>
 </body>
 </html>
 
