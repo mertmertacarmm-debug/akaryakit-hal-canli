@@ -372,7 +372,7 @@ c1Top.appendChild(el("span", "badge-live", "", "● CANLI YAYIN AKTİF"));
 c1.appendChild(c1Top);
 const konumBtn = el("button", "btn btn-blue", "padding:6px 12px;font-size:12px;margin-bottom:8px", "📍 Konumumu Otomatik Bul");
 konumBtn.type = "button";
-konumBtn.onclick = () => otomatikKonumSec(true);
+konumBtn.onclick = () => { if (window.otomatikKonumSec) window.otomatikKonumSec(true); };
 c1Top.appendChild(konumBtn);
 const g2 = el("div", "grid-2");
 const dIl = el("div"); dIl.appendChild(el("label", "", "font-size:12px;color:#94a3b8", "İl Seçiniz (81 İl)"));
@@ -922,7 +922,7 @@ async function verileriYukle() {
   });
 }
 
-function ilceleriDoldur(veriCek = true) {
+function ilceleriDoldur(veriCek) {
   const idx = ilSec.value || 0;
   const liste = (ILLER[idx] && ILLER[idx].districts) ? ILLER[idx].districts.slice().sort((a,b)=>a.name.localeCompare(b.name,"tr")) : [{name:"Merkez"}];
   ilceSec.textContent = "";
@@ -937,9 +937,10 @@ async function baslat() {
   const obj = await res.json();
   ILLER = Object.keys(obj).sort((a,b)=>a.localeCompare(b,"tr")).map(ad => ({name: ad, districts: obj[ad].map(ilceAd => ({name: ilceAd}))}));
   ilSec.textContent = "";
-  ILLER.forEach((p, i) => { const optE = el("option", "", "", p.name); optE.value = i; eczIlSec.appendChild(optE);
+  ILLER.forEach((p, i) => {
     const opt = el("option", "", "", p.name); opt.value = i; ilSec.appendChild(opt);
   });
+
   async function otomatikKonumSec(zorla) {
     let hedefIl = (!zorla && localStorage.getItem("seciliIl")) || "";
     let hedefIlce = (!zorla && localStorage.getItem("seciliIlce")) || "";
@@ -954,7 +955,6 @@ async function baslat() {
         }
       } catch (e) {}
     }
-
     if (!hedefIl) { hedefIl = "Bursa"; hedefIlce = "İnegöl"; }
     const norm = s => (s || "").toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c").replace(/province|ili|merkez/g,"").trim();
     const ilIdx = ILLER.findIndex(p => norm(p.name) === norm(hedefIl) || norm(p.name).includes(norm(hedefIl)));
@@ -973,14 +973,20 @@ async function baslat() {
     localStorage.setItem("seciliIlce", ilceSec.value);
     verileriYukle();
   }
+
+  window.otomatikKonumSec = otomatikKonumSec;
   await otomatikKonumSec(false);
 
   ilSec.addEventListener("change", () => {
-    ilceleriDoldur();
+    ilceleriDoldur(true);
     localStorage.setItem("seciliIl", ILLER[ilSec.value].name);
     localStorage.setItem("seciliIlce", ilceSec.value);
-  }); eczIlSec.addEventListener("change", () => eczIlceleriDoldur(true)); eczIlceSec.addEventListener("change", ozelEczaneYukle);
-  ilceSec.addEventListener("change", () => { localStorage.setItem("seciliIl", ILLER[ilSec.value].name); localStorage.setItem("seciliIlce", ilceSec.value); verileriYukle(); });
+  });
+  ilceSec.addEventListener("change", () => {
+    localStorage.setItem("seciliIl", ILLER[ilSec.value].name);
+    localStorage.setItem("seciliIlce", ilceSec.value);
+    verileriYukle();
+  });
   mInp.addEventListener("input", hesapla);
   bSec.addEventListener("change", hesapla);
   kmInp.addEventListener("input", yakitHesapla);
@@ -993,17 +999,17 @@ async function baslat() {
   sdBtn.addEventListener("click", () => { sesModu++; sdBtn.textContent = (sesModu % 2 === 1) ? "Erkek Spiker" : "Kadın Spiker"; spikerKonus(); });
 
   const DIREKT_URL = [
-    "https://listen." + "powerapp.com.tr/powerturk/mpeg/icecast.audio",
-    "https://listen." + "powerapp.com.tr/powerpop/mpeg/icecast.audio",
-    "https://listen." + "powerapp.com.tr/powerfm/mpeg/icecast.audio",
-    "https://listen." + "radyofenomen.com",
-    "https://listen." + "radyofenomen.com",
-    "https://playerservices." + "streamtheworld.com",
-    "https://playerservices." + "streamtheworld.com",
-    "https://playerservices." + "streamtheworld.com",
-    "https://playerservices." + "streamtheworld.com",
-    "https://bestfm." + "turkhosted.com",
-    "https://windows." + "showradyo.com.tr/;stream.mp3"
+    "https://" + "https://powerapp.com.tr/powerturk/mpeg/icecast.audio",
+    "https://" + "https://powerapp.com.tr/powerpop/mpeg/icecast.audio",
+    "https://" + "https://powerapp.com.tr/powerfm/mpeg/icecast.audio",
+    "https://" + "https://radyofenomen.com",
+    "https://" + "https://radyofenomen.com",
+    "https://" + "https://streamtheworld.com",
+    "https://" + "https://streamtheworld.com",
+    "https://" + "https://streamtheworld.com",
+    "https://" + "https://streamtheworld.com",
+    "https://" + "https://turkhosted.com",
+    "https://" + "https://showradyo.com.tr/;stream.mp3"
   ];
   function radyoCal() {
     const id = parseInt(rSec.value) || 0;
@@ -1023,50 +1029,6 @@ async function baslat() {
   let ilkDokunus = false;
   document.addEventListener("pointerdown", () => { if (!ilkDokunus) { ilkDokunus = true; if (otoChk.checked) spikerKonus(); } }, { once: true });
 }
-
-(function(){
-  const cv = document.createElement("canvas");
-  cv.style.cssText = "position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:1;opacity:0.45";
-  document.body.insertBefore(cv, document.body.firstChild);
-  const ctx = cv.getContext("2d");
-  let w, h, damlalar = [];
-  function boyut() {
-    w = cv.width = window.innerWidth;
-    h = cv.height = window.innerHeight;
-  }
-  boyut();
-  window.addEventListener("resize", boyut);
-  for (let i = 0; i < 85; i++) {
-    damlalar.push({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      uzunluk: 12 + Math.random() * 18,
-      hiz: 5 + Math.random() * 6,
-      kalinlik: 1 + Math.random() * 1.1
-    });
-  }
-  function ciz() {
-    if (!document.hidden) {
-      ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = "rgba(186, 230, 253, 0.55)";
-      ctx.lineCap = "round";
-      for (let i = 0; i < damlalar.length; i++) {
-        const d = damlalar[i];
-        ctx.lineWidth = d.kalinlik;
-        ctx.beginPath();
-        ctx.moveTo(d.x, d.y);
-        ctx.lineTo(d.x - 1.8, d.y + d.uzunluk);
-        ctx.stroke();
-        d.x -= 1.2;
-        d.y += d.hiz;
-        if (d.y > h) { d.y = -20; d.x = Math.random() * (w + 60); }
-        if (d.x < -10) { d.x = w + 10; }
-      }
-    }
-    requestAnimationFrame(ciz);
-  }
-  ciz();
-})();
 
 baslat();
 setInterval(verileriYukle, 60000);
