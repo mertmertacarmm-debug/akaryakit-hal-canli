@@ -826,6 +826,14 @@ class Handler(BaseHTTPRequestHandler):
         elif yol == "/icon-512.png":
             veri = _png_ikon_uret(512, 245, 158, 11)
             self.send_response(200); self.send_header("Content-Type", "image/png"); self.send_header("Content-Length", str(len(veri))); self.end_headers(); self.wfile.write(veri); return
+        elif yol == "/robots.txt":
+            rb = "User-agent: *\nAllow: /\nSitemap: https://onrender.com"
+            self.gonder(rb, "text/plain; charset=utf-8")
+            return
+        elif yol == "/sitemap.xml":
+            sm = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://sitemaps.org"><url><loc>https://onrender.com</loc><changefreq>hourly</changefreq><priority>1.0</priority></url><url><loc>https://onrender.com</loc><priority>0.8</priority></url><url><loc>https://onrender.com</loc><priority>0.8</priority></url><url><loc>https://onrender.com</loc><priority>0.8</priority></url></urlset>'
+            self.gonder(sm, "application/xml; charset=utf-8")
+            return
         elif yol == "/manifest.json":
             mf = '{"id":"/","name":"Akaryak\u0131t, Hal & N\u00f6bet\u00e7i Eczane 81 \u0130l","short_name":"Akaryak\u0131tHal","description":"81 il ve 973 il\u00e7e canl\u0131 n\u00f6bet\u00e7i eczane, akaryak\u0131t fiyatlar\u0131, hava durumu, borsa ve hal fiyatlar\u0131 portal\u0131.","start_url":"/","scope":"/","display":"standalone","orientation":"portrait","background_color":"#070b14","theme_color":"#f59e0b","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]}'
             self.gonder(mf, "application/manifest+json; charset=utf-8")
