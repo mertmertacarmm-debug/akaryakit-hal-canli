@@ -1496,6 +1496,23 @@ setInterval(verileriYukle, 60000);
   else ekleAdYuvalari();
 })();
 </script>
+
+<script>
+(function(){
+  let basladi = false;
+  function dene() {
+    if (basladi) return;
+    if (typeof spikerKonus === "function") {
+      basladi = true;
+      spikerKonus();
+    }
+  }
+  window.addEventListener("load", () => setTimeout(dene, 500));
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(ev => {
+    window.addEventListener(ev, dene, { once: true, passive: true });
+  });
+})();
+</script>
 </body>
 </html>
 
