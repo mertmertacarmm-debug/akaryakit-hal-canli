@@ -1883,6 +1883,87 @@ if ("serviceWorker" in navigator) {
   document.addEventListener("click", sadeceTikla, { capture: true, passive: true });
 })();
 </script>
+
+<script>
+(function(){
+  function trNorm(s) {
+    return (s || "").toString().toLowerCase()
+      .replace(/i̇/g, "i").replace(/ı/g, "i").replace(/İ/g, "i")
+      .replace(/ş/g, "s").replace(/Ş/g, "s")
+      .replace(/ğ/g, "g").replace(/Ğ/g, "g")
+      .replace(/ü/g, "u").replace(/Ü/g, "u")
+      .replace(/ö/g, "o").replace(/Ö/g, "o")
+      .replace(/ç/g, "c").replace(/Ç/g, "c")
+      .replace(/province|ili|merkez/g, "").trim();
+  }
+
+  async function herYerKonumBul(zorla) {
+    const ilSel = document.getElementById("ilSec");
+    const ilceSel = document.getElementById("ilceSec");
+    if (!ilSel || !ilceSel) return;
+    if (!zorla && localStorage.getItem("kullaniciElleSecti") === "1") return;
+
+    let sehir = "", ilce = "";
+    try {
+      const r1 = await fetch(["https://","ipwho.","is/"].join("")).then(r => r.json());
+      if (r1 && r1.success) { sehir = r1.region || r1.city || ""; ilce = r1.city || ""; }
+    } catch(e) {}
+    if (!sehir) {
+      try {
+        const r2 = await fetch(["https://","ipapi.","co/json/"].join("")).then(r => r.json());
+        if (r2) { sehir = r2.region || r2.city || ""; ilce = r2.city || ""; }
+      } catch(e) {}
+    }
+
+    if (sehir) {
+      const hedefIl = trNorm(sehir);
+      for (let i = 0; i < ilSel.options.length; i++) {
+        const optTxt = trNorm(ilSel.options[i].textContent);
+        if (optTxt && (optTxt === hedefIl || hedefIl.includes(optTxt) || optTxt.includes(hedefIl))) {
+          ilSel.selectedIndex = i;
+          ilSel.dispatchEvent(new Event("change"));
+          setTimeout(() => {
+            if (ilce) {
+              const hedefIlce = trNorm(ilce);
+              for (let j = 0; j < ilceSel.options.length; j++) {
+                const it = trNorm(ilceSel.options[j].textContent);
+                if (it && (it === hedefIlce || hedefIlce.includes(it) || it.includes(hedefIlce))) {
+                  ilceSel.selectedIndex = j;
+                  ilceSel.dispatchEvent(new Event("change"));
+                  break;
+                }
+              }
+            }
+          }, 600);
+          break;
+        }
+      }
+    }
+  }
+
+  window.addEventListener("load", () => {
+    setTimeout(() => herYerKonumBul(false), 700);
+    const ilSel = document.getElementById("ilSec");
+    const ilceSel = document.getElementById("ilceSec");
+    if (ilSel) ilSel.addEventListener("change", (e) => { if (e.isTrusted) localStorage.setItem("kullaniciElleSecti", "1"); });
+    if (ilceSel) ilceSel.addEventListener("change", (e) => { if (e.isTrusted) localStorage.setItem("kullaniciElleSecti", "1"); });
+
+    // Nobetci Eczaneler kutusuna ozel Nobetci Eczane sitesine gecis butonu ekle
+    document.querySelectorAll("h2, h3, div").forEach(el => {
+      if (el.children.length <= 2 && (el.textContent || "").includes("Nöbetçi Eczaneler") && !document.getElementById("eczaneSiteGecBtn")) {
+        const gecBtn = document.createElement("a");
+        gecBtn.id = "eczaneSiteGecBtn";
+        gecBtn.href = ["https://","nobetci-eczane-0oko.","onrender.","com/"].join("");
+        gecBtn.target = "_blank";
+        gecBtn.rel = "noopener";
+        gecBtn.textContent = "💊 Özel Nöbetçi Eczane Sayfasına Geç →";
+        gecBtn.style.cssText = "display:block;margin:8px 0 4px 0;background:linear-gradient(90deg,#dc2626,#991b1b);color:#fff;text-align:center;padding:8px 12px;border-radius:10px;font-weight:800;font-size:12.5px;text-decoration:none;border:1px solid #fca5a5;box-shadow:0 3px 10px rgba(220,38,38,.35)";
+        el.parentNode.insertBefore(gecBtn, el.nextSibling);
+      }
+    });
+  });
+})();
+</script>
 </body>
 </html>
 
