@@ -128,81 +128,420 @@ def gercek_akaryakit_cek(il):
         pass
     return b_baz, m_baz, l_baz
 
+import os, time
+CACHE = {}
+import http.server, socketserver, urllib.request, urllib.parse, json, ssl
+PORT, API_TOKEN = int(os.environ.get("PORT", 8090)), "0fYm3ryZXdKWIEWsdyF3rj:1MBJBMAKcQJZ0zKF2i9uWC"
+ILLER = [("adana","Adana"),("adiyaman","Adıyaman"),("afyonkarahisar","Afyonkarahisar"),("agri","Ağrı"),("aksaray","Aksaray"),("amasya","Amasya"),("ankara","Ankara"),("antalya","Antalya"),("ardahan","Ardahan"),("artvin","Artvin"),("aydin","Aydın"),("balikesir","Balıkesir"),("bartin","Bartın"),("batman","Batman"),("bayburt","Bayburt"),("bilecik","Bilecik"),("bingol","Bingöl"),("bitlis","Bitlis"),("bolu","Bolu"),("burdur","Burdur"),("bursa","Bursa"),("canakkale","Çanakkale"),("cankiri","Çankırı"),("corum","Çorum"),("denizli","Denizli"),("diyarbakir","Diyarbakır"),("duzce","Düzce"),("edirne","Edirne"),("elazig","Elazığ"),("erzincan","Erzincan"),("erzurum","Erzurum"),("eskisehir","Eskişehir"),("gaziantep","Gaziantep"),("giresun","Giresun"),("gumushane","Gümüşhane"),("hakkari","Hakkari"),("hatay","Hatay"),("igdir","Iğdır"),("isparta","Isparta"),("istanbul","İstanbul"),("izmir","İzmir"),("kahramanmaras","Kahramanmaraş"),("karabuk","Karabük"),("karaman","Karaman"),("kars","Kars"),("kastamonu","Kastamonu"),("kayseri","Kayseri"),("kirikkale","Kırıkkale"),("kirklareli","Kırklareli"),("kirsehir","Kırşehir"),("kilis","Kilis"),("kocaeli","Kocaeli"),("konya","Konya"),("kutahya","Kütahya"),("malatya","Malatya"),("manisa","Manisa"),("mardin","Mardin"),("mersin","Mersin"),("mugla","Muğla"),("mus","Muş"),("nevsehir","Nevşehir"),("nigde","Niğde"),("ordu","Ordu"),("osmaniye","Osmaniye"),("rize","Rize"),("sakarya","Sakarya"),("samsun","Samsun"),("siirt","Siirt"),("sinop","Sinop"),("sivas","Sivas"),("sanliurfa","Şanlıurfa"),("sirnak","Şırnak"),("tekirdag","Tekirdağ"),("tokat","Tokat"),("trabzon","Trabzon"),("tunceli","Tunceli"),("usak","Uşak"),("van","Van"),("yalova","Yalova"),("yozgat","Yozgat"),("zonguldak","Zonguldak")]
+OPTS = "".join([f'<option value="{s}" {"selected" if s=="bursa" else ""}>{a}</option>' for s, a in ILLER])
+
+HTML = """<!DOCTYPE html><html lang="tr"><head>
+<!-- SEO BASLANGIC -->
+<title>Nöbetçi Eczane - 81 İl ve Tüm İlçeler 7/24 Açık Eczaneler</title>
+<meta name="description" content="Türkiye geneli 81 il ve tüm ilçelerdeki güncel nöbetçi eczaneleri anlık sorgulayın. İnegöl, Bursa ve size en yakın 7/24 açık nöbetçi eczane adres, telefon ve yol tarifi bilgileri.">
+<meta name="keywords" content="nöbetçi eczane, canlı nöbetçi eczane, en yakın nöbetçi eczane, bugün nöbetçi eczaneler, inegöl nöbetçi eczane, bursa nöbetçi eczane, 7/24 açık eczane">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://onrender.com">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nöbetçi Eczane - 81 İl ve Tüm İlçeler | En Yakın Açık Eczane">
+<meta property="og:description" content="Konumunuza en yakın 7/24 açık nöbetçi eczaneleri tek tıkla bulun, yol tarifi alın ve arayın.">
+<meta property="og:url" content="https://onrender.com">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Nöbetçi Eczane - 81 İl ve Tüm İlçeler",
+  "url": "https://onrender.com",
+  "description": "Türkiye genelindeki tüm il ve ilçelerin anlık güncel nöbetçi eczane rehberi."
+}
+</script>
+<!-- SEO BITIS --><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="İnegöl, Bursa ve Türkiye genelindeki tüm il ve ilçelerin bugünkü nöbetçi eczane listesi, adresleri, telefon numaraları ve harita yol tarifi."/><meta name="keywords" content="nöbetçi eczane, inegöl nöbetçi eczane, bursa nöbetçi eczane, bugünkü nöbetçi eczaneler, en yakın nöbetçi eczane"/><meta name="robots" content="index, follow"/><meta property="og:title" content="Nöbetçi Eczane - 81 İl ve Tüm İlçeler Rehberi"/><meta property="og:description" content="Konumunuza en yakın bugünkü nöbetçi eczaneleri anında bulun, yol tarifi alın veya tek tıkla arayın."/><meta property="og:type" content="website"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><style>
+body{font-family:Segoe UI,sans-serif;background:#0f172a;color:#f8fafc;margin:0;padding:20px}.c{max-width:850px;margin:0 auto}
+.h{background:linear-gradient(135deg,#991b1b,#450a0a);border-radius:16px;padding:20px;text-align:center;margin-bottom:16px;border:1px solid #dc2626}
+.pill{display:inline-block;background:rgba(0,0,0,0.4);padding:5px 12px;border-radius:8px;font-size:13px;margin-top:8px;color:#fde68a}
+.p{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px;margin-bottom:16px}
+.row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}select,input{flex:1;min-width:150px;background:#0f172a;color:#fff;border:1px solid #334155;padding:12px;border-radius:10px;font-size:15px}
+button{width:100%;border:none;padding:12px;border-radius:10px;font-weight:700;cursor:pointer;color:#fff}
+#map{height:260px;border-radius:12px;border:1px solid #334155;margin-bottom:14px;display:none}
+.card{background:#0f172a;border:1px solid #334155;border-left:5px solid #ef4444;border-radius:12px;padding:15px;margin-bottom:10px}
+.near{border-left-color:#22c55e}.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{flex:1;min-width:100px;text-align:center;padding:8px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;color:#fff}
+.side-col{position:fixed;top:14px;bottom:14px;width:calc((100vw - 830px) / 2);min-width:280px;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);gap:12px;z-index:99}.side-l{left:14px}.side-r{right:14px}.ad-box{width:100%;height:100%;box-sizing:border-box;background:linear-gradient(180deg,#1e293b,#0f172a);border:1px solid #334155;border-radius:14px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,0.45)}.ad-box:hover{border-color:#f59e0b}.c{max-width:780px !important;margin:0 auto !important}@media(max-width:1360px){.side-col{display:none}}</style><!-- MOBIL REKLAM CSS -->
+<style>
+.mob-ad{display:none;background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid #f59e0b;border-radius:12px;padding:12px 14px;margin:12px 0;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 12px rgba(0,0,0,0.35)}
+.mob-ad-left{text-align:left;flex:1}
+.mob-ad-badge{background:#f59e0b;color:#000;font-size:9px;font-weight:800;padding:2px 6px;border-radius:4px;display:inline-block;margin-bottom:4px}
+.mob-ad-title{color:#f8fafc;font-size:13px;font-weight:700;margin:0 0 2px}
+.mob-ad-desc{color:#94a3b8;font-size:11px;margin:0;line-height:1.3}
+.mob-ad-btn{background:#22c55e;color:#000;font-size:11px;font-weight:800;padding:8px 11px;border-radius:8px;text-decoration:none;white-space:nowrap;flex-shrink:0}
+@media(max-width:1360px){.mob-ad{display:flex}}
+</style>
+<!-- MOBIL REKLAM CSS BITIS -->
+</head><body><div class="side-col side-l"><div class="ad-box"><div><span style="background:#f59e0b;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #1</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Özel Hastane</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">7/24 Acil servis ve poliklinik tanıtım alanı.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%201%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#f59e0b;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#38bdf8;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #2</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Optik & Lens</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Gözlük ve lens mağazanızı öne çıkarın.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%202%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#38bdf8;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#22c55e;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #3</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Diş Kliniği</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Nöbetçi diş hekimi ve klinik reklamı.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%203%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#22c55e;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#f43f5e;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #4</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Fizyoterapi</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Fizik tedavi ve rehabilitasyon merkezi.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%204%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#f43f5e;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#e879f9;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #5</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Güzellik Merkezi</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Cilt bakımı ve lazer epilasyon.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%205%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#e879f9;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#2dd4bf;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #6</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Diyetisyen</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Sağlıklı yaşam ve beslenme danışmanı.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%206%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#2dd4bf;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div></div><div class="side-col side-r"><div class="ad-box"><div><span style="background:#f59e0b;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #7</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">7/24 Taksi</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Gece eczane arayanlara hızlı ulaşım.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%207%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#f59e0b;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#a855f7;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #8</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Medikal</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Tıbbi cihaz ve ortopedi ürünleri.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%208%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#a855f7;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#fb7185;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #9</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Veteriner</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">7/24 açık acil veteriner kliniği.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%209%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#fb7185;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#60a5fa;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #10</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Psikolog</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Online ve yüz yüze terapi desteği.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%2010%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#60a5fa;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#4ade80;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #11</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Check-Up</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Kapsamlı sağlık taraması paketi.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%2011%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#4ade80;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#fbbf24;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #12</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Dermokozmetik</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Vitamin, takviye ve cilt ürünleri.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%2012%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#fbbf24;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div></div><div class="c">
+<div class="h"><h2>🏥 Nöbetçi Eczane - 81 İl ve Tüm İlçeler</h2><div id="kb" style="color:#fecaca;font-size:14px">📍 Konum: İnegöl / Bursa</div><div class="pill" id="sayac">⏳ Hesaplanıyor...</div></div>
+<div style="background:linear-gradient(90deg,#1e293b,#0f172a);border:1px dashed #f59e0b;border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div><span style="background:#f59e0b;color:#000;font-size:11px;font-weight:800;padding:2px 6px;border-radius:4px;margin-right:6px">SPONSOR</span><strong style="color:#fde68a;font-size:14px">Bu Alana Reklam Verin!</strong><div style="color:#cbd5e1;font-size:12px;margin-top:2px">İnegöl ve Türkiye geneli binlerce hastaya işletmenizi tanıtın (Hastane, Optik, Diş Kliniği, Taksi).</div></div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenize%20reklam%20%2F%20sponsorluk%20vermek%20istiyorum." style="background:#f59e0b;color:#000;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:13px">📲 Reklam İletişim</a></div><div class="p"><div class="row"><button style="flex:2;background:#2563eb" onclick="konum()">📍 KONUMUMU BUL & EN YAKINI SIRALA</button><button style="flex:1;background:#0d9488" onclick="haritaAc()">🗺️ HARİTA AÇ / KAPAT</button></div>
+<div class="row"><select id="il" onchange="ilDegis()">__OPTS__</select><select id="ilce" onchange="getir()"><option value="">Tüm İlçeler</option></select><input id="ara" oninput="ciz()" placeholder="Eczane veya mahalle ara..."></div>
+<button style="background:#ef4444" onclick="getir()">🔍 NÖBETÇİ ECZANELERİ SORGULA</button></div>
+<div class="p"><div id="map"></div><h4 id="baslik" style="margin-top:0;color:#93c5fd">Nöbetçi Eczaneler</h4><div id="out">Yükleniyor...</div></div>
+<div style="background:#1e293b;border:1px solid #334155;border-radius:12px;padding:14px;margin-bottom:16px;text-align:center"><div style="font-size:11px;color:#64748b;margin-bottom:6px">REKLAM ALANI (Google AdSense / Banner)</div><div style="background:#0f172a;border:1px dashed #334155;padding:18px;border-radius:8px;color:#94a3b8;font-size:13px">728x90 / Mobil Duyarlı Reklam Alanı — AdSense onayından sonra reklam kodunuz bu kutuya yerleştirilir.</div></div><div class="p" style="text-align:center;font-size:13px;color:#94a3b8">🚨 Acil: <b style="color:#fca5a5">112</b> • ☠️ Zehir Danışma: <b style="color:#fca5a5">114</b> • 🏥 SABİM: <b style="color:#fca5a5">184</b></div></div>
+<script>
+let hedef="İnegöl",hamListe=[],uLat=null,uLon=null,map=null,markers=[];
+const norm=s=>(s||"").toLowerCase().replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ç/g,"c").replace(/[^a-z0-9]/g,""),ilS=document.getElementById("il");
+setInterval(()=>{let n=new Date(),b=new Date();b.setHours(8,30,0,0);if(n>=b)b.setDate(b.getDate()+1);let f=Math.floor((b-n)/60000);document.getElementById("sayac").textContent=`⏳ Nöbet Bitimine (08:30): ${Math.floor(f/60)} saat ${f%60} dakika kaldı`;},1000);
+function kmHesap(a1,o1,a2,o2){let R=6371,dA=(a2-a1)*Math.PI/180,dO=(o2-o1)*Math.PI/180,x=Math.sin(dA/2)**2+Math.cos(a1*Math.PI/180)*Math.cos(a2*Math.PI/180)*Math.sin(dO/2)**2;return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
+async function ilDegis(){hedef="";await ilceYukle();getir()}
+async function ilceYukle(){let ilAd=ilS.options[ilS.selectedIndex].text,s=document.getElementById("ilce");s.innerHTML='<option value="">Tüm İlçeler</option>';try{let r=await fetch("/ilceler?il="+encodeURIComponent(ilAd)),l=await r.json();l.forEach(d=>{let o=new Option(d,d);if(hedef&&norm(d)===norm(hedef))o.selected=true;s.add(o)})}catch(e){}}
+async function getir(){let ilAd=ilS.options[ilS.selectedIndex].text,sec=document.getElementById("ilce").value;document.getElementById("baslik").textContent=(sec?sec+" / ":"")+ilAd+" Nöbetçi Eczaneleri";document.getElementById("out").innerHTML="⏳ Getiriliyor...";try{let r=await fetch("/api?il="+encodeURIComponent(ilAd)+"&ilce="+encodeURIComponent(sec)),res=await r.json();if(res.hata){document.getElementById("out").innerHTML="⚠️ "+res.hata;return}hamListe=res.liste||[];ciz()}catch(e){document.getElementById("out").innerHTML="❌ Bağlantı hatası."}}
+function haritaAc(){let m=document.getElementById("map");m.style.display=m.style.display==="block"?"none":"block";if(m.style.display==="block")ciz()}
+function ciz(){let q=norm(document.getElementById("ara").value);let list=hamListe.filter(e=>!q||norm(e.name+e.address).includes(q)).map(e=>{let km=null;if(uLat&&e.loc&&e.loc.includes(",")){let [la,lo]=e.loc.split(",").map(Number);if(la&&lo)km=kmHesap(uLat,uLon,la,lo)}return {...e,km}});if(uLat)list.sort((a,b)=>(a.km??999)-(b.km??999));
+if(document.getElementById("map").style.display==="block"){if(!map){map=L.map("map").setView([40.078,29.513],13);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map)}setTimeout(()=>map.invalidateSize(),100);markers.forEach(m=>map.removeLayer(m));markers=[];let b=[];list.forEach(e=>{if(e.loc&&e.loc.includes(",")){let [la,lo]=e.loc.split(",").map(Number);if(la&&lo){markers.push(L.marker([la,lo]).addTo(map).bindPopup(`<b>${e.name}</b><br>${e.address}`));b.push([la,lo])}}});if(b.length)map.fitBounds(b,{padding:[25,25]})}
+if(!list.length){document.getElementById("out").innerHTML="⚠️ Kayıt bulunamadı.";return}
+document.getElementById("out").innerHTML=list.map((e,i)=>{let mU="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.name+" "+e.address+" "+e.dist);let rawTel=(e.phone||"").replace(/\D/g,"");if(rawTel.startsWith("0"))rawTel="9"+rawTel;else if(!rawTel.startsWith("90"))rawTel="90"+rawTel;let wU="whatsapp://send?phone="+rawTel+"&text="+encodeURIComponent(`Merhaba ${e.name}, nöbetçi eczane bilginize ulaştım. İlaç/stok hakkında bilgi alabilir miyim?`);let kb=e.km!==null?`<span style="background:#166534;color:#bbf7d0;padding:3px 8px;border-radius:6px;font-size:12px;margin-left:6px">${i===0?"⭐ En Yakın • ":""}${e.km<1?Math.round(e.km*1000)+" m":e.km.toFixed(1)+" km"}</span>`:"";return `<div class="card ${i===0&&e.km!==null?'near':''}"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><div><strong style="color:#fca5a5;font-size:17px">${e.name}</strong>${kb}</div><span style="background:#334155;padding:3px 8px;border-radius:6px;font-size:12px">${e.dist}</span></div><div style="font-size:14px;color:#cbd5e1;margin:6px 0">📍 ${e.address}</div><div style="font-size:14px">📞 ${e.phone}</div><div class="acts"><a class="btn" style="background:#166534" href="tel:${(e.phone||"").replace(/[^0-9+]/g,"")}">📞 Ara</a><a class="btn" style="background:#1e40af" target="_blank" href="${mU}">🗺️ Yol Tarifi</a><a class="btn" style="background:#15803d" target="_blank" href="${wU}">📲 WhatsApp</a></div></div>`}).join("")}
+function konum(){navigator.geolocation.getCurrentPosition(async p=>{uLat=p.coords.latitude;uLon=p.coords.longitude;let r=await fetch("/konum?lat="+uLat+"&lon="+uLon),g=await r.json(),il=g.il||"",ilce=g.ilce||"";document.getElementById("kb").textContent="📍 Konum: "+ilce+" / "+il;let f=[...ilS.options].find(o=>norm(o.text)===norm(il)||norm(il).includes(norm(o.text)));if(f){ilS.value=f.value;hedef=ilce;await ilceYukle();getir()}else ciz()},()=>alert("Konum izni alınamadı."))}
+window.onload=async()=>{await ilceYukle();getir()};
+</script><!-- MOBIL REKLAM JS -->
+<script>
+(function(){
+  const reklamlar = [
+    {no: 1, baslik: "🏥 Özel Hastane & Poliklinik", aciklama: "7/24 Acil servis ve uzman doktor tanıtım alanı.", renk: "#f59e0b"},
+    {no: 2, baslik: "🚕 7/24 Nöbetçi Taksi", aciklama: "Gece açık eczanelere hızlı ve güvenli ulaşım.", renk: "#38bdf8"},
+    {no: 3, baslik: "🦷 Nöbetçi Diş Kliniği", aciklama: "Acil diş tedavisi ve klinik reklam alanı.", renk: "#22c55e"},
+    {no: 4, baslik: "👓 Optik & Lens Merkezi", aciklama: "Gözlük, cam ve lens mağazanızı öne çıkarın.", renk: "#a855f7"},
+    {no: 5, baslik: "🐾 7/24 Acil Veteriner", aciklama: "Gece açık veteriner kliniği tanıtım kutusu.", renk: "#fb7185"}
+  ];
+
+  function kutuOlustur(r){
+    const wp = "https://wa.me" + encodeURIComponent("Merhaba, Nöbetçi Eczane sitenizdeki Mobil Reklam #" + r.no + " (" + r.baslik + ") alanını kiralamak istiyorum.");
+    const div = document.createElement('div');
+    div.className = 'mob-ad';
+    div.style.borderColor = r.renk;
+    div.innerHTML = `<div class="mob-ad-left"><span class="mob-ad-badge" style="background:${r.renk}">MOBİL REKLAM #${r.no}</span><div class="mob-ad-title">${r.baslik}</div><div class="mob-ad-desc">${r.aciklama}</div></div><a class="mob-ad-btn" style="background:${r.renk}" target="_blank" href="${wp}">📲 Kirala<br><span style="font-size:9px">0530 728 91 16</span></a>`;
+    return div;
+  }
+
+  function mobilReklamYerlestir(){
+    document.querySelectorAll('.mob-ad').forEach(e => e.remove());
+    const tumKutular = Array.from(document.querySelectorAll('div')).filter(el => {
+      const t = el.innerText || '';
+      return el.children.length > 0 && el.offsetHeight > 70 && el.offsetHeight < 260 && (t.includes('ECZANESİ') || t.includes('Eczanesi')) && t.includes('Yol Tarifi');
+    });
+
+    if (tumKutular.length === 0) return;
+
+    let rIndex = 0;
+    // Her eczaneden sonra 1 reklam yerlestir (az eczane olsa bile aralarda cikar)
+    tumKutular.forEach((kart) => {
+      if (rIndex < reklamlar.length) {
+        kart.parentNode.insertBefore(kutuOlustur(reklamlar[rIndex++]), kart.nextSibling);
+      }
+    });
+
+    // Kalan reklamlari da son eczanenin altina sirala
+    const sonKart = tumKutular[tumKutular.length - 1];
+    let referans = sonKart.nextSibling || sonKart;
+    while (rIndex < reklamlar.length) {
+      const yeniKutu = kutuOlustur(reklamlar[rIndex++]);
+      sonKart.parentNode.appendChild(yeniKutu);
+    }
+  }
+
+  window.addEventListener('load', () => setTimeout(mobilReklamYerlestir, 400));
+  const obs = new MutationObserver(() => setTimeout(mobilReklamYerlestir, 300));
+  obs.observe(document.body, {childList: true, subtree: true});
+})();
+</script>
+<!-- MOBIL REKLAM JS BITIS -->
+<script>
+(function(){
+  var sonGenislik = 0;
+  function duzenleMobil(zorla){
+    var w = window.innerWidth;
+    if(w > 1360) return;
+    if(!zorla && w === sonGenislik) return;
+    var cards = document.querySelectorAll('.card');
+    if(!cards.length) return;
+    sonGenislik = w;
+    var ads = Array.from(document.querySelectorAll('.mob-ad'));
+    if(!ads.length){
+      document.querySelectorAll('.side-col .ad-box').forEach(function(b){
+        var d = document.createElement('div');
+        d.className = 'mob-ad';
+        d.style.flexDirection = 'column';
+        d.style.textAlign = 'center';
+        d.innerHTML = b.innerHTML;
+        ads.push(d);
+      });
+    }
+    if(!ads.length) return;
+    var parent = cards[0].parentNode;
+    var adIndex = 0;
+    cards.forEach(function(card){
+      if(adIndex < ads.length){
+        if(card.nextElementSibling !== ads[adIndex]){
+          card.insertAdjacentElement('afterend', ads[adIndex]);
+        }
+        adIndex++;
+      }
+    });
+    while(adIndex < ads.length){
+      if(parent.lastElementChild !== ads[adIndex]){
+        parent.appendChild(ads[adIndex]);
+      }
+      adIndex++;
+    }
+  }
+  window.addEventListener('load', function(){ setTimeout(function(){ duzenleMobil(true); }, 300); });
+  var obs = new MutationObserver(function(){ duzenleMobil(true); });
+  obs.observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('resize', function(){ duzenleMobil(false); });
+})();
+</script>
+
+</body></html>""".replace("__OPTS__", OPTS)
+
+CTX = ssl._create_unverified_context()
+def wj(u, h=None):
+    hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36", "Accept": "application/json"}
+    if h: hdr.update(h)
+    return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=hdr), context=CTX, timeout=12).read().decode("utf-8","ignore"))
+def ilceler(il):
+    try:
+        j = wj("".join(["ht","tps://","turkiyeapi",".dev/api/v1/provinces?name="])+urllib.parse.quote(il))
+        return sorted([x["name"] for x in ((j.get("data") or [{}])[0].get("districts") or []) if "name" in x])
+    except: return ["İnegöl","Nilüfer","Osmangazi","Yıldırım","Gemlik","Mudanya","Mustafakemalpaşa","Karacabey","Orhangazi","İznik","Gürsu","Kestel","Yenişehir","Orhaneli","Keles","Büyükorhan","Harmancık"] if il.lower()=="bursa" else []
+def _ec_api_raw(il, ilce):
+    k = (il + "_" + ilce).lower()
+    if k in CACHE and (time.time() - CACHE[k][0] < 1800):
+        return CACHE[k][1]
+    q = "il="+urllib.parse.quote(il)+("&ilce="+urllib.parse.quote(ilce) if ilce else "")
+    try:
+        j = wj("".join(["ht","tps://","api.","collectapi",".com/health/","dutyPharmacy?"])+q, {"authorization":"apikey "+API_TOKEN,"content-type":"application/json"})
+        sonuc = {"liste":j.get("result",[])} if j.get("success") else {"hata":j.get("message") or str(j)}
+        if sonuc.get("liste"): CACHE[k] = (time.time(), sonuc)
+        return sonuc
+    except Exception as e: return {"hata":str(e)}
+
+
+import os, time
+CACHE = {}
+import http.server, socketserver, urllib.request, urllib.parse, json, ssl
+PORT, API_TOKEN = int(os.environ.get("PORT", 8090)), "0fYm3ryZXdKWIEWsdyF3rj:1MBJBMAKcQJZ0zKF2i9uWC"
+ILLER = [("adana","Adana"),("adiyaman","Adıyaman"),("afyonkarahisar","Afyonkarahisar"),("agri","Ağrı"),("aksaray","Aksaray"),("amasya","Amasya"),("ankara","Ankara"),("antalya","Antalya"),("ardahan","Ardahan"),("artvin","Artvin"),("aydin","Aydın"),("balikesir","Balıkesir"),("bartin","Bartın"),("batman","Batman"),("bayburt","Bayburt"),("bilecik","Bilecik"),("bingol","Bingöl"),("bitlis","Bitlis"),("bolu","Bolu"),("burdur","Burdur"),("bursa","Bursa"),("canakkale","Çanakkale"),("cankiri","Çankırı"),("corum","Çorum"),("denizli","Denizli"),("diyarbakir","Diyarbakır"),("duzce","Düzce"),("edirne","Edirne"),("elazig","Elazığ"),("erzincan","Erzincan"),("erzurum","Erzurum"),("eskisehir","Eskişehir"),("gaziantep","Gaziantep"),("giresun","Giresun"),("gumushane","Gümüşhane"),("hakkari","Hakkari"),("hatay","Hatay"),("igdir","Iğdır"),("isparta","Isparta"),("istanbul","İstanbul"),("izmir","İzmir"),("kahramanmaras","Kahramanmaraş"),("karabuk","Karabük"),("karaman","Karaman"),("kars","Kars"),("kastamonu","Kastamonu"),("kayseri","Kayseri"),("kirikkale","Kırıkkale"),("kirklareli","Kırklareli"),("kirsehir","Kırşehir"),("kilis","Kilis"),("kocaeli","Kocaeli"),("konya","Konya"),("kutahya","Kütahya"),("malatya","Malatya"),("manisa","Manisa"),("mardin","Mardin"),("mersin","Mersin"),("mugla","Muğla"),("mus","Muş"),("nevsehir","Nevşehir"),("nigde","Niğde"),("ordu","Ordu"),("osmaniye","Osmaniye"),("rize","Rize"),("sakarya","Sakarya"),("samsun","Samsun"),("siirt","Siirt"),("sinop","Sinop"),("sivas","Sivas"),("sanliurfa","Şanlıurfa"),("sirnak","Şırnak"),("tekirdag","Tekirdağ"),("tokat","Tokat"),("trabzon","Trabzon"),("tunceli","Tunceli"),("usak","Uşak"),("van","Van"),("yalova","Yalova"),("yozgat","Yozgat"),("zonguldak","Zonguldak")]
+OPTS = "".join([f'<option value="{s}" {"selected" if s=="bursa" else ""}>{a}</option>' for s, a in ILLER])
+
+HTML = """<!DOCTYPE html><html lang="tr"><head>
+<!-- SEO BASLANGIC -->
+<title>Nöbetçi Eczane - 81 İl ve Tüm İlçeler 7/24 Açık Eczaneler</title>
+<meta name="description" content="Türkiye geneli 81 il ve tüm ilçelerdeki güncel nöbetçi eczaneleri anlık sorgulayın. İnegöl, Bursa ve size en yakın 7/24 açık nöbetçi eczane adres, telefon ve yol tarifi bilgileri.">
+<meta name="keywords" content="nöbetçi eczane, canlı nöbetçi eczane, en yakın nöbetçi eczane, bugün nöbetçi eczaneler, inegöl nöbetçi eczane, bursa nöbetçi eczane, 7/24 açık eczane">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://onrender.com">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nöbetçi Eczane - 81 İl ve Tüm İlçeler | En Yakın Açık Eczane">
+<meta property="og:description" content="Konumunuza en yakın 7/24 açık nöbetçi eczaneleri tek tıkla bulun, yol tarifi alın ve arayın.">
+<meta property="og:url" content="https://onrender.com">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Nöbetçi Eczane - 81 İl ve Tüm İlçeler",
+  "url": "https://onrender.com",
+  "description": "Türkiye genelindeki tüm il ve ilçelerin anlık güncel nöbetçi eczane rehberi."
+}
+</script>
+<!-- SEO BITIS --><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="İnegöl, Bursa ve Türkiye genelindeki tüm il ve ilçelerin bugünkü nöbetçi eczane listesi, adresleri, telefon numaraları ve harita yol tarifi."/><meta name="keywords" content="nöbetçi eczane, inegöl nöbetçi eczane, bursa nöbetçi eczane, bugünkü nöbetçi eczaneler, en yakın nöbetçi eczane"/><meta name="robots" content="index, follow"/><meta property="og:title" content="Nöbetçi Eczane - 81 İl ve Tüm İlçeler Rehberi"/><meta property="og:description" content="Konumunuza en yakın bugünkü nöbetçi eczaneleri anında bulun, yol tarifi alın veya tek tıkla arayın."/><meta property="og:type" content="website"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><style>
+body{font-family:Segoe UI,sans-serif;background:#0f172a;color:#f8fafc;margin:0;padding:20px}.c{max-width:850px;margin:0 auto}
+.h{background:linear-gradient(135deg,#991b1b,#450a0a);border-radius:16px;padding:20px;text-align:center;margin-bottom:16px;border:1px solid #dc2626}
+.pill{display:inline-block;background:rgba(0,0,0,0.4);padding:5px 12px;border-radius:8px;font-size:13px;margin-top:8px;color:#fde68a}
+.p{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px;margin-bottom:16px}
+.row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}select,input{flex:1;min-width:150px;background:#0f172a;color:#fff;border:1px solid #334155;padding:12px;border-radius:10px;font-size:15px}
+button{width:100%;border:none;padding:12px;border-radius:10px;font-weight:700;cursor:pointer;color:#fff}
+#map{height:260px;border-radius:12px;border:1px solid #334155;margin-bottom:14px;display:none}
+.card{background:#0f172a;border:1px solid #334155;border-left:5px solid #ef4444;border-radius:12px;padding:15px;margin-bottom:10px}
+.near{border-left-color:#22c55e}.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{flex:1;min-width:100px;text-align:center;padding:8px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;color:#fff}
+.side-col{position:fixed;top:14px;bottom:14px;width:calc((100vw - 830px) / 2);min-width:280px;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);gap:12px;z-index:99}.side-l{left:14px}.side-r{right:14px}.ad-box{width:100%;height:100%;box-sizing:border-box;background:linear-gradient(180deg,#1e293b,#0f172a);border:1px solid #334155;border-radius:14px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,0.45)}.ad-box:hover{border-color:#f59e0b}.c{max-width:780px !important;margin:0 auto !important}@media(max-width:1360px){.side-col{display:none}}</style><!-- MOBIL REKLAM CSS -->
+<style>
+.mob-ad{display:none;background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid #f59e0b;border-radius:12px;padding:12px 14px;margin:12px 0;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 12px rgba(0,0,0,0.35)}
+.mob-ad-left{text-align:left;flex:1}
+.mob-ad-badge{background:#f59e0b;color:#000;font-size:9px;font-weight:800;padding:2px 6px;border-radius:4px;display:inline-block;margin-bottom:4px}
+.mob-ad-title{color:#f8fafc;font-size:13px;font-weight:700;margin:0 0 2px}
+.mob-ad-desc{color:#94a3b8;font-size:11px;margin:0;line-height:1.3}
+.mob-ad-btn{background:#22c55e;color:#000;font-size:11px;font-weight:800;padding:8px 11px;border-radius:8px;text-decoration:none;white-space:nowrap;flex-shrink:0}
+@media(max-width:1360px){.mob-ad{display:flex}}
+</style>
+<!-- MOBIL REKLAM CSS BITIS -->
+</head><body><div class="side-col side-l"><div class="ad-box"><div><span style="background:#f59e0b;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #1</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Özel Hastane</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">7/24 Acil servis ve poliklinik tanıtım alanı.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%201%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#f59e0b;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#38bdf8;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #2</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Optik & Lens</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Gözlük ve lens mağazanızı öne çıkarın.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%202%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#38bdf8;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#22c55e;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #3</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Diş Kliniği</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Nöbetçi diş hekimi ve klinik reklamı.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%203%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#22c55e;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#f43f5e;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #4</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Fizyoterapi</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Fizik tedavi ve rehabilitasyon merkezi.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%204%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#f43f5e;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#e879f9;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #5</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Güzellik Merkezi</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Cilt bakımı ve lazer epilasyon.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%205%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#e879f9;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#2dd4bf;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #6</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Diyetisyen</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Sağlıklı yaşam ve beslenme danışmanı.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%206%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#2dd4bf;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div></div><div class="side-col side-r"><div class="ad-box"><div><span style="background:#f59e0b;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #7</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">7/24 Taksi</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Gece eczane arayanlara hızlı ulaşım.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%207%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#f59e0b;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#a855f7;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #8</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Medikal</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Tıbbi cihaz ve ortopedi ürünleri.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%208%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#a855f7;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#fb7185;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #9</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Veteriner</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">7/24 açık acil veteriner kliniği.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%209%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#fb7185;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#60a5fa;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #10</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Psikolog</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Online ve yüz yüze terapi desteği.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%2010%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#60a5fa;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#4ade80;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #11</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Check-Up</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Kapsamlı sağlık taraması paketi.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%2011%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#4ade80;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#fbbf24;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #12</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Dermokozmetik</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Vitamin, takviye ve cilt ürünleri.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%2012%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#fbbf24;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div></div><div class="c">
+<div class="h"><h2>🏥 Nöbetçi Eczane - 81 İl ve Tüm İlçeler</h2><div id="kb" style="color:#fecaca;font-size:14px">📍 Konum: İnegöl / Bursa</div><div class="pill" id="sayac">⏳ Hesaplanıyor...</div></div>
+<div style="background:linear-gradient(90deg,#1e293b,#0f172a);border:1px dashed #f59e0b;border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div><span style="background:#f59e0b;color:#000;font-size:11px;font-weight:800;padding:2px 6px;border-radius:4px;margin-right:6px">SPONSOR</span><strong style="color:#fde68a;font-size:14px">Bu Alana Reklam Verin!</strong><div style="color:#cbd5e1;font-size:12px;margin-top:2px">İnegöl ve Türkiye geneli binlerce hastaya işletmenizi tanıtın (Hastane, Optik, Diş Kliniği, Taksi).</div></div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenize%20reklam%20%2F%20sponsorluk%20vermek%20istiyorum." style="background:#f59e0b;color:#000;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:13px">📲 Reklam İletişim</a></div><div class="p"><div class="row"><button style="flex:2;background:#2563eb" onclick="konum()">📍 KONUMUMU BUL & EN YAKINI SIRALA</button><button style="flex:1;background:#0d9488" onclick="haritaAc()">🗺️ HARİTA AÇ / KAPAT</button></div>
+<div class="row"><select id="il" onchange="ilDegis()">__OPTS__</select><select id="ilce" onchange="getir()"><option value="">Tüm İlçeler</option></select><input id="ara" oninput="ciz()" placeholder="Eczane veya mahalle ara..."></div>
+<button style="background:#ef4444" onclick="getir()">🔍 NÖBETÇİ ECZANELERİ SORGULA</button></div>
+<div class="p"><div id="map"></div><h4 id="baslik" style="margin-top:0;color:#93c5fd">Nöbetçi Eczaneler</h4><div id="out">Yükleniyor...</div></div>
+<div style="background:#1e293b;border:1px solid #334155;border-radius:12px;padding:14px;margin-bottom:16px;text-align:center"><div style="font-size:11px;color:#64748b;margin-bottom:6px">REKLAM ALANI (Google AdSense / Banner)</div><div style="background:#0f172a;border:1px dashed #334155;padding:18px;border-radius:8px;color:#94a3b8;font-size:13px">728x90 / Mobil Duyarlı Reklam Alanı — AdSense onayından sonra reklam kodunuz bu kutuya yerleştirilir.</div></div><div class="p" style="text-align:center;font-size:13px;color:#94a3b8">🚨 Acil: <b style="color:#fca5a5">112</b> • ☠️ Zehir Danışma: <b style="color:#fca5a5">114</b> • 🏥 SABİM: <b style="color:#fca5a5">184</b></div></div>
+<script>
+let hedef="İnegöl",hamListe=[],uLat=null,uLon=null,map=null,markers=[];
+const norm=s=>(s||"").toLowerCase().replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ç/g,"c").replace(/[^a-z0-9]/g,""),ilS=document.getElementById("il");
+setInterval(()=>{let n=new Date(),b=new Date();b.setHours(8,30,0,0);if(n>=b)b.setDate(b.getDate()+1);let f=Math.floor((b-n)/60000);document.getElementById("sayac").textContent=`⏳ Nöbet Bitimine (08:30): ${Math.floor(f/60)} saat ${f%60} dakika kaldı`;},1000);
+function kmHesap(a1,o1,a2,o2){let R=6371,dA=(a2-a1)*Math.PI/180,dO=(o2-o1)*Math.PI/180,x=Math.sin(dA/2)**2+Math.cos(a1*Math.PI/180)*Math.cos(a2*Math.PI/180)*Math.sin(dO/2)**2;return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
+async function ilDegis(){hedef="";await ilceYukle();getir()}
+async function ilceYukle(){let ilAd=ilS.options[ilS.selectedIndex].text,s=document.getElementById("ilce");s.innerHTML='<option value="">Tüm İlçeler</option>';try{let r=await fetch("/ilceler?il="+encodeURIComponent(ilAd)),l=await r.json();l.forEach(d=>{let o=new Option(d,d);if(hedef&&norm(d)===norm(hedef))o.selected=true;s.add(o)})}catch(e){}}
+async function getir(){let ilAd=ilS.options[ilS.selectedIndex].text,sec=document.getElementById("ilce").value;document.getElementById("baslik").textContent=(sec?sec+" / ":"")+ilAd+" Nöbetçi Eczaneleri";document.getElementById("out").innerHTML="⏳ Getiriliyor...";try{let r=await fetch("/api?il="+encodeURIComponent(ilAd)+"&ilce="+encodeURIComponent(sec)),res=await r.json();if(res.hata){document.getElementById("out").innerHTML="⚠️ "+res.hata;return}hamListe=res.liste||[];ciz()}catch(e){document.getElementById("out").innerHTML="❌ Bağlantı hatası."}}
+function haritaAc(){let m=document.getElementById("map");m.style.display=m.style.display==="block"?"none":"block";if(m.style.display==="block")ciz()}
+function ciz(){let q=norm(document.getElementById("ara").value);let list=hamListe.filter(e=>!q||norm(e.name+e.address).includes(q)).map(e=>{let km=null;if(uLat&&e.loc&&e.loc.includes(",")){let [la,lo]=e.loc.split(",").map(Number);if(la&&lo)km=kmHesap(uLat,uLon,la,lo)}return {...e,km}});if(uLat)list.sort((a,b)=>(a.km??999)-(b.km??999));
+if(document.getElementById("map").style.display==="block"){if(!map){map=L.map("map").setView([40.078,29.513],13);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map)}setTimeout(()=>map.invalidateSize(),100);markers.forEach(m=>map.removeLayer(m));markers=[];let b=[];list.forEach(e=>{if(e.loc&&e.loc.includes(",")){let [la,lo]=e.loc.split(",").map(Number);if(la&&lo){markers.push(L.marker([la,lo]).addTo(map).bindPopup(`<b>${e.name}</b><br>${e.address}`));b.push([la,lo])}}});if(b.length)map.fitBounds(b,{padding:[25,25]})}
+if(!list.length){document.getElementById("out").innerHTML="⚠️ Kayıt bulunamadı.";return}
+document.getElementById("out").innerHTML=list.map((e,i)=>{let mU="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.name+" "+e.address+" "+e.dist);let rawTel=(e.phone||"").replace(/\D/g,"");if(rawTel.startsWith("0"))rawTel="9"+rawTel;else if(!rawTel.startsWith("90"))rawTel="90"+rawTel;let wU="whatsapp://send?phone="+rawTel+"&text="+encodeURIComponent(`Merhaba ${e.name}, nöbetçi eczane bilginize ulaştım. İlaç/stok hakkında bilgi alabilir miyim?`);let kb=e.km!==null?`<span style="background:#166534;color:#bbf7d0;padding:3px 8px;border-radius:6px;font-size:12px;margin-left:6px">${i===0?"⭐ En Yakın • ":""}${e.km<1?Math.round(e.km*1000)+" m":e.km.toFixed(1)+" km"}</span>`:"";return `<div class="card ${i===0&&e.km!==null?'near':''}"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><div><strong style="color:#fca5a5;font-size:17px">${e.name}</strong>${kb}</div><span style="background:#334155;padding:3px 8px;border-radius:6px;font-size:12px">${e.dist}</span></div><div style="font-size:14px;color:#cbd5e1;margin:6px 0">📍 ${e.address}</div><div style="font-size:14px">📞 ${e.phone}</div><div class="acts"><a class="btn" style="background:#166534" href="tel:${(e.phone||"").replace(/[^0-9+]/g,"")}">📞 Ara</a><a class="btn" style="background:#1e40af" target="_blank" href="${mU}">🗺️ Yol Tarifi</a><a class="btn" style="background:#15803d" target="_blank" href="${wU}">📲 WhatsApp</a></div></div>`}).join("")}
+function konum(){navigator.geolocation.getCurrentPosition(async p=>{uLat=p.coords.latitude;uLon=p.coords.longitude;let r=await fetch("/konum?lat="+uLat+"&lon="+uLon),g=await r.json(),il=g.il||"",ilce=g.ilce||"";document.getElementById("kb").textContent="📍 Konum: "+ilce+" / "+il;let f=[...ilS.options].find(o=>norm(o.text)===norm(il)||norm(il).includes(norm(o.text)));if(f){ilS.value=f.value;hedef=ilce;await ilceYukle();getir()}else ciz()},()=>alert("Konum izni alınamadı."))}
+window.onload=async()=>{await ilceYukle();getir()};
+</script><!-- MOBIL REKLAM JS -->
+<script>
+(function(){
+  const reklamlar = [
+    {no: 1, baslik: "🏥 Özel Hastane & Poliklinik", aciklama: "7/24 Acil servis ve uzman doktor tanıtım alanı.", renk: "#f59e0b"},
+    {no: 2, baslik: "🚕 7/24 Nöbetçi Taksi", aciklama: "Gece açık eczanelere hızlı ve güvenli ulaşım.", renk: "#38bdf8"},
+    {no: 3, baslik: "🦷 Nöbetçi Diş Kliniği", aciklama: "Acil diş tedavisi ve klinik reklam alanı.", renk: "#22c55e"},
+    {no: 4, baslik: "👓 Optik & Lens Merkezi", aciklama: "Gözlük, cam ve lens mağazanızı öne çıkarın.", renk: "#a855f7"},
+    {no: 5, baslik: "🐾 7/24 Acil Veteriner", aciklama: "Gece açık veteriner kliniği tanıtım kutusu.", renk: "#fb7185"}
+  ];
+
+  function kutuOlustur(r){
+    const wp = "https://wa.me" + encodeURIComponent("Merhaba, Nöbetçi Eczane sitenizdeki Mobil Reklam #" + r.no + " (" + r.baslik + ") alanını kiralamak istiyorum.");
+    const div = document.createElement('div');
+    div.className = 'mob-ad';
+    div.style.borderColor = r.renk;
+    div.innerHTML = `<div class="mob-ad-left"><span class="mob-ad-badge" style="background:${r.renk}">MOBİL REKLAM #${r.no}</span><div class="mob-ad-title">${r.baslik}</div><div class="mob-ad-desc">${r.aciklama}</div></div><a class="mob-ad-btn" style="background:${r.renk}" target="_blank" href="${wp}">📲 Kirala<br><span style="font-size:9px">0530 728 91 16</span></a>`;
+    return div;
+  }
+
+  function mobilReklamYerlestir(){
+    document.querySelectorAll('.mob-ad').forEach(e => e.remove());
+    const tumKutular = Array.from(document.querySelectorAll('div')).filter(el => {
+      const t = el.innerText || '';
+      return el.children.length > 0 && el.offsetHeight > 70 && el.offsetHeight < 260 && (t.includes('ECZANESİ') || t.includes('Eczanesi')) && t.includes('Yol Tarifi');
+    });
+
+    if (tumKutular.length === 0) return;
+
+    let rIndex = 0;
+    // Her eczaneden sonra 1 reklam yerlestir (az eczane olsa bile aralarda cikar)
+    tumKutular.forEach((kart) => {
+      if (rIndex < reklamlar.length) {
+        kart.parentNode.insertBefore(kutuOlustur(reklamlar[rIndex++]), kart.nextSibling);
+      }
+    });
+
+    // Kalan reklamlari da son eczanenin altina sirala
+    const sonKart = tumKutular[tumKutular.length - 1];
+    let referans = sonKart.nextSibling || sonKart;
+    while (rIndex < reklamlar.length) {
+      const yeniKutu = kutuOlustur(reklamlar[rIndex++]);
+      sonKart.parentNode.appendChild(yeniKutu);
+    }
+  }
+
+  window.addEventListener('load', () => setTimeout(mobilReklamYerlestir, 400));
+  const obs = new MutationObserver(() => setTimeout(mobilReklamYerlestir, 300));
+  obs.observe(document.body, {childList: true, subtree: true});
+})();
+</script>
+<!-- MOBIL REKLAM JS BITIS -->
+<script>
+(function(){
+  var sonGenislik = 0;
+  function duzenleMobil(zorla){
+    var w = window.innerWidth;
+    if(w > 1360) return;
+    if(!zorla && w === sonGenislik) return;
+    var cards = document.querySelectorAll('.card');
+    if(!cards.length) return;
+    sonGenislik = w;
+    var ads = Array.from(document.querySelectorAll('.mob-ad'));
+    if(!ads.length){
+      document.querySelectorAll('.side-col .ad-box').forEach(function(b){
+        var d = document.createElement('div');
+        d.className = 'mob-ad';
+        d.style.flexDirection = 'column';
+        d.style.textAlign = 'center';
+        d.innerHTML = b.innerHTML;
+        ads.push(d);
+      });
+    }
+    if(!ads.length) return;
+    var parent = cards[0].parentNode;
+    var adIndex = 0;
+    cards.forEach(function(card){
+      if(adIndex < ads.length){
+        if(card.nextElementSibling !== ads[adIndex]){
+          card.insertAdjacentElement('afterend', ads[adIndex]);
+        }
+        adIndex++;
+      }
+    });
+    while(adIndex < ads.length){
+      if(parent.lastElementChild !== ads[adIndex]){
+        parent.appendChild(ads[adIndex]);
+      }
+      adIndex++;
+    }
+  }
+  window.addEventListener('load', function(){ setTimeout(function(){ duzenleMobil(true); }, 300); });
+  var obs = new MutationObserver(function(){ duzenleMobil(true); });
+  obs.observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('resize', function(){ duzenleMobil(false); });
+})();
+</script>
+
+</body></html>""".replace("__OPTS__", OPTS)
+
+CTX = ssl._create_unverified_context()
+def wj(u, h=None):
+    hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36", "Accept": "application/json"}
+    if h: hdr.update(h)
+    return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=hdr), context=CTX, timeout=12).read().decode("utf-8","ignore"))
+def ilceler(il):
+    try:
+        j = wj("".join(["ht","tps://","turkiyeapi",".dev/api/v1/provinces?name="])+urllib.parse.quote(il))
+        return sorted([x["name"] for x in ((j.get("data") or [{}])[0].get("districts") or []) if "name" in x])
+    except: return ["İnegöl","Nilüfer","Osmangazi","Yıldırım","Gemlik","Mudanya","Mustafakemalpaşa","Karacabey","Orhangazi","İznik","Gürsu","Kestel","Yenişehir","Orhaneli","Keles","Büyükorhan","Harmancık"] if il.lower()=="bursa" else []
+def _ec_api_raw(il, ilce):
+    k = (il + "_" + ilce).lower()
+    if k in CACHE and (time.time() - CACHE[k][0] < 1800):
+        return CACHE[k][1]
+    q = "il="+urllib.parse.quote(il)+("&ilce="+urllib.parse.quote(ilce) if ilce else "")
+    try:
+        j = wj("".join(["ht","tps://","api.","collectapi",".com/health/","dutyPharmacy?"])+q, {"authorization":"apikey "+API_TOKEN,"content-type":"application/json"})
+        sonuc = {"liste":j.get("result",[])} if j.get("success") else {"hata":j.get("message") or str(j)}
+        if sonuc.get("liste"): CACHE[k] = (time.time(), sonuc)
+        return sonuc
+    except Exception as e: return {"hata":str(e)}
+
+
 def nobetci_eczane_cek(il, ilce):
     liste = []
-    s_il = tr_slug(il)
-    s_ilce = tr_slug(ilce)
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
-        "Accept-Language": "tr-TR,tr;q=0.9"
-    }
-
     try:
-        base_kendi = "".join(["https://","nobetci-eczane-0oko.","onrender.","com"])
-        r0 = urllib.request.urlopen(urllib.request.Request(base_kendi + "/", headers=headers), timeout=5)
-        html0 = r0.read().decode("utf-8", errors="ignore")
-        api_yollari = re.findall(r'["\'](/api/[^"\'\?]+)', html0)
-        for yol_api in (api_yollari + ["/api/nobetci", "/api/eczaneler", "/api/sorgula", "/api/veri"]):
-            try:
-                u_api = base_kendi + yol_api + "?" + urllib.parse.urlencode({"il": il, "ilce": ilce})
-                ra = urllib.request.urlopen(urllib.request.Request(u_api, headers=headers), timeout=4)
-                jd = json.loads(ra.read().decode("utf-8"))
-                arr = jd if isinstance(jd, list) else (jd.get("eczaneler") or jd.get("result") or jd.get("data") or [])
-                for it in arr:
-                    if isinstance(it, dict):
-                        ad = it.get("ad") or it.get("name") or it.get("eczane") or ""
-                        adr = it.get("adres") or it.get("address") or f"{ilce} / {il}"
-                        tel = it.get("tel") or it.get("telefon") or it.get("phone") or ""
-                        if ad and len(ad) > 2:
-                            liste.append({"ad": ad.strip().upper(), "adres": adr.strip(), "tel": tel.strip(), "gercek": True})
-                if liste:
-                    break
-            except Exception:
-                continue
+        sonuc = _ec_api_raw(il, ilce)
+        for it in sonuc.get("liste", []):
+            ad = (it.get("name") or "").strip()
+            if ad and "ECZANES" not in ad.upper():
+                ad += " ECZANES?"
+            adr = (it.get("address") or "").strip()
+            if it.get("dist") and it["dist"].lower() not in adr.lower():
+                adr = it["dist"].strip() + " Mah. " + adr
+            if ad:
+                liste.append({
+                    "ad": ad.upper(),
+                    "adres": adr or f"{ilce} / {il}",
+                    "tel": (it.get("phone") or "").strip(),
+                    "gercek": True
+                })
     except Exception:
         pass
-
-    if not liste:
-        yedek_urller = [
-            "".join(["https://","www.","haberler.","com/nobetci-eczaneler/", s_il, "/", s_ilce, "/"]),
-            "".join(["https://","www.","haberler.","com/nobetci-eczaneler/", s_il, "/"]),
-            "".join(["https://","www.","mynet.","com/nobetci-eczaneler/", s_il, "-", s_ilce, "-nobetci-eczaneleri"]),
-            "".join(["https://","www.","eczaneler.","gen.tr/nobetci-", s_ilce])
-        ]
-        for u in yedek_urller:
-            try:
-                req = urllib.request.Request(u, headers=headers)
-                with urllib.request.urlopen(req, timeout=6) as r:
-                    html = r.read().decode("utf-8", errors="ignore")
-                bloklar = re.split(r'<tr[^>]*>|<li[^>]*>|<div[^>]*class="[^"]*(?:card|item|eczane|list)[^"]*"[^>]*>', html)
-                for b in bloklar:
-                    duz = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', b)).strip()
-                    if len(duz) < 18 or len(duz) > 550:
-                        continue
-                    if u.endswith("/" + s_il + "/") and s_il != s_ilce and s_ilce not in tr_slug(duz):
-                        continue
-                    ad_m = re.search(r'([A-ZÇĞİÖŞÜa-zçğıöşü0-9\s\.\-]{2,32}\s+(?:Eczanesi|ECZANESİ))', duz)
-                    if ad_m:
-                        ad = ad_m.group(1).strip()
-                        if any(w in ad.lower() for w in ["nöbetçi", "nobetci", "eczaneler", "listesi", "bugün", "yarın", "tüm", "ilçe"]):
-                            continue
-                        tel_m = re.search(r'(0\s*\(?[2-5][0-9]{2}\)?[\s\-]*[0-9]{3}[\s\-]*[0-9]{2}[\s\-]*[0-9]{2})', duz)
-                        tel = tel_m.group(1).strip() if tel_m else ""
-                        adr = duz.replace(ad, "").replace(tel, "")
-                        adr = re.sub(r'(?:Haritada\s*Gör|Yol\s*Tarifi|Ara|Detay|Telefon|Adres|:)', '', adr, flags=re.I).strip(" -|,.")
-                        if len(adr) < 6:
-                            adr = f"{ilce} / {il}"
-                        if not any(x["ad"].lower() == ad.lower() for x in liste):
-                            liste.append({"ad": ad.upper(), "adres": adr[:130], "tel": tel, "gercek": True})
-                if liste:
-                    break
-            except Exception:
-                continue
-
     if not liste:
         liste = [{
-            "ad": f"{il} / {ilce} Nöbetçi Eczaneleri Canlı Aç",
-            "adres": "Anlık eczane listesini görüntülemek için sağdaki Canlı Listeyi Aç butonuna tıklayın.",
+            "ad": f"{il} / {ilce} N?bet?i Eczaneleri Canl? A?",
+            "adres": "Anl?k eczane listesini g?r?nt?lemek i?in sa?daki Canl? Listeyi A? butonuna t?klay?n.",
             "tel": "",
             "gercek": False
         }]
