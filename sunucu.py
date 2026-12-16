@@ -437,17 +437,16 @@ c3Top.appendChild(halBaslik); c3Top.appendChild(el("span", "badge-live", "", "G�
 c3.appendChild(c3Top);
 const halKartlar = el("div", "hal-grid"); halKartlar.id = "halKartlar"; c3.appendChild(halKartlar);
 cont.appendChild(c3);
-const cEcz = el("div", "card", "border-color:rgba(244,63,94,0.55);padding:14px");
+const cEcz = el("div", "card", "border-color:rgba(244,63,94,0.55)");
 const cEczTop = el("div", "", "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px");
-const eczBaslik = el("h3", "", "margin:0;color:#fb7185", "Canlı Nöbetçi Eczaneler (81 İl & Tüm İlçeler)"); eczBaslik.id = "eczBaslik";
-const eczLink = el("a", "btn", "padding:5px 10px;font-size:11px;background:linear-gradient(90deg,#f43f5e,#e11d48);color:#fff", "Tam Ekran Aç ↗");
+const eczBaslik = el("h3", "", "margin:0;color:#fb7185", "Bursa / İnegöl Nöbetçi Eczaneler"); eczBaslik.id = "eczBaslik";
+const eczLink = el("a", "btn", "padding:5px 10px;font-size:11px;background:linear-gradient(90deg,#f43f5e,#e11d48);color:#fff", "81 İl Tüm Eczaneler ↗");
 eczLink.target = "_blank";
 eczLink.href = ["https://","nobetci-eczane-0oko.","onrender.","com/"].join("");
 cEczTop.appendChild(eczBaslik); cEczTop.appendChild(eczLink);
 cEcz.appendChild(cEczTop);
-const eczFrame = el("iframe", "", "width:100%;height:540px;border:none;border-radius:14px;background:#090d16");
-eczFrame.src = ["https://","nobetci-eczane-0oko.","onrender.","com/"].join("");
-cEcz.appendChild(eczFrame);
+const eczKartlar = el("div", "grid-4"); eczKartlar.id = "eczKartlar";
+cEcz.appendChild(eczKartlar);
 cont.insertBefore(cEcz, c3);
 
 const c4 = el("div", "card", "border-color:rgba(245,158,11,0.55)");
@@ -814,60 +813,6 @@ async function havaDurumuCek(il, ilce) {
   }
 }
 
-function eczKartlariCiz(liste, eIl, eIlce) {
-  eczBaslik.textContent = eIl + " / " + eIlce + " Nöbetçi Eczaneler";
-  eczKartlar.textContent = "";
-  const mBase = ["https://","www.","google.","com/maps/search/?api=1&query="].join("");
-  (liste || []).forEach(ec => {
-    const card = el("div", "ist-card", "border-top:3px solid #f43f5e");
-    const top = el("div", "", "display:flex;justify-content:space-between;align-items:flex-start;gap:8px");
-    const info = el("div");
-    info.appendChild(el("b", "", "font-size:16px;color:#fda4af;display:block;margin-bottom:4px", "✚ " + ec.ad));
-    info.appendChild(el("div", "", "font-size:12px;color:#cbd5e1;line-height:1.4", "📍 " + ec.adres));
-    if (ec.tel) info.appendChild(el("div", "", "font-size:12px;color:#34d399;font-weight:700;margin-top:4px", "📞 " + ec.tel));
-    top.appendChild(info);
-    card.appendChild(top);
-
-    const btnRow = el("div", "", "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px");
-    const mapBtn = el("a", "btn btn-blue", "padding:8px;font-size:12px", "🗺️ Yol Tarifi");
-    mapBtn.target = "_blank";
-    mapBtn.href = mBase + encodeURIComponent(ec.ad + " " + eIlce + " " + eIl);
-    btnRow.appendChild(mapBtn);
-
-    if (ec.tel) {
-      const callBtn = el("a", "btn btn-green", "padding:8px;font-size:12px", "📞 Hemen Ara");
-      callBtn.href = "tel:" + ec.tel.replace(/[^0-9+]/g, "");
-      btnRow.appendChild(callBtn);
-    } else {
-      const haritaGenel = el("a", "btn", "padding:8px;font-size:12px;background:linear-gradient(90deg,#f43f5e,#e11d48);color:#fff", "🔍 Haritada Gör");
-      haritaGenel.target = "_blank";
-      haritaGenel.href = ["https://","nobetci-eczane-0oko.","onrender.","com/"].join("");
-      btnRow.appendChild(haritaGenel);
-    }
-    card.appendChild(btnRow);
-    eczKartlar.appendChild(card);
-  });
-}
-
-async function ozelEczaneYukle() {
-  const idx = eczIlSec.value || 0;
-  const eIl = ILLER[idx] ? ILLER[idx].name : "Bursa";
-  const eIlce = eczIlceSec.value || "İnegöl";
-  eczBaslik.textContent = eIl + " / " + eIlce + " Nöbetçi Eczaneler Yükleniyor...";
-  const res = await fetch("/api/eczaneler?il=" + encodeURIComponent(eIl) + "&ilce=" + encodeURIComponent(eIlce));
-  const data = await res.json();
-  eczKartlariCiz(data, eIl, eIlce);
-}
-
-function eczIlceleriDoldur(yukle) {
-  const idx = eczIlSec.value || 0;
-  const liste = (ILLER[idx] && ILLER[idx].districts) ? ILLER[idx].districts.slice().sort((a,b)=>a.name.localeCompare(b.name,"tr")) : [{name:"Merkez"}];
-  eczIlceSec.textContent = "";
-  liste.forEach(c => {
-    const opt = el("option", "", "", c.name); opt.value = c.name; eczIlceSec.appendChild(opt);
-  });
-  if (yukle) ozelEczaneYukle();
-}
 async function verileriYukle() {
   const ilIdx = ilSec.value || 0;
   const il = ILLER[ilIdx] ? ILLER[ilIdx].name : "Bursa";
@@ -920,6 +865,32 @@ async function verileriYukle() {
   });
 
       
+    eczBaslik.textContent = il + " / " + ilce + " Nöbetçi Eczaneler";
+  eczKartlar.textContent = "";
+  const eList = (d.eczaneler && d.eczaneler.length) ? d.eczaneler : [{ad: il + " / " + ilce + " Nöbetçi Eczaneleri", adres: "Canlı liste için sağ üstteki butondan veya haritadan sorgulayın.", tel: ""}];
+  eList.forEach(ec => {
+    const card = el("div", "ist-card", "border-top:3px solid #f43f5e");
+    const info = el("div");
+    info.appendChild(el("b", "", "font-size:16px;color:#fda4af;display:block;margin-bottom:4px", "✚ " + ec.ad));
+    info.appendChild(el("div", "", "font-size:12px;color:#cbd5e1", "📍 " + ec.adres));
+    if (ec.tel) info.appendChild(el("div", "", "font-size:12px;color:#34d399;font-weight:700;margin-top:4px", "📞 " + ec.tel));
+    card.appendChild(info);
+    const btnRow = el("div", "", "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px");
+    const mapBtn = el("a", "btn btn-blue", "padding:8px;font-size:12px", "🗺️ Yol Tarifi");
+    mapBtn.target = "_blank";
+    mapBtn.href = mapBase + encodeURIComponent(ec.ad + " " + ilce + " " + il);
+    btnRow.appendChild(mapBtn);
+    const ikinciBtn = el("a", "btn btn-green", "padding:8px;font-size:12px", ec.tel ? "📞 Hemen Ara" : "🏥 Canlı Listeyi Aç");
+    if (ec.tel) {
+      ikinciBtn.href = "tel:" + ec.tel.replace(/[^0-9+]/g, "");
+    } else {
+      ikinciBtn.target = "_blank";
+      ikinciBtn.href = ["https://","nobetci-eczane-0oko.","onrender.","com/"].join("");
+    }
+    btnRow.appendChild(ikinciBtn);
+    card.appendChild(btnRow);
+    eczKartlar.appendChild(card);
+  });
   halKartlar.textContent = "";
   const IKON_MAP = {
     "Domates": ["🍅", "linear-gradient(135deg,#ef4444,#991b1b)"],
