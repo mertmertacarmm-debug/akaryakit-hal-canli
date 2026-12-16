@@ -1947,6 +1947,17 @@ if ("serviceWorker" in navigator) {
     const ilceSel = document.getElementById("ilceSec");
     if (ilSel) ilSel.addEventListener("change", (e) => { if (e.isTrusted) localStorage.setItem("kullaniciElleSecti", "1"); });
     if (ilceSel) ilceSel.addEventListener("change", (e) => { if (e.isTrusted) localStorage.setItem("kullaniciElleSecti", "1"); });
+    window.herYerKonumBul = herYerKonumBul;
+    document.querySelectorAll("button").forEach(b => {
+      if ((b.textContent || "").includes("Konumumu Otomatik Bul")) {
+        b.onclick = () => {
+          localStorage.removeItem("kullaniciElleSecti");
+          localStorage.removeItem("seciliIl");
+          localStorage.removeItem("seciliIlce");
+          herYerKonumBul(true);
+        };
+      }
+    });
 
     // Nobetci Eczaneler kutusuna ozel Nobetci Eczane sitesine gecis butonu ekle
     document.querySelectorAll("h2, h3, div").forEach(el => {
