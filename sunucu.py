@@ -1657,33 +1657,7 @@ setInterval(verileriYukle, 60000);
 })();
 </script>
 
-<script>
-(function(){
-  let basladi = false;
-  function dene() {
-    if (basladi) return;
-    if (typeof spikerKonus === "function") {
-      basladi = true;
-      spikerKonus();
-    }
-  }
-  window.addEventListener("load", () => setTimeout(dene, 400));
-  function ilkTemasAna(e) {
-    if (basladi) return;
-    if (e && e.target && e.target.tagName === "BUTTON" && (e.target.textContent || "").includes("Anons")) return;
-    if (typeof spikerKonus === "function") {
-      spikerKonus();
-      basladi = true;
-      ["click"].forEach(ev => {
-        document.removeEventListener(ev, ilkTemasAna, true);
-      });
-    }
-  }
-  ["click"].forEach(ev => {
-    document.addEventListener(ev, ilkTemasAna, { capture: true, passive: true });
-  });
-})();
-</script>
+
 
 <script>
 (function(){
@@ -1853,21 +1827,7 @@ if ("serviceWorker" in navigator) {
 </script>
 
 
-<script>
-(function(){
-  let caldi2 = false;
-  function sadeceTikla2(e) {
-    if (caldi2) return;
-    if (typeof spikerKonus === "function") {
-      caldi2 = true;
-      document.removeEventListener("click", sadeceTikla2, true);
-      if (e && e.target && e.target.tagName === "BUTTON" && (e.target.textContent || "").includes("Anons")) return;
-      spikerKonus();
-    }
-  }
-  document.addEventListener("click", sadeceTikla2, { capture: true, passive: true });
-})();
-</script>
+
 
 <style id="mobil-kesin-sondaki">
 @media (max-width: 768px) {
@@ -1907,6 +1867,22 @@ if ("serviceWorker" in navigator) {
   }
 }
 </style>
+
+<script>
+(function(){
+  let basladi = false;
+  function sadeceTikla(e) {
+    if (basladi) return;
+    if (typeof spikerKonus === "function") {
+      basladi = true;
+      document.removeEventListener("click", sadeceTikla, true);
+      if (e && e.target && e.target.tagName === "BUTTON" && (e.target.textContent || "").includes("Anons")) return;
+      spikerKonus();
+    }
+  }
+  document.addEventListener("click", sadeceTikla, { capture: true, passive: true });
+})();
+</script>
 </body>
 </html>
 
