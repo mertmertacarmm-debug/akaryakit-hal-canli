@@ -1507,9 +1507,17 @@ setInterval(verileriYukle, 60000);
       spikerKonus();
     }
   }
-  window.addEventListener("load", () => setTimeout(dene, 500));
-  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(ev => {
-    window.addEventListener(ev, dene, { once: true, passive: true });
+  window.addEventListener("load", () => setTimeout(dene, 400));
+  function ilkTemasAna(e) {
+    if (basladi) return;
+    if (e && e.target && e.target.tagName === "BUTTON" && (e.target.textContent || "").includes("Anons")) return;
+    dene();
+    ["pointerdown", "mousedown", "touchstart", "click", "keydown", "wheel"].forEach(ev => {
+      document.removeEventListener(ev, ilkTemasAna, true);
+    });
+  }
+  ["pointerdown", "mousedown", "touchstart", "click", "keydown", "wheel"].forEach(ev => {
+    document.addEventListener(ev, ilkTemasAna, { capture: true, passive: true });
   });
 })();
 </script>
