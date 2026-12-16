@@ -195,6 +195,88 @@ button{width:100%;border:none;padding:12px;border-radius:10px;font-weight:700;cu
   }
 }
 </style>
+
+<style>
+@media (max-width: 768px) {
+  body > div[style*="position:fixed"], body > div[style*="position: fixed"] {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    overflow-x: hidden !important;
+  }
+  body > div[style*="position:fixed"] * {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  body > div[style*="position:fixed"] input[type="range"] {
+    width: 65px !important;
+    min-width: 50px !important;
+  }
+  body > div[style*="position:fixed"] select {
+    max-width: 125px !important;
+  }
+}
+</style>
+
+<style>
+html, body {
+  overflow-anchor: none !important;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+</style>
+
+<style id="mobil-alt-bar-fix">
+@media (max-width: 768px) {
+  html, body {
+    overflow-x: clip !important;
+    max-width: 100vw !important;
+  }
+  /* Alttaki sabit radyo + reklam + spiker barini ve icindeki tum satirlari ekrana tam sigdir */
+  body > div[style*="position:fixed"],
+  body > div[style*="position: fixed"] {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    padding: 8px 10px !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+  body > div[style*="position:fixed"] > div,
+  body > div[style*="position: fixed"] > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  body > div[style*="position:fixed"] div[style*="display:flex"],
+  body > div[style*="position:fixed"] div[style*="display: flex"] {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  body > div[style*="position:fixed"] input[type="range"] {
+    width: 75px !important;
+    max-width: 75px !important;
+    min-width: 60px !important;
+  }
+  body > div[style*="position:fixed"] select {
+    max-width: 135px !important;
+    font-size: 12px !important;
+  }
+  body > div[style*="position:fixed"] * {
+    white-space: normal !important;
+    word-break: break-word !important;
+    max-width: 100% !important;
+  }
+}
+</style>
 </head><body><div class="side-col side-l"><div class="ad-box"><div><span style="background:#f59e0b;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #1</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Özel Hastane</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">7/24 Acil servis ve poliklinik tanıtım alanı.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%201%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#f59e0b;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#38bdf8;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #2</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Optik & Lens</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Gözlük ve lens mağazanızı öne çıkarın.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%202%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#38bdf8;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#22c55e;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #3</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Diş Kliniği</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Nöbetçi diş hekimi ve klinik reklamı.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%203%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#22c55e;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#f43f5e;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #4</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Fizyoterapi</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Fizik tedavi ve rehabilitasyon merkezi.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%204%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#f43f5e;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#e879f9;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #5</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Güzellik Merkezi</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Cilt bakımı ve lazer epilasyon.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%205%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#e879f9;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#2dd4bf;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #6</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Diyetisyen</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Sağlıklı yaşam ve beslenme danışmanı.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%206%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#2dd4bf;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div></div><div class="side-col side-r"><div class="ad-box"><div><span style="background:#f59e0b;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #7</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">7/24 Taksi</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Gece eczane arayanlara hızlı ulaşım.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%207%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#f59e0b;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#a855f7;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #8</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Medikal</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Tıbbi cihaz ve ortopedi ürünleri.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%208%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#a855f7;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#fb7185;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #9</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Veteriner</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">7/24 açık acil veteriner kliniği.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%209%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#fb7185;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#60a5fa;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #10</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Psikolog</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Online ve yüz yüze terapi desteği.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%2010%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#60a5fa;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#4ade80;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #11</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Check-Up</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Kapsamlı sağlık taraması paketi.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%2011%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#4ade80;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div><div class="ad-box"><div><span style="background:#fbbf24;color:#000;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px">REKLAM #12</span><h4 style="color:#f8fafc;margin:10px 0 6px;font-size:16px;line-height:1.25">Dermokozmetik</h4><p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.35">Vitamin, takviye ve cilt ürünleri.</p></div><div><div style="font-weight:800;color:#fde68a;font-size:13px;margin-bottom:8px">0530 728 91 16</div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenizdeki%2012%20numaral%C4%B1%20reklam%20kutusunu%20kiralamak%20istiyorum." style="display:block;background:#fbbf24;color:#000;padding:8px;border-radius:8px;text-decoration:none;font-weight:800;font-size:12px">📲 Bu Alanı Kirala</a></div></div></div><div class="c">
 <div class="h"><h2>🏥 Nöbetçi Eczane - 81 İl ve Tüm İlçeler</h2><div id="kb" style="color:#fecaca;font-size:14px">📍 Konum: İnegöl / Bursa</div><div class="pill" id="sayac">⏳ Hesaplanıyor...</div></div>
 <div style="background:linear-gradient(90deg,#1e293b,#0f172a);border:1px dashed #f59e0b;border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div><span style="background:#f59e0b;color:#000;font-size:11px;font-weight:800;padding:2px 6px;border-radius:4px;margin-right:6px">SPONSOR</span><strong style="color:#fde68a;font-size:14px">Bu Alana Reklam Verin!</strong><div style="color:#cbd5e1;font-size:12px;margin-top:2px">İnegöl ve Türkiye geneli binlerce hastaya işletmenizi tanıtın (Hastane, Optik, Diş Kliniği, Taksi).</div></div><a target="_blank" href="whatsapp://send?phone=905307289116&text=Merhaba%2C%20N%C3%B6bet%C3%A7i%20Eczane%20sitenize%20reklam%20%2F%20sponsorluk%20vermek%20istiyorum." style="background:#f59e0b;color:#000;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:700;font-size:13px">📲 Reklam İletişim</a></div><div class="p"><div class="row"><button style="flex:2;background:#2563eb" onclick="konum()">📍 KONUMUMU BUL & EN YAKINI SIRALA</button><button style="flex:1;background:#0d9488" onclick="haritaAc()">🗺️ HARİTA AÇ / KAPAT</button></div>
@@ -1546,12 +1628,15 @@ setInterval(verileriYukle, 60000);
   function ilkTemasAna(e) {
     if (basladi) return;
     if (e && e.target && e.target.tagName === "BUTTON" && (e.target.textContent || "").includes("Anons")) return;
-    dene();
-    ["pointerdown", "mousedown", "touchstart", "click", "keydown", "wheel"].forEach(ev => {
-      document.removeEventListener(ev, ilkTemasAna, true);
-    });
+    if (typeof spikerKonus === "function") {
+      spikerKonus();
+      basladi = true;
+      ["click"].forEach(ev => {
+        document.removeEventListener(ev, ilkTemasAna, true);
+      });
+    }
   }
-  ["pointerdown", "mousedown", "touchstart", "click", "keydown", "wheel"].forEach(ev => {
+  ["click"].forEach(ev => {
     document.addEventListener(ev, ilkTemasAna, { capture: true, passive: true });
   });
 })();
@@ -1619,7 +1704,7 @@ setInterval(verileriYukle, 60000);
     }
   }
 
-  function damlaOlustur() {
+  function damlaOlustur() { if (window.innerWidth <= 820) return;
     if (document.hidden) return;
     const item = OGELER[Math.floor(Math.random() * OGELER.length)];
     const el = document.createElement("div");
@@ -1655,7 +1740,7 @@ setInterval(verileriYukle, 60000);
     });
   }, 600);
 
-  setInterval(damlaOlustur, 2600);
+  if (window.innerWidth > 768) setInterval(damlaOlustur, 2600);
 })();
 </script>
 
@@ -1721,6 +1806,23 @@ if ("serviceWorker" in navigator) {
         : "Android Kurulumu: Tarayıcının sağ üst üç nokta (⋮) menüsüne dokunun ve 'Uygulamayı Yükle' veya 'Ana Ekrana Ekle' seçeneğine basın.");
     }
   });
+})();
+</script>
+
+
+<script>
+(function(){
+  let caldi2 = false;
+  function sadeceTikla2(e) {
+    if (caldi2) return;
+    if (typeof spikerKonus === "function") {
+      caldi2 = true;
+      document.removeEventListener("click", sadeceTikla2, true);
+      if (e && e.target && e.target.tagName === "BUTTON" && (e.target.textContent || "").includes("Anons")) return;
+      spikerKonus();
+    }
+  }
+  document.addEventListener("click", sadeceTikla2, { capture: true, passive: true });
 })();
 </script>
 </body>
