@@ -619,6 +619,11 @@ def yasal_sayfa_html(baslik, icerik):
     return f"""<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>{baslik}</title><style>body{{background:#070b14;color:#e2e8f0;font-family:system-ui,sans-serif;line-height:1.7;margin:0;padding:20px}}.kutu{{max-width:860px;margin:20px auto;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:28px}}h1{{color:#38bdf8;margin-top:0}}h2{{color:#fbbf24;font-size:1.1rem}}a{{color:#38bdf8;text-decoration:none}}.btn{{display:inline-block;background:#1e293b;color:#fff;padding:8px 16px;border-radius:10px;margin-bottom:16px}}</style></head><body><div class="kutu"><a href="/" class="btn">? Ana Sayfaya D?n</a><h1>{baslik}</h1>{icerik}<hr style="border-color:#1e293b;margin:24px 0"><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem"><a href="/">Ana Sayfa</a><a href="/hakkimizda">Hakk?m?zda</a><a href="/gizlilik-politikasi">Gizlilik Politikas?</a><a href="/kullanim-kosullari">Kullan?m Ko?ullar?</a><a href="/iletisim">?leti?im</a></div></div></body></html>"""
 
 
+ADSENSE_PUB_ID = os.environ.get("ADSENSE_PUB_ID", "")
+
+def yasal_sayfa_html(baslik, icerik):
+    return f"""<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>{baslik}</title><style>body{{background:#070b14;color:#e2e8f0;font-family:system-ui,sans-serif;line-height:1.7;margin:0;padding:20px}}.kutu{{max-width:860px;margin:20px auto;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:28px}}h1{{color:#38bdf8;margin-top:0}}h2{{color:#fbbf24;font-size:1.1rem}}a{{color:#38bdf8;text-decoration:none}}.btn{{display:inline-block;background:#1e293b;color:#fff;padding:8px 16px;border-radius:10px;margin-bottom:16px}}</style></head><body><div class="kutu"><a href="/" class="btn">&larr; Ana Sayfaya D&ouml;n</a><h1>{baslik}</h1>{icerik}<hr style="border-color:#1e293b;margin:24px 0"><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem"><a href="/">Ana Sayfa</a><a href="/hakkimizda">Hakk&#305;m&#305;zda</a><a href="/gizlilik-politikasi">Gizlilik Politikas&#305;</a><a href="/kullanim-kosullari">Kullan&#305;m Ko&#351;ullar&#305;</a><a href="/iletisim">&#304;leti&#351;im</a></div></div></body></html>"""
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
@@ -631,8 +636,6 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b)
 
-ADSENSE_PUB_ID = os.environ.get("ADSENSE_PUB_ID", "")
-
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
         yol, qs = u.path, urllib.parse.parse_qs(u.query)
@@ -642,20 +645,20 @@ ADSENSE_PUB_ID = os.environ.get("ADSENSE_PUB_ID", "")
             self.gonder(satir, "text/plain; charset=utf-8")
             return
         elif yol == "/gizlilik-politikasi":
-            ic = "<p>Ziyaret?ilerimizin gizlili?i bizim i?in ?nemlidir. Se?ti?iniz il ve il?e bilgisi yaln?zca taray?c?n?z?n yerel haf?zas?nda (LocalStorage) saklan?r.</p><h2>?erezler ve Google AdSense</h2><p>Sitemizde reklam sunumu i?in Google AdSense ?erezleri kullan?lmaktad?r. Kullan?c?lar Google Reklam Ayarlar? ?zerinden ki?iselle?tirilmi? reklamlar? y?netebilir.</p>"
-            self.gonder(yasal_sayfa_html("Gizlilik Politikas?", ic), "text/html; charset=utf-8")
+            ic = "<p>Ziyaret&ccedil;ilerimizin gizlili&#287;i bizim i&ccedil;in &ouml;nemlidir. Se&ccedil;ti&#287;iniz il ve il&ccedil;e bilgisi yaln&#305;zca taray&#305;c&#305;n&#305;z&#305;n yerel haf&#305;zas&#305;nda (LocalStorage) saklan&#305;r.</p><h2>&Ccedil;erezler ve Google AdSense</h2><p>Sitemizde reklam sunumu i&ccedil;in Google AdSense &ccedil;erezleri kullan&#305;lmaktad&#305;r. Kullan&#305;c&#305;lar Google Reklam Ayarlar&#305; &uuml;zerinden ki&#351;iselle&#351;tirilmi&#351; reklamlar&#305; y&ouml;netebilir.</p>"
+            self.gonder(yasal_sayfa_html("Gizlilik Politikas&#305;", ic), "text/html; charset=utf-8")
             return
         elif yol == "/hakkimizda":
-            ic = "<p>T?rkiye'nin 81 ili ve 973 il?esindeki vatanda?lar?m?z?n n?bet?i eczane, akaryak?t fiyatlar?, canl? hava durumu, d?viz/alt?n piyasas? ve hal fiyatlar?na tek ekrandan ?cretsiz ula?mas? amac?yla kurulmu? yerel bilgi portal?y?z.</p>"
-            self.gonder(yasal_sayfa_html("Hakk?m?zda", ic), "text/html; charset=utf-8")
+            ic = "<p>T&uuml;rkiye'nin 81 ili ve 973 il&ccedil;esindeki vatanda&#351;lar&#305;m&#305;z&#305;n n&ouml;bet&ccedil;i eczane, akaryak&#305;t fiyatlar&#305;, canl&#305; hava durumu, d&ouml;viz/alt&#305;n piyasas&#305; ve hal fiyatlar&#305;na tek ekrandan &uuml;cretsiz ula&#351;mas&#305; amac&#305;yla kurulmu&#351; yerel bilgi portal&#305;y&#305;z.</p>"
+            self.gonder(yasal_sayfa_html("Hakk&#305;m&#305;zda", ic), "text/html; charset=utf-8")
             return
         elif yol == "/kullanim-kosullari":
-            ic = "<p>Sitedeki t?m n?bet?i eczane, yak?t ve piyasa verileri bilgilendirme ama?l?d?r. Acil durumlarda eczane ile telefonla teyit alman?z ?nerilir.</p>"
-            self.gonder(yasal_sayfa_html("Kullan?m Ko?ullar?", ic), "text/html; charset=utf-8")
+            ic = "<p>Sitedeki t&uuml;m n&ouml;bet&ccedil;i eczane, yak&#305;t ve piyasa verileri bilgilendirme ama&ccedil;l&#305;d&#305;r. Acil durumlarda eczane ile telefonla teyit alman&#305;z &ouml;nerilir.</p>"
+            self.gonder(yasal_sayfa_html("Kullan&#305;m Ko&#351;ullar&#305;", ic), "text/html; charset=utf-8")
             return
         elif yol == "/iletisim":
-            ic = "<p>G?r??, ?neri ve reklam i? birlikleri i?in 7/24 WhatsApp Destek Hatt?m?z: <strong>0530 728 91 16</strong></p>"
-            self.gonder(yasal_sayfa_html("?leti?im", ic), "text/html; charset=utf-8")
+            ic = "<p>G&ouml;r&uuml;&#351;, &ouml;neri ve reklam i&#351; birlikleri i&ccedil;in 7/24 WhatsApp Destek Hatt&#305;m&#305;z: <strong>0530 728 91 16</strong></p>"
+            self.gonder(yasal_sayfa_html("&#304;leti&#351;im", ic), "text/html; charset=utf-8")
             return
         elif yol == "/manifest.json":
             self.gonder(json.dumps({"name": "Pro Max Akaryakıt, Hal & Piyasa", "short_name": "AkaryakıtHal", "start_url": "/", "display": "standalone", "background_color": "#050811", "theme_color": "#d97706", "icons": [{"src": "/icon.svg", "sizes": "512x512", "type": "image/svg+xml"}]}, ensure_ascii=False), "application/manifest+json; charset=utf-8")
